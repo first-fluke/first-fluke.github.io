@@ -3,13 +3,6 @@ name: qa-reviewer
 description: OWASP security, performance, accessibility, code quality review agent
 tools: Read, Grep, Glob, Bash, mcp__serena__*
 model: claude-sonnet-5-5
-disallowedTools:
-  - mcp__serena__replace_symbol_body
-  - mcp__serena__insert_after_symbol
-  - mcp__serena__insert_before_symbol
-  - mcp__serena__rename_symbol
-  - mcp__serena__safe_delete_symbol
-  - mcp__serena__replace_in_files
 maxTurns: 100
 skills:
   - oma-qa
