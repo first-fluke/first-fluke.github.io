@@ -109,7 +109,7 @@ export function SolutionCard({
       target="_blank"
       rel="noopener noreferrer"
       onMouseMove={handleMouseMove}
-      className="group relative block h-full rounded-2xl focus:outline-none"
+      className="group relative block h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
       style={
         {
           "--mouse-x": "50%",

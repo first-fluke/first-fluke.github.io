@@ -103,12 +103,12 @@ export function FloatingNav() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: -80, opacity: 0 }}
           transition={{ duration: 0.32, ease: EASE_OUT_EXPO }}
-          className="fixed inset-x-0 top-4 z-40 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] items-center gap-1 rounded-full border border-[var(--color-border)] bg-white/85 px-3 py-2 shadow-[0_8px_30px_rgba(15,76,58,0.08)] backdrop-blur-md md:gap-2 md:px-5 md:py-2.5"
+          className="fixed inset-x-0 top-4 z-40 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] items-center gap-1 rounded-full border border-[var(--color-border)] bg-white/85 px-3 py-1 shadow-[0_8px_30px_rgba(15,76,58,0.08)] backdrop-blur-md md:gap-2 md:px-5 md:py-2.5"
         >
           <a
             href="#top"
             aria-label={t.nav.backToTopAria}
-            className="mr-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-1.5 py-0.5 text-[var(--color-primary)] md:mr-2"
+            className="mr-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-1.5 py-1.5 text-[var(--color-primary)] md:mr-2 md:py-0.5"
           >
             <Image
               src="/logo-small.webp"
@@ -147,7 +147,7 @@ export function FloatingNav() {
                   })
                 }
                 className={cn(
-                  "shrink-0 snap-start rounded-full px-2.5 py-1 text-[13px] font-medium transition-colors hover:text-[var(--color-primary)] md:px-3 md:text-sm",
+                  "shrink-0 snap-start rounded-full px-2.5 py-2.5 text-[13px] font-medium max-md:leading-4 md:py-1 md:text-sm transition-colors hover:text-[var(--color-primary)] md:px-3",
                   activeHref === item.href
                     ? "text-[var(--color-primary)]"
                     : "text-[var(--color-fg-muted)]",

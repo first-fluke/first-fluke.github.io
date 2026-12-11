@@ -40,6 +40,17 @@ html {
   position: relative;
 }
 
+/* Korean wraps between words, never inside one. */
+html:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

@@ -210,7 +210,7 @@ export function ContactForm() {
         >
           <SelectTrigger
             id="contact-product"
-            className="w-full"
+            className="w-full rounded-xl border-[var(--color-border)] bg-white px-4 text-[15px] text-[var(--color-fg)] transition-[border-color,box-shadow] duration-200 ease-out hover:border-[var(--color-primary)]/40 focus-visible:border-[var(--color-primary)] focus-visible:ring-4 focus-visible:ring-[var(--color-primary)]/15 aria-invalid:border-red-500 data-[size=default]:h-12 data-placeholder:text-[var(--color-fg-muted)]"
             aria-invalid={Boolean(errors.product)}
             aria-describedby={
               errors.product ? "contact-product-error" : undefined

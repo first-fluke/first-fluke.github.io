@@ -153,7 +153,7 @@ export function SolutionsGrid() {
             ))}
           </div>
 
-          <div className="mt-5 flex justify-center gap-1 md:hidden">
+          <div className="mt-2 flex justify-center md:hidden">
             {SOLUTIONS.map((solution, index) => (
               <button
                 key={solution.id}
@@ -164,7 +164,7 @@ export function SolutionsGrid() {
                   String(index + 1),
                 )}
                 aria-current={index === activeIndex ? "true" : undefined}
-                className="grid h-6 min-w-6 place-items-center rounded-full"
+                className="grid h-11 min-w-8 place-items-center rounded-full"
               >
                 <span
                   aria-hidden

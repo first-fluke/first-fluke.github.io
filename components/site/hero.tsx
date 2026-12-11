@@ -129,7 +129,7 @@ export function Hero({ mascotCover }: { mascotCover: string }) {
 
             <motion.p
               variants={itemFromLeftAfterTitle}
-              className="text-base text-[var(--color-fg-muted)] md:text-lg"
+              className="text-base text-[var(--color-fg-muted)] md:text-lg lg:mt-5"
             >
               {t.hero.subtitleLead}{" "}
               <span className="whitespace-nowrap">FIRST FLUKE.</span>
