@@ -347,7 +347,7 @@ export function ContactForm() {
         )}
       </motion.div>
 
-      <motion.div variants={fieldItem} className="self-start">
+      <motion.div variants={fieldItem} className="self-end">
         <motion.div
           animate={
             shouldPulse

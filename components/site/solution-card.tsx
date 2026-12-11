@@ -188,7 +188,7 @@ export function SolutionCard({
             </ul>
           )}
 
-          <div className="mt-auto flex items-center gap-1.5 pt-1 text-sm font-semibold text-[var(--color-primary)]">
+          <div className="mt-auto flex items-center justify-end gap-1.5 pt-1 text-sm font-semibold text-[var(--color-primary)]">
             {t.solutions.viewCta}
             <span className="sr-only">{t.solutions.openAria.replace("{name}", copy.name)}</span>
             <span
