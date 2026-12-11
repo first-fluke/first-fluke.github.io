@@ -69,6 +69,7 @@ export const DICTIONARY_EN: Dictionary = {
     openAria: "Visit the {name} website (external link)",
     viewCta: "Visit site",
     liveBadge: "Live",
+    carouselDotAria: "Show solution {index}",
     items: {
       "contents-haejo": {
         name: "Contents Haejo",

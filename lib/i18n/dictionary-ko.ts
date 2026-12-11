@@ -68,6 +68,7 @@ export const DICTIONARY_KO: Dictionary = {
     openAria: "{name} 사이트로 이동 (외부 링크)",
     viewCta: "사이트 보기",
     liveBadge: "운영 중",
+    carouselDotAria: "{index}번째 솔루션 보기",
     items: {
       "contents-haejo": {
         name: "콘텐츠해줘",
