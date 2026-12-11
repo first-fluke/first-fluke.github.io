@@ -162,7 +162,7 @@ export function ContactForm() {
         <p className="mt-2 text-[var(--color-fg-muted)]">
           {t.contact.successBody}
         </p>
-        <div className="mt-6 flex justify-center">
+        <div className="mt-6 flex justify-center" data-form-actions>
           <Button
             type="button"
             variant="secondary"
@@ -210,7 +210,7 @@ export function ContactForm() {
         >
           <SelectTrigger
             id="contact-product"
-            className="w-full"
+            className="w-full rounded-xl border-[var(--color-border)] bg-white px-4 text-[15px] text-[var(--color-fg)] transition-[border-color,box-shadow] duration-200 ease-out hover:border-[var(--color-primary)]/40 focus-visible:border-[var(--color-primary)] focus-visible:ring-4 focus-visible:ring-[var(--color-primary)]/15 aria-invalid:border-red-500 data-[size=default]:h-12 data-placeholder:text-[var(--color-fg-muted)]"
             aria-invalid={Boolean(errors.product)}
             aria-describedby={
               errors.product ? "contact-product-error" : undefined
@@ -347,7 +347,7 @@ export function ContactForm() {
         )}
       </motion.div>
 
-      <motion.div variants={fieldItem} className="self-start">
+      <motion.div variants={fieldItem} className="self-end" data-form-actions>
         <motion.div
           animate={
             shouldPulse

@@ -11,6 +11,8 @@ import { useI18n } from "@/lib/i18n/use-i18n";
 interface MascotProps {
   className?: string;
   size?: number;
+  /** CSS class that sets width/height; replaces the fixed `size` box. */
+  sizeClassName?: string;
   media?: string;
   autoPlay?: boolean;
   cover: string;
@@ -28,7 +30,8 @@ interface Sparkle {
 const SPARKLE_COUNT = 6;
 const SPARKLE_LIFE = 900;
 
-export function Mascot({ className, size = 360, media, autoPlay = true, cover }: MascotProps) {
+export function Mascot({ className, size = 360, sizeClassName, media, autoPlay = true, cover }: MascotProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { t } = useI18n();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
@@ -66,7 +69,8 @@ export function Mascot({ className, size = 360, media, autoPlay = true, cover }:
   const handleClick = () => {
     playWink();
     const baseAngle = Math.random() * 360;
-    const startRadius = size * 0.5;
+    const box = rootRef.current?.offsetWidth || size;
+    const startRadius = box * 0.5;
     const newOnes: Sparkle[] = Array.from({ length: SPARKLE_COUNT }, () => {
       const id = idCounter.current++;
       return {
@@ -74,7 +78,7 @@ export function Mascot({ className, size = 360, media, autoPlay = true, cover }:
         angle:
           baseAngle + (360 / SPARKLE_COUNT) * id + (Math.random() * 30 - 15),
         startDistance: startRadius,
-        endDistance: startRadius + size * 0.18 + Math.random() * (size * 0.1),
+        endDistance: startRadius + box * 0.18 + Math.random() * (box * 0.1),
         scale: 0.9 + Math.random() * 0.6,
         rotate: (Math.random() - 0.5) * 60,
       };
@@ -89,8 +93,9 @@ export function Mascot({ className, size = 360, media, autoPlay = true, cover }:
 
   return (
     <motion.div
-      className={cn("group relative shrink-0", className)}
-      style={{ width: size, height: size }}
+      ref={rootRef}
+      className={cn("group relative shrink-0", sizeClassName, className)}
+      style={sizeClassName ? undefined : { width: size, height: size }}
       animate={idleLoops ? { scale: [1, 1.06, 1] } : { scale: 1 }}
       transition={
         idleLoops

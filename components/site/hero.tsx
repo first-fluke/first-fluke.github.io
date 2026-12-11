@@ -67,7 +67,7 @@ export function Hero({ mascotCover }: { mascotCover: string }) {
   return (
     <section
       id="top"
-      className="relative overflow-hidden pt-28 pb-20 md:pt-32 md:pb-24 lg:min-h-screen lg:flex lg:items-center"
+      className="relative overflow-hidden pt-24 pb-20 max-md:[@media(max-height:700px)]:pt-[72px] md:pt-32 md:pb-24 lg:min-h-screen lg:flex lg:items-center"
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_80%_75%_at_50%_45%,black_20%,transparent_100%)]">
@@ -95,7 +95,7 @@ export function Hero({ mascotCover }: { mascotCover: string }) {
           }
         >
           <motion.div
-            className="flex flex-col gap-6 text-center lg:text-left"
+            className="flex flex-col gap-5 text-center max-md:[@media(max-height:700px)]:gap-3.5 md:gap-6 lg:text-left"
             style={heavyEffects ? { y: textParallaxY } : undefined}
           >
             <motion.div
@@ -124,12 +124,12 @@ export function Hero({ mascotCover }: { mascotCover: string }) {
               variants={itemFromRight}
               className="flex justify-center lg:hidden"
             >
-              <Mascot size={220} media="(max-width: 1023px)" autoPlay={false} cover={mascotCover} />
+              <Mascot size={220} sizeClassName="hero-mascot-mobile" media="(max-width: 1023px)" autoPlay={false} cover={mascotCover} />
             </motion.div>
 
             <motion.p
               variants={itemFromLeftAfterTitle}
-              className="text-base text-[var(--color-fg-muted)] md:text-lg"
+              className="text-base text-[var(--color-fg-muted)] md:text-lg lg:mt-5"
             >
               {t.hero.subtitleLead}{" "}
               <span className="whitespace-nowrap">FIRST FLUKE.</span>

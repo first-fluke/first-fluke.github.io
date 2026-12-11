@@ -40,6 +40,17 @@ html {
   position: relative;
 }
 
+/* Korean wraps between words, never inside one. */
+html:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -68,6 +79,14 @@ section[id] {
     scroll-snap-align: start;
     scroll-snap-stop: normal;
   }
+}
+
+/* Mobile hero mascot: shrinks on short screens so both CTAs stay above the fold. */
+.hero-mascot-mobile {
+  width: clamp(96px, calc(100vh - 548px), 220px);
+  height: clamp(96px, calc(100vh - 548px), 220px);
+  width: clamp(96px, calc(100svh - 548px), 220px);
+  height: clamp(96px, calc(100svh - 548px), 220px);
 }
 
 @utility container-prose {

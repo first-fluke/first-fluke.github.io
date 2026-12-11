@@ -105,6 +105,8 @@ export interface Dictionary {
     viewCta: string;
     /** Badge label marking a shipped, live product. */
     liveBadge: string;
+    /** Mobile carousel dot label; `{index}` is the 1-based slide number. */
+    carouselDotAria: string;
     items: Record<string, SolutionCopy>;
   };
   websiteProjects: {

@@ -69,6 +69,7 @@ export const DICTIONARY_EN: Dictionary = {
     openAria: "Visit the {name} website (external link)",
     viewCta: "Visit site",
     liveBadge: "Live",
+    carouselDotAria: "Show solution {index}",
     items: {
       "contents-haejo": {
         name: "Contents Haejo",
@@ -146,7 +147,7 @@ export const DICTIONARY_EN: Dictionary = {
     "items": [
       {
         "question": "What is FIRST FLUKE?",
-        "answer": "FIRST FLUKE is an AI product company founded in March 2026. We build and operate Contents Haejo, Legalize Haejo, Shopzy, Medi24, and Fortunebom.",
+        "answer": "FIRST FLUKE is a software supplier made up of experts who built their own AI agent development workflow and can ship 500 features a day. Since our founding in March 2026, we have built and operated Contents Haejo, Legalize Haejo, Shopzy, Medi24, and Fortunebom.",
         "href": "#about",
         "linkLabel": "About the company"
       },

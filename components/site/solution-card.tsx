@@ -109,7 +109,7 @@ export function SolutionCard({
       target="_blank"
       rel="noopener noreferrer"
       onMouseMove={handleMouseMove}
-      className="group relative block h-full rounded-2xl focus:outline-none"
+      className="group relative block h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
       style={
         {
           "--mouse-x": "50%",
@@ -188,7 +188,7 @@ export function SolutionCard({
             </ul>
           )}
 
-          <div className="mt-auto flex items-center gap-1.5 pt-1 text-sm font-semibold text-[var(--color-primary)]">
+          <div className="mt-auto flex items-center justify-end gap-1.5 pt-1 text-sm font-semibold text-[var(--color-primary)]">
             {t.solutions.viewCta}
             <span className="sr-only">{t.solutions.openAria.replace("{name}", copy.name)}</span>
             <span
