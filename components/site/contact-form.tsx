@@ -162,7 +162,7 @@ export function ContactForm() {
         <p className="mt-2 text-[var(--color-fg-muted)]">
           {t.contact.successBody}
         </p>
-        <div className="mt-6 flex justify-center">
+        <div className="mt-6 flex justify-center" data-form-actions>
           <Button
             type="button"
             variant="secondary"
@@ -347,7 +347,7 @@ export function ContactForm() {
         )}
       </motion.div>
 
-      <motion.div variants={fieldItem} className="self-end">
+      <motion.div variants={fieldItem} className="self-end" data-form-actions>
         <motion.div
           animate={
             shouldPulse

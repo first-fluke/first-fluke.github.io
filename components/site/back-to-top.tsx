@@ -4,10 +4,16 @@ import { useEffect, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import * as motion from "motion/react-m";
 import { useI18n } from "@/lib/i18n/use-i18n";
+import { useYieldToFormActions } from "@/lib/use-yield-to-form-actions";
 
 export function BackToTop() {
   const [visible, setVisible] = useState(false);
   const { t } = useI18n();
+  // Step aside while a form action row would sit under the button.
+  const { ref, blocked } = useYieldToFormActions<HTMLButtonElement>(
+    "bottom",
+    visible,
+  );
 
   useEffect(() => {
     const handler = () => setVisible(window.scrollY > 600);
@@ -25,8 +31,9 @@ export function BackToTop() {
 
   return (
     <AnimatePresence>
-      {visible && (
+      {visible && !blocked && (
         <motion.button
+          ref={ref}
           type="button"
           onClick={handleClick}
           aria-label={t.nav.backToTopAria}

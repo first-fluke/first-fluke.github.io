@@ -50,7 +50,7 @@ export function ContactFormLoader() {
         <span className="h-4 w-4 rounded bg-[var(--color-bg-soft)]" />
         <span>{t.contact.agreePrefix}{" "}<span className="font-medium">{t.contact.agreeLink}</span></span>
       </div>
-      <a href={`mailto:${SITE.contactEmail}`} className="inline-flex h-12 items-center self-end text-sm text-[var(--color-primary)] underline">
+      <a data-form-actions href={`mailto:${SITE.contactEmail}`} className="inline-flex h-12 items-center self-end text-sm text-[var(--color-primary)] underline">
         {SITE.contactEmail}
       </a>
     </div>

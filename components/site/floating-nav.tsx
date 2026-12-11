@@ -7,6 +7,7 @@ import * as motion from "motion/react-m";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n/use-i18n";
+import { useYieldToFormActions } from "@/lib/use-yield-to-form-actions";
 
 const NAV_ITEMS = [
   { href: "#about", label: "About" },
@@ -35,6 +36,12 @@ export function FloatingNav() {
   const [activeHref, setActiveHref] = useState<string | null>(null);
   const [fade, setFade] = useState<Fade>("none");
   const rowRef = useRef<HTMLDivElement>(null);
+  // Hide while a form action row passes under the nav, so it never covers it.
+  const { ref: navRef, blocked } = useYieldToFormActions<HTMLElement>(
+    "top",
+    visible,
+  );
+  const shown = visible && !blocked;
 
   useMotionValueEvent(scrollY, "change", (current) => {
     setVisible(current >= 80);
@@ -74,7 +81,7 @@ export function FloatingNav() {
   // Center the active item in the row so its neighbours peek in on both sides.
   useEffect(() => {
     const row = rowRef.current;
-    if (!visible || !row) return;
+    if (!shown || !row) return;
     const link = activeHref
       ? row.querySelector<HTMLElement>(`a[href="${activeHref}"]`)
       : null;
@@ -86,18 +93,19 @@ export function FloatingNav() {
       });
     }
     updateFade();
-  }, [visible, activeHref, updateFade]);
+  }, [shown, activeHref, updateFade]);
 
   useEffect(() => {
-    if (!visible) return;
+    if (!shown) return;
     window.addEventListener("resize", updateFade);
     return () => window.removeEventListener("resize", updateFade);
-  }, [visible, updateFade]);
+  }, [shown, updateFade]);
 
   return (
     <AnimatePresence>
-      {visible && (
+      {shown && (
         <motion.nav
+          ref={navRef}
           aria-label={t.nav.sectionsAria}
           initial={{ y: -80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}

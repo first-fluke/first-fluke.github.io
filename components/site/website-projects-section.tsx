@@ -62,7 +62,7 @@ export function WebsiteProjectsSection() {
             <p className="mt-4 text-[15px] leading-relaxed text-[var(--color-fg-muted)] break-keep md:text-base [&:lang(ja)]:break-normal">
               {t.websiteProjects.subtitle}
             </p>
-            <div className="mt-8 flex justify-end">
+            <div className="mt-8 flex justify-end" data-form-actions>
               <LinkButton href="#contact">
                 {t.websiteProjects.contactCta}
               </LinkButton>
