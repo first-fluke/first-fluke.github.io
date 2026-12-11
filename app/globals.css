@@ -70,6 +70,14 @@ section[id] {
   }
 }
 
+/* Mobile hero mascot: shrinks on short screens so both CTAs stay above the fold. */
+.hero-mascot-mobile {
+  width: clamp(96px, calc(100vh - 548px), 220px);
+  height: clamp(96px, calc(100vh - 548px), 220px);
+  width: clamp(96px, calc(100svh - 548px), 220px);
+  height: clamp(96px, calc(100svh - 548px), 220px);
+}
+
 @utility container-prose {
   max-width: 56ch;
   margin-inline: auto;
