@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, useMotionValueEvent, useScroll } from "motion/react";
 import * as motion from "motion/react-m";
 import { LanguageSwitcher } from "@/components/site/language-switcher";
+import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n/use-i18n";
 
 const NAV_ITEMS = [
@@ -17,14 +18,81 @@ const NAV_ITEMS = [
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
+/** Edge fades shown when the item row overflows the pill (narrow phones). */
+const FADE_MASKS = {
+  none: undefined,
+  start: "linear-gradient(to right, transparent, #000 32px)",
+  end: "linear-gradient(to left, transparent, #000 32px)",
+  both: "linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent)",
+} as const;
+
+type Fade = keyof typeof FADE_MASKS;
+
 export function FloatingNav() {
   const { t } = useI18n();
   const { scrollY } = useScroll();
   const [visible, setVisible] = useState(false);
+  const [activeHref, setActiveHref] = useState<string | null>(null);
+  const [fade, setFade] = useState<Fade>("none");
+  const rowRef = useRef<HTMLDivElement>(null);
 
   useMotionValueEvent(scrollY, "change", (current) => {
     setVisible(current >= 80);
   });
+
+  // Track the section crossing the middle of the viewport.
+  useEffect(() => {
+    const sections = NAV_ITEMS.map((item) =>
+      document.querySelector<HTMLElement>(item.href),
+    ).filter((node): node is HTMLElement => node !== null);
+    if (sections.length === 0 || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveHref(`#${entry.target.id}`);
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  const updateFade = useCallback(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const overflow = row.scrollWidth - row.clientWidth;
+    if (overflow <= 1) {
+      setFade("none");
+      return;
+    }
+    const atStart = row.scrollLeft <= 1;
+    const atEnd = row.scrollLeft >= overflow - 1;
+    setFade(atStart ? "end" : atEnd ? "start" : "both");
+  }, []);
+
+  // Center the active item in the row so its neighbours peek in on both sides.
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!visible || !row) return;
+    const link = activeHref
+      ? row.querySelector<HTMLElement>(`a[href="${activeHref}"]`)
+      : null;
+    if (link && row.scrollWidth > row.clientWidth) {
+      const start = link.offsetLeft - row.offsetLeft;
+      row.scrollTo({
+        left: start - (row.clientWidth - link.offsetWidth) / 2,
+        behavior: "smooth",
+      });
+    }
+    updateFade();
+  }, [visible, activeHref, updateFade]);
+
+  useEffect(() => {
+    if (!visible) return;
+    window.addEventListener("resize", updateFade);
+    return () => window.removeEventListener("resize", updateFade);
+  }, [visible, updateFade]);
 
   return (
     <AnimatePresence>
@@ -56,24 +124,46 @@ export function FloatingNav() {
           </a>
           <span
             aria-hidden
-            className="hidden h-4 w-px bg-[var(--color-border)] sm:inline-block"
+            className="hidden h-4 w-px shrink-0 bg-[var(--color-border)] sm:inline-block"
           />
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="rounded-full px-2.5 py-1 text-[13px] font-medium text-[var(--color-fg-muted)] transition-colors hover:text-[var(--color-primary)] md:px-3 md:text-sm"
-            >
-              {item.label}
-            </a>
-          ))}
+          <div
+            ref={rowRef}
+            onScroll={updateFade}
+            className="-my-1 flex min-w-0 snap-x snap-proximity items-center gap-1 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:gap-2"
+            style={{
+              maskImage: FADE_MASKS[fade],
+              WebkitMaskImage: FADE_MASKS[fade],
+            }}
+          >
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={activeHref === item.href ? "location" : undefined}
+                onFocus={(event) =>
+                  event.currentTarget.scrollIntoView({
+                    block: "nearest",
+                    inline: "nearest",
+                  })
+                }
+                className={cn(
+                  "shrink-0 snap-start rounded-full px-2.5 py-1 text-[13px] font-medium transition-colors hover:text-[var(--color-primary)] md:px-3 md:text-sm",
+                  activeHref === item.href
+                    ? "text-[var(--color-primary)]"
+                    : "text-[var(--color-fg-muted)]",
+                )}
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
           <span
             aria-hidden
-            className="hidden h-4 w-px bg-[var(--color-border)] sm:inline-block"
+            className="hidden h-4 w-px shrink-0 bg-[var(--color-border)] sm:inline-block"
           />
           <LanguageSwitcher
             size="sm"
-            className="hidden ring-0 sm:inline-flex"
+            className="hidden shrink-0 ring-0 sm:inline-flex"
           />
         </motion.nav>
       )}
