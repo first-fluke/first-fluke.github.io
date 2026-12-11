@@ -146,7 +146,7 @@ export const DICTIONARY_JA: Dictionary = {
     "items": [
       {
         "question": "FIRST FLUKEはどんな会社ですか？",
-        "answer": "FIRST FLUKEは2026年3月に設立されたAIプロダクト会社です。Contents Haejo、Legalize Haejo、Shopzy、Medi24、Fortunebomを自社で開発・運営しています。",
+        "answer": "FIRST FLUKEは、AIエージェント開発ワークフローを自ら構築し、1日500件の機能開発を実現する専門家で構成されたソフトウェア供給会社です。2026年3月の設立以来、Contents Haejo、Legalize Haejo、Shopzy、Medi24、Fortunebomを自社で開発・運営しています。",
         "href": "#about",
         "linkLabel": "会社紹介を見る"
       },
