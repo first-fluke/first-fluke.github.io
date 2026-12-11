@@ -1,7 +1,7 @@
 {
   "/screenshots/medi24.webp": {
-    "sourceHash": "927dce33de295629a2d9515ff370ace3c9ff88d6e5c18ab68d6b9889c5e0020f",
-    "srcSet": "/optimized/medi24-320.59a01e3278e1.avif 320w, /optimized/medi24-640.f8123b51a0c9.avif 640w, /optimized/medi24-960.7135522d485b.avif 960w, /optimized/medi24-1200.6338d8cb23fd.avif 1200w"
+    "sourceHash": "5fe0eab43b0f03b61b504ab6eace0e3c63dd7251dce41a639d998187917ff730",
+    "srcSet": "/optimized/medi24-320.29876620eaaf.avif 320w, /optimized/medi24-640.c426392607a6.avif 640w, /optimized/medi24-960.c6054f7cdcec.avif 960w, /optimized/medi24-1200.98b102ed6048.avif 1200w"
   },
   "/screenshots/contents-haejo.webp": {
     "sourceHash": "fb628b691856ec6833f513f08a497eeba9492bd8e3f6b2153f8f6d76f6cc20cc",
