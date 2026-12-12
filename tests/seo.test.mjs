@@ -25,6 +25,11 @@ function meta(html, name) {
   return tags(html, "meta").find((tag) => tag.name === name || tag.property === name)?.content;
 }
 
+/** Copy as React writes it into the HTML: `&`, `<`, `>`, `"` and `'` are escaped. */
+function escapeText(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+}
+
 function htmlFor(pathname) {
   return readFileSync(join("out", pathname, "index.html"), "utf8");
 }
@@ -95,13 +100,14 @@ describe("exported SEO", () => {
           const guide = bodyWithoutScripts.match(/<section id="product-guide"[^>]*>([\s\S]*?)<\/section>/)?.[1];
           expect(guide).toBeDefined();
           for (const item of DICTIONARIES[locale].faq.items) {
-            expect(guide).toContain(item.question);
-            expect(guide).toContain(item.answer);
+            expect(guide).toContain(escapeText(item.question));
+            expect(guide).toContain(escapeText(item.answer));
+            for (const point of item.points ?? []) expect(guide).toContain(escapeText(point));
             expect(bodyWithoutScripts).toContain(`id="${item.href.slice(1)}"`);
           }
           // Company facts must be in the initial HTML, not only in JSON-LD or a client popup.
           for (const row of DICTIONARIES[locale].footer.business.rows) {
-            expect(bodyWithoutScripts).toContain(row.value);
+            expect(bodyWithoutScripts).toContain(escapeText(row.value));
           }
           expect(bodyWithoutScripts).toContain("mailto:hello@firstfluke.com");
           expect(html).not.toContain("/_vercel/insights/script.js");
