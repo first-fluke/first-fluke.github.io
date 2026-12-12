@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { BorderGlow } from "@/components/bits/border-glow";
 import { TEAM } from "@/lib/team";
 import { useI18n } from "@/lib/i18n/use-i18n";
 
@@ -16,37 +17,42 @@ export function TeamSection() {
   const { t } = useI18n();
 
   return (
-    <section id="team" aria-labelledby="team-heading" className="bg-[var(--color-bg-soft)] py-28 md:py-40">
+    <section id="team" aria-labelledby="team-heading" className="overflow-x-clip bg-[var(--color-bg-soft)] py-28 md:py-40">
       <div className="wrap">
         <h2 id="team-heading" className="display-2 text-[var(--color-primary)]">
           {t.team.heading}
         </h2>
 
         <ul className="mt-12 grid grid-cols-1 gap-5 md:mt-16 md:grid-cols-2">
-          {TEAM.map((member) => {
+          {TEAM.map((member, index) => {
             const copy = t.team.members[member.id];
             if (!copy) return null;
             return (
-              <li key={member.id} className="flex flex-col gap-6 rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)] sm:flex-row sm:items-start md:p-8">
-                <span className="relative h-28 w-28 shrink-0 overflow-hidden rounded-[22px] ring-1 ring-black/5 md:h-32 md:w-32">
-                  <Image src={member.imageSrc} alt={copy.name} fill unoptimized sizes="128px" className="object-cover" />
-                </span>
-                <div className="flex min-w-0 flex-col gap-2">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <h3 className="text-2xl font-extrabold tracking-[-0.01em] text-[var(--color-primary)]">{copy.name}</h3>
-                    <a
-                      href={member.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={t.team.linkedinAria.replace("{name}", copy.name)}
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#0a66c2] transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-[#0a66c2]/8"
-                    >
-                      <LinkedInIcon />
-                    </a>
+              <li key={member.id} className="flex">
+                <BorderGlow
+                  phase={index * 180}
+                  className="flex flex-1 flex-col gap-6 rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)] sm:flex-row sm:items-start md:p-8"
+                >
+                  <span className="relative h-28 w-28 shrink-0 overflow-hidden rounded-[22px] ring-1 ring-black/5 md:h-32 md:w-32">
+                    <Image src={member.imageSrc} alt={copy.name} fill unoptimized sizes="128px" className="object-cover" />
+                  </span>
+                  <div className="flex min-w-0 flex-col gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <h3 className="text-2xl font-extrabold tracking-[-0.01em] text-[var(--color-primary)]">{copy.name}</h3>
+                      <a
+                        href={member.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={t.team.linkedinAria.replace("{name}", copy.name)}
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#0a66c2] transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-[#0a66c2]/8"
+                      >
+                        <LinkedInIcon />
+                      </a>
+                    </div>
+                    <p className="text-[14px] font-semibold text-[var(--color-primary)]/80">{copy.role}</p>
+                    <p className="text-[15px] leading-[1.8] break-keep text-[var(--color-fg-muted)] [&:lang(ja)]:break-normal">{copy.bio}</p>
                   </div>
-                  <p className="text-[14px] font-semibold text-[var(--color-primary)]/80">{copy.role}</p>
-                  <p className="text-[15px] leading-[1.8] break-keep text-[var(--color-fg-muted)] [&:lang(ja)]:break-normal">{copy.bio}</p>
-                </div>
+                </BorderGlow>
               </li>
             );
           })}
