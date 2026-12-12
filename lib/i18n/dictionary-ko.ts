@@ -75,6 +75,7 @@ export const DICTIONARY_KO: Dictionary = {
       body: "AI를 빌려 쓰는 데서 멈추지 않고, AI와 함께 일하는 방식부터 만드는 팀입니다.",
     },
     storyRequest: "예약 시스템 만들어줘",
+    storyScreens: ["날짜·시간 선택", "예약 확인", "예약 완료", "관리자 캘린더"],
     storyLead: "요청 하나가 네 에이전트를 차례로 지나 결과물이 됩니다.",
     doneLabel: "검수까지 마친 결과물",
     stepLabel: "단계",

@@ -139,6 +139,8 @@ export interface Dictionary {
     };
     /** The one request that travels through the agents in the scroll story. */
     storyRequest: string;
+    /** Screen names in the planner's illustrative screen list, in route order. */
+    storyScreens: [string, string, string, string];
     storyLead: string;
     /** Final state label once QA has reviewed the request. */
     doneLabel: string;

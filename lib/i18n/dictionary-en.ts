@@ -76,6 +76,7 @@ export const DICTIONARY_EN: Dictionary = {
       body: "We don't stop at borrowing AI. We build the way a team works with it.",
     },
     storyRequest: "Build a booking system",
+    storyScreens: ["Pick a date and time", "Confirm booking", "Booking complete", "Admin calendar"],
     storyLead: "One request passes through four agents in turn and comes out as finished work.",
     doneLabel: "Reviewed and ready",
     stepLabel: "Step",
