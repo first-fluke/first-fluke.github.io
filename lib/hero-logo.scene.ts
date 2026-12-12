@@ -2,8 +2,6 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
-  ExtrudeGeometry,
-  Group,
   Mesh,
   PerspectiveCamera,
   Plane,
@@ -12,32 +10,29 @@ import {
   Raycaster,
   Scene,
   ShaderMaterial,
-  Shape,
   Vector2,
   Vector3,
   Vector4,
   WebGLRenderer,
 } from "three";
-import { TessellateModifier } from "three/examples/jsm/modifiers/TessellateModifier.js";
-import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { createLogoGeometry } from "./hero-logo.geometry";
 
 /**
- * Hero scene: a whale's fluke (the "fluke" in FIRST FLUKE) rising out of a
- * night sea of points under a clover-green moon. The pointer tilts the tail and
- * draws ripples on the water; scrolling makes the whale dive.
+ * The First Logo mark floats just above a moonlit sea of points.
+ * Pointer and touch rock the mark. Scrolling turns it into the water.
  *
  * Loaded with `import()` after first paint, so three.js never blocks the
  * server-rendered hero. Phones run the same scene with fewer sea points and a
  * lower render resolution.
  */
 
-export interface WhaleSceneOptions {
+export interface LogoSceneOptions {
   /** Phone-class device: fewer points, lower pixel ratio, no MSAA. */
   compact: boolean;
   onFirstFrame?: () => void;
 }
 
-export interface WhaleScene {
+export interface LogoScene {
   resize(width: number, height: number): void;
   /** Pointer position over the hero in -1..1 (x right, y up). */
   setPointer(x: number, y: number): void;
@@ -69,87 +64,7 @@ const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
-const easeOutCubic = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
-
-/** Underside view of a humpback fluke: tail stock, two broad lobes, median notch. */
-function createFlukeGeometry(curveSegments: number, maxEdge: number) {
-  const shape = new Shape();
-  shape.moveTo(-0.22, -1.3);
-  shape.lineTo(-0.15, 0.48);
-  // Left leading edge: flares out of the stock, sweeps to the tip.
-  shape.bezierCurveTo(-0.27, 0.86, -0.78, 0.9, -1.12, 1.16);
-  shape.bezierCurveTo(-1.36, 1.34, -1.5, 1.6, -1.58, 1.88);
-  // Left trailing edge back to the notch.
-  shape.bezierCurveTo(-1.32, 1.76, -1.02, 1.66, -0.7, 1.62);
-  shape.bezierCurveTo(-0.42, 1.58, -0.2, 1.63, -0.09, 1.56);
-  shape.quadraticCurveTo(-0.03, 1.5, 0, 1.43);
-  shape.quadraticCurveTo(0.03, 1.5, 0.09, 1.56);
-  // Right trailing edge out to the tip.
-  shape.bezierCurveTo(0.2, 1.63, 0.42, 1.58, 0.7, 1.62);
-  shape.bezierCurveTo(1.02, 1.66, 1.32, 1.76, 1.58, 1.88);
-  // Right leading edge back into the stock.
-  shape.bezierCurveTo(1.5, 1.6, 1.36, 1.34, 1.12, 1.16);
-  shape.bezierCurveTo(0.78, 0.9, 0.27, 0.86, 0.15, 0.48);
-  shape.lineTo(0.22, -1.3);
-  shape.closePath();
-
-  const extruded = new ExtrudeGeometry(shape, {
-    depth: 0.1,
-    bevelEnabled: true,
-    bevelThickness: 0.07,
-    bevelSize: 0.06,
-    bevelSegments: 6,
-    curveSegments,
-    steps: 1,
-  });
-  // Split the long cap triangles so the curled lobes shade smoothly.
-  let geometry: BufferGeometry = new TessellateModifier(maxEdge, 10).modify(extruded);
-  extruded.dispose();
-  geometry.translate(0, 0, -0.05);
-  geometry.deleteAttribute("normal");
-  geometry.deleteAttribute("uv");
-  geometry = mergeVertices(geometry, 1e-4);
-
-  const position = geometry.getAttribute("position") as BufferAttribute;
-  for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i);
-    const y = position.getY(i);
-    let z = position.getZ(i);
-    const ax = Math.abs(x);
-    const lobe = smoothstep(0.5, 1.2, y);
-    // Thick tail stock, lobes thinning toward the tips.
-    const thickness = (2.8 - 1.8 * smoothstep(0.1, 0.95, y)) * (1 - 0.72 * smoothstep(0.1, 1.55, ax) * lobe);
-    z *= thickness;
-    // Lobes curl back toward the tips; the trailing edge bends away.
-    z -= 0.55 * (ax / 1.58) ** 2 * lobe;
-    z -= 0.12 * smoothstep(1.3, 1.9, y) * smoothstep(0.2, 1.2, ax);
-    // The stock arches slightly toward the camera as it leaves the water.
-    z += 0.14 * smoothstep(-0.2, 0.9, y) * (1 - lobe * 0.5);
-    position.setZ(i, z);
-  }
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-/** Points along the trailing edge, where water runs off the lobes. */
-function createDropletGeometry(count: number) {
-  const origins = new Float32Array(count * 3);
-  const seeds = new Float32Array(count);
-  for (let i = 0; i < count; i++) {
-    const u = Math.random() * 2 - 1;
-    const ax = Math.abs(u);
-    origins[i * 3] = u * 1.5;
-    origins[i * 3 + 1] = 1.55 + 0.3 * ax ** 1.8 - 0.05 * Math.random();
-    origins[i * 3 + 2] = -0.55 * ax ** 2 - 0.08;
-    seeds[i] = Math.random();
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute("position", new BufferAttribute(origins, 3));
-  geometry.setAttribute("aSeed", new BufferAttribute(seeds, 1));
-  return geometry;
-}
-
-function createSeaGeometry(columns: number, rows: number) {
+function createSeaGeometry(columns: number, rows: number, random: () => number) {
   const count = columns * rows;
   const positions = new Float32Array(count * 3);
   const randoms = new Float32Array(count);
@@ -159,14 +74,14 @@ function createSeaGeometry(columns: number, rows: number) {
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < columns; c++) {
       const i = r * columns + c;
-      const jitterX = (Math.random() - 0.5) * 0.45;
-      const jitterZ = (Math.random() - 0.5) * 0.45;
+      const jitterX = (random() - 0.5) * 0.45;
+      const jitterZ = (random() - 0.5) * 0.45;
       positions[i * 3] = ((c + 0.5 + jitterX) / columns - 0.5) * width;
       positions[i * 3 + 1] = 0;
       // Rows packed tighter near the camera, looser toward the horizon.
       const t = (r + 0.5 + jitterZ) / rows;
       positions[i * 3 + 2] = near + (far - near) * t ** 1.35;
-      randoms[i] = Math.random();
+      randoms[i] = random();
     }
   }
   const geometry = new BufferGeometry();
@@ -175,14 +90,14 @@ function createSeaGeometry(columns: number, rows: number) {
   return geometry;
 }
 
-function createStarGeometry(count: number) {
+function createStarGeometry(count: number, random: () => number) {
   const positions = new Float32Array(count * 3);
   const randoms = new Float32Array(count);
   for (let i = 0; i < count; i++) {
-    positions[i * 3] = (Math.random() - 0.5) * 70;
-    positions[i * 3 + 1] = 2.5 + Math.random() * 16;
-    positions[i * 3 + 2] = -28 - Math.random() * 6;
-    randoms[i] = Math.random();
+    positions[i * 3] = (random() - 0.5) * 70;
+    positions[i * 3 + 1] = 2.5 + random() * 16;
+    positions[i * 3 + 2] = -28 - random() * 6;
+    randoms[i] = random();
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(positions, 3));
@@ -205,6 +120,9 @@ uniform vec2 uMoon;
 uniform float uHorizonY;
 uniform float uAspect;
 uniform float uDive;
+uniform vec2 uPool;
+uniform float uRadius;
+uniform float uTime;
 varying vec2 vUv;
 void main() {
   float above = smoothstep(uHorizonY - 0.02, 1.0, vUv.y);
@@ -213,64 +131,68 @@ void main() {
   float r = length(d);
   color += uGlow * (exp(-r * 9.0) * 0.55 + exp(-r * 2.6) * 0.16);
   color += uGlow * smoothstep(0.012, 0.0, r - 0.022) * 0.9;
-  // Below the horizon the sea fades to the abyss; deeper as the whale dives.
   // Below the horizon: a hazy band at the waterline, the deep sea under it.
   float below = smoothstep(uHorizonY + 0.01, uHorizonY - 0.55, vUv.y);
   vec3 sea = mix(uHorizon * 0.9, uTop * 0.8, smoothstep(uHorizonY, uHorizonY - 0.6, vUv.y));
   color = mix(color, sea, smoothstep(uHorizonY + 0.01, uHorizonY - 0.03, vUv.y));
   color = mix(color, uTop * 0.7, below * uDive * 0.6);
+  // Project the pool of light immediately below the mark. Thin wave crests
+  // break up the reflection as they expand across the surface.
+  vec2 pool = (vUv - uPool) * vec2(uAspect, 5.4) / uRadius;
+  float dist = length(pool) + 0.015 * sin(pool.x * 12.0 + uTime);
+  float crest = 0.5 + 0.5 * cos(18.0 * dist - 2.4 * uTime);
+  float light = (0.17 + 0.26 * pow(crest, 8.0)) * exp(-dist * dist * 0.65);
+  color += uGlow * light * (1.0 + uDive);
   gl_FragColor = vec4(color, 1.0);
 }`;
 
-const FLUKE_VERTEX = /* glsl */ `
+const LOGO_VERTEX = /* glsl */ `
 varying vec3 vNormalW;
 varying vec3 vWorld;
-varying float vLocalY;
+varying vec3 vLocal;
 void main() {
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
-  vLocalY = position.y;
+  vLocal = position;
   vNormalW = normalize(mat3(modelMatrix) * normal);
   gl_Position = projectionMatrix * viewMatrix * world;
 }`;
 
-const FLUKE_FRAGMENT = /* glsl */ `
+const LOGO_FRAGMENT = /* glsl */ `
 uniform float uTime;
-uniform vec3 uWater;
-uniform vec3 uCamera;
 uniform vec3 uDeep;
 uniform vec3 uForest;
 uniform vec3 uMint;
-uniform vec3 uMoonDir;
-uniform float uGlow;
+uniform vec3 uClover;
+uniform vec3 uMoon;
+uniform float uPulse;
 varying vec3 vNormalW;
 varying vec3 vWorld;
-varying float vLocalY;
+varying vec3 vLocal;
 void main() {
-  // An uneven, moving waterline instead of a straight clip, so the tail never
-  // shows a cut end: it darkens into the water and fades out below it.
-  float surface = 0.035 * sin(vWorld.x * 3.1 + uTime * 1.5) + 0.03 * sin(vWorld.z * 4.3 - uTime * 1.15);
-  float height = vWorld.y - surface;
-  float alpha = smoothstep(0.0, 0.42, height);
-  if (alpha < 0.06) discard;
   vec3 n = normalize(vNormalW);
-  if (!gl_FrontFacing) n = -n;
-  vec3 v = normalize(uCamera - vWorld);
-  vec3 key = normalize(vec3(-0.5, 0.8, 0.65));
-  float diffuse = max(dot(n, key), 0.0) * 0.7 + 0.3;
-  vec3 base = mix(uDeep, uForest, smoothstep(0.1, 2.2, vLocalY));
-  vec3 color = base * diffuse;
-  vec3 h = normalize(key + v);
-  color += vec3(0.82, 1.0, 0.78) * pow(max(dot(n, h), 0.0), 56.0) * 0.5;
-  float fresnel = pow(1.0 - max(dot(n, v), 0.0), 2.4);
-  color += uMint * fresnel * (0.5 + uGlow * 0.7);
-  // Moonlight catching the edges from behind.
-  float back = pow(max(dot(-v, normalize(uMoonDir)), 0.0), 3.0) * fresnel;
-  color += uMint * back * 0.6;
-  // Wet sheen a little above the water, then the colour of the water below it.
-  color += uMint * smoothstep(0.12, 0.38, height) * (1.0 - smoothstep(0.38, 0.85, height)) * 0.16;
-  color = mix(color, uWater, (1.0 - smoothstep(0.0, 0.6, height)) * 0.85);
-  gl_FragColor = vec4(color, alpha);
+  vec3 v = normalize(cameraPosition - vWorld);
+  vec3 moon = normalize(uMoon - vWorld);
+  vec3 key = normalize(vec3(-0.55, 0.85, 0.75));
+  vec3 reflection = reflect(-v, n);
+  float rim = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.5);
+  float face = smoothstep(0.07, 0.155, abs(vLocal.z));
+  float lift = smoothstep(-1.25, 1.35, vLocal.y + vLocal.x * 0.25);
+  vec3 jade = mix(uForest, uClover, lift);
+  vec3 color = mix(uDeep, jade, 0.08 + 0.92 * face);
+  color *= 0.43 + 0.82 * max(dot(n, key), 0.0);
+  // Broad sky reflection across the domes, narrow highlights on the bevel.
+  float spec = max(dot(reflection, key), 0.0);
+  color += vec3(0.88, 1.0, 0.94) * (0.16 * pow(spec, 10.0) + 0.36 * pow(spec, 120.0));
+  color += uMint * (rim * (0.4 + uPulse) + max(dot(n, moon), 0.0) * 0.7);
+  float edge = exp(-pow(abs(vLocal.z + 0.045) * 26.0, 2.0));
+  color += uMint * (edge * 0.52 + 0.25 * pow(max(reflection.y, 0.0), 4.0));
+  color += uForest * max(-reflection.y, 0.0) * 0.46;
+  float surface = 0.04 * sin(vWorld.x * 3.1 + uTime * 1.5) + 0.03 * sin(vWorld.z * 4.3 - uTime);
+  float height = vWorld.y - surface;
+  float alpha = smoothstep(-0.16, 0.12, height);
+  if (alpha < 0.01) discard;
+  gl_FragColor = vec4(mix(uDeep, color, smoothstep(-0.1, 0.24, height)), alpha);
 }`;
 
 const SEA_VERTEX = /* glsl */ `
@@ -281,7 +203,7 @@ uniform float uSize;
 uniform float uRing;
 uniform float uLightX;
 uniform float uFoam;
-uniform vec2 uFluke;
+uniform vec2 uLogo;
 uniform vec4 uRipples[4];
 varying float vAlpha;
 varying float vLight;
@@ -294,11 +216,11 @@ void main() {
   vec3 p = position;
   float t = uTime;
   float h = waves(p.xz, t);
-  float d = distance(p.xz, uFluke);
+  float d = distance(p.xz, uLogo);
   float ring = sin(d * 4.0 - t * 2.6) * exp(-d * 0.5);
   h += uRing * 0.1 * ring;
-  // Foam where the tail meets the water.
-  float foam = exp(-pow((d - 0.34) * 5.5, 2.0)) * uFoam;
+  // Reflected light gathers in a ring as the mark touches down.
+  float foam = exp(-pow(abs(d - 0.84) * 4.0, 2.0)) * uFoam;
   h += foam * 0.05;
   float rippleLight = 0.0;
   for (int i = 0; i < 4; i++) {
@@ -306,7 +228,7 @@ void main() {
     float age = t - r.z;
     if (age > 0.0 && age < 4.5) {
       float dr = distance(p.xz, r.xy);
-      float wave = exp(-pow((dr - age * 2.1) * 2.0, 2.0)) * exp(-age * 0.85) * r.w;
+      float wave = exp(-pow(abs(dr - age * 2.1) * 2.0, 2.0)) * exp(-age * 0.85) * r.w;
       h += wave * 0.17;
       rippleLight += wave;
     }
@@ -318,7 +240,8 @@ void main() {
   gl_PointSize = uSize * uPixelRatio * (0.65 + aRand * 0.7) * (7.5 / depth);
   vAlpha = smoothstep(30.0, 9.0, depth) * smoothstep(1.0, 3.2, depth);
   float moonPath = exp(-abs(p.x - uLightX) * 0.55) * smoothstep(-1.0, -16.0, p.z);
-  vLight = h * 6.0 + 0.3 + exp(-d * 0.6) * 0.55 * uRing + rippleLight * 1.6 + moonPath * 0.9 + foam * 1.6;
+  float sheen = exp(-abs(p.x - uLogo.x - h * 1.6) * 2.8 - abs(p.z) * 0.5);
+  vLight = h * 4.5 + 0.24 + sheen * 1.45 * uRing + rippleLight * 1.6 + moonPath * 0.85 + foam * 1.6;
 }`;
 
 const SEA_FRAGMENT = /* glsl */ `
@@ -333,35 +256,6 @@ void main() {
   float light = clamp(vLight, 0.0, 2.0);
   vec3 color = mix(uSea, uMint, clamp(light * 0.55, 0.0, 1.0));
   gl_FragColor = vec4(color * soft * vAlpha * (0.5 + light * 0.6), 1.0);
-}`;
-
-const DROPLET_VERTEX = /* glsl */ `
-attribute float aSeed;
-uniform float uTime;
-uniform float uPixelRatio;
-uniform float uDrip;
-varying float vAlpha;
-void main() {
-  float period = 1.3 + aSeed * 1.5;
-  float phase = fract(uTime / period + aSeed * 7.13);
-  vec3 p = position;
-  p.y -= phase * phase * 2.9;
-  p.x += (aSeed - 0.5) * 0.3 * phase;
-  p.z += 0.2 * phase;
-  vec4 world = modelMatrix * vec4(p, 1.0);
-  vAlpha = uDrip * (1.0 - phase) * step(0.0, world.y);
-  vec4 mv = viewMatrix * world;
-  gl_Position = projectionMatrix * mv;
-  gl_PointSize = uPixelRatio * (2.4 + aSeed * 3.0) * (7.0 / -mv.z);
-}`;
-
-const DROPLET_FRAGMENT = /* glsl */ `
-uniform vec3 uMint;
-varying float vAlpha;
-void main() {
-  float r = length(gl_PointCoord - 0.5);
-  if (r > 0.5) discard;
-  gl_FragColor = vec4(mix(uMint, vec3(1.0), 0.4) * smoothstep(0.5, 0.0, r) * vAlpha, 1.0);
 }`;
 
 const STAR_VERTEX = /* glsl */ `
@@ -386,7 +280,7 @@ void main() {
 }`;
 
 interface Layout {
-  flukeX: number;
+  logoX: number;
   scale: number;
   camera: Vector3;
   target: Vector3;
@@ -395,27 +289,26 @@ interface Layout {
 
 function layoutFor(aspect: number): Layout {
   if (aspect >= 1.15) {
-    // Wide: the headline on the left, the tail on the right.
-    const spread = Math.min(1, (aspect - 1.15) / 0.65);
+    // Wide: the headline on the left, the logo on the right.
     return {
-      flukeX: 1.55 + spread * 0.9,
+      logoX: 2.25,
       scale: 1,
       camera: new Vector3(0, 1.3, 8.4),
       target: new Vector3(0.1, 1.05, 0),
       fov: 36,
     };
   }
-  // Portrait: the headline over the sky, the tail low in the frame.
+  // Portrait: the headline over the sky, the logo low in the frame.
   return {
-    flukeX: 0.1,
-    scale: 0.8,
+    logoX: 0,
+    scale: 0.77,
     camera: new Vector3(0, 1.75, 10.6),
-    target: new Vector3(0, 3.3, 0),
+    target: new Vector3(0, 3.45, 0),
     fov: 44,
   };
 }
 
-export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFrame }: WhaleSceneOptions): WhaleScene {
+export function createLogoScene(canvas: HTMLCanvasElement, { compact, onFirstFrame }: LogoSceneOptions): LogoScene {
   const renderer = new WebGLRenderer({
     canvas,
     antialias: !compact,
@@ -432,7 +325,7 @@ export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFr
   let layout = layoutFor(1.6);
 
   // Sky: a full-screen gradient with the moon, drawn behind everything.
-  const moonWorld = new Vector3(9.5, 8.8, -26);
+  const moonWorld = new Vector3(11.7, 8.3, -26);
   const skyUniforms = {
     uTop: { value: COLORS.abyss },
     uHorizon: { value: COLORS.horizon },
@@ -441,6 +334,9 @@ export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFr
     uHorizonY: { value: 0.5 },
     uAspect: { value: 1.6 },
     uDive: { value: 0 },
+    uPool: { value: new Vector2() },
+    uRadius: { value: 0 },
+    uTime: { value: 0 },
   };
   const sky = new Mesh(
     new PlaneGeometry(2, 2),
@@ -456,8 +352,15 @@ export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFr
   sky.renderOrder = -10;
   scene.add(sky);
 
+  // Keep the first frame aligned with the inline posters.
+  let seed = 42;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+
   const stars = new Points(
-    createStarGeometry(compact ? 140 : 260),
+    createStarGeometry(compact ? 140 : 260, random),
     new ShaderMaterial({
       vertexShader: STAR_VERTEX,
       fragmentShader: STAR_FRAGMENT,
@@ -478,13 +381,13 @@ export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFr
     uRing: { value: 1 },
     uLightX: { value: 3 },
     uFoam: { value: 0 },
-    uFluke: { value: new Vector2(2, 0) },
+    uLogo: { value: new Vector2(2, 0) },
     uRipples: { value: ripples },
     uSea: { value: COLORS.sea },
     uMint: { value: COLORS.mint },
   };
   const sea = new Points(
-    compact ? createSeaGeometry(132, 104) : createSeaGeometry(230, 150),
+    compact ? createSeaGeometry(132, 104, random) : createSeaGeometry(230, 150, random),
     new ShaderMaterial({
       vertexShader: SEA_VERTEX,
       fragmentShader: SEA_FRAGMENT,
@@ -497,68 +400,42 @@ export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFr
   sea.frustumCulled = false;
   scene.add(sea);
 
-  const whale = new Group();
-  const flukeUniforms = {
+  const logoUniforms = {
     uTime: { value: 0 },
-    uWater: { value: rgb("#06231a") },
-    uCamera: { value: new Vector3() },
     uDeep: { value: COLORS.deep },
     uForest: { value: COLORS.forest },
     uMint: { value: COLORS.mint },
-    uMoonDir: { value: new Vector3(0.1, 0.2, -1) },
-    uGlow: { value: 0 },
+    uClover: { value: COLORS.clover },
+    uMoon: { value: moonWorld },
+    uPulse: { value: 0 },
   };
-  const fluke = new Mesh(
-    createFlukeGeometry(compact ? 18 : 30, compact ? 0.09 : 0.06),
+  const logo = new Mesh(
+    createLogoGeometry(),
     new ShaderMaterial({
-      vertexShader: FLUKE_VERTEX,
-      fragmentShader: FLUKE_FRAGMENT,
-      uniforms: flukeUniforms,
+      vertexShader: LOGO_VERTEX,
+      fragmentShader: LOGO_FRAGMENT,
+      uniforms: logoUniforms,
       transparent: true,
-      depthWrite: true,
     }),
   );
-  // Drawn before the sea points, so the foam and ripples sit over its base.
-  fluke.renderOrder = -1;
-  whale.add(fluke);
-  const dropletUniforms = {
-    uTime: { value: 0 },
-    uPixelRatio: { value: pixelRatio },
-    uDrip: { value: 0 },
-    uMint: { value: COLORS.mint },
-  };
-  const droplets = new Points(
-    createDropletGeometry(compact ? 90 : 170),
-    new ShaderMaterial({
-      vertexShader: DROPLET_VERTEX,
-      fragmentShader: DROPLET_FRAGMENT,
-      uniforms: dropletUniforms,
-      transparent: true,
-      depthWrite: false,
-      blending: AdditiveBlending,
-    }),
-  );
-  droplets.frustumCulled = false;
-  whale.add(droplets);
-  scene.add(whale);
+  logo.renderOrder = -1;
+  scene.add(logo);
 
   const raycaster = new Raycaster();
   const waterPlane = new Plane(new Vector3(0, 1, 0), 0);
   const hit = new Vector3();
   const pointerTarget = new Vector2();
   const pointer = new Vector2();
-  let lastRipple = new Vector2(1e3, 1e3);
+  const lastRipple = new Vector2(1e3, 1e3);
   let lastRippleTime = -10;
   let rippleSlot = 0;
   let scrollTarget = 0;
   let scroll = 0;
   let running = false;
   let firstFrame = true;
-  let width = 1;
-  let height = 1;
   const startTime = performance.now();
   const projected = new Vector3();
-  const whaleUp = new Vector3();
+  let tappedAt = -10;
 
   const elapsed = () => (performance.now() - startTime) / 1000;
 
@@ -571,27 +448,28 @@ export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFr
     if (!force && (moved < 0.9 || now - lastRippleTime < 0.28)) return;
     ripples[rippleSlot].set(hit.x, hit.z, now, strength);
     rippleSlot = (rippleSlot + 1) % ripples.length;
-    lastRipple = new Vector2(hit.x, hit.z);
+    lastRipple.set(hit.x, hit.z);
     lastRippleTime = now;
   };
 
   const render = () => {
-    const t = elapsed();
+    const t = firstFrame ? 0 : elapsed();
     scroll += (scrollTarget - scroll) * 0.1;
     pointer.lerp(pointerTarget, 0.06);
 
-    const emerge = easeOutCubic((t - 0.1) / 2.8);
-    const dive = smoothstep(0, 1, scroll);
-    whale.position.set(
-      layout.flukeX + pointer.x * 0.1,
-      -3.4 + 3.4 * emerge + Math.sin(t * 0.8) * 0.035 - dive * 3.1,
+    const dive = smoothstep(0, 0.72, scroll);
+    const age = t - tappedAt;
+    const pulse = age < 2 ? Math.sin(age * 8) * Math.exp(-age * 3) : 0;
+    logo.position.set(
+      layout.logoX + pointer.x * 0.11 + Math.sin(t * 0.47) * 0.045,
+      layout.scale * (1.42 + Math.sin(t * 0.86) * 0.055 + pulse * 0.28 - dive * 2.6),
       0,
     );
-    whale.scale.setScalar(layout.scale);
-    whale.rotation.set(
-      -0.1 + pointer.y * 0.07 - dive * 0.22,
-      -0.32 + pointer.x * 0.45 + Math.sin(t * 0.33) * 0.06,
-      Math.sin(t * 0.55) * 0.025 - pointer.x * 0.06,
+    logo.scale.setScalar(layout.scale);
+    logo.rotation.set(
+      -0.16 - pointer.y * 0.22 + dive * 0.9 + pulse * 0.32,
+      0.21 + pointer.x * 0.48 + Math.sin(t * 0.53) * 0.1 - dive * 1.65,
+      Math.sin(t * 0.55) * 0.045 - pointer.x * 0.08 - dive * 0.58 + pulse * 0.16,
     );
 
     camera.position.set(
@@ -601,25 +479,24 @@ export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFr
     );
     camera.lookAt(layout.target.x, layout.target.y - dive * 0.45, layout.target.z);
 
+    camera.updateMatrixWorld();
     projected.copy(moonWorld).project(camera);
     skyUniforms.uMoon.value.set(projected.x * 0.5 + 0.5, projected.y * 0.5 + 0.5);
     projected.set(0, 0, -40).project(camera);
     skyUniforms.uHorizonY.value = projected.y * 0.5 + 0.5;
     skyUniforms.uDive.value = dive;
+    projected.set(logo.position.x, 0, 0).project(camera);
+    skyUniforms.uPool.value.set(projected.x * 0.5 + 0.5, projected.y * 0.5 + 0.5);
+    skyUniforms.uRadius.value = layout.scale * camera.projectionMatrix.elements[5] / (2 * camera.position.z);
+    skyUniforms.uTime.value = t;
 
     seaUniforms.uTime.value = t;
-    seaUniforms.uRing.value = (0.45 + (1 - smoothstep(0.5, 4.5, t)) * 1.2) * emerge * (1 - dive * 0.6) + dive * 1.4;
-    // Where the tail crosses the water, as it leans and dives.
-    whaleUp.set(0, 1, 0).applyQuaternion(whale.quaternion);
-    const reach = -whale.position.y / Math.max(0.2, whaleUp.y);
-    seaUniforms.uFluke.value.set(whale.position.x + whaleUp.x * reach, whale.position.z + whaleUp.z * reach);
-    seaUniforms.uFoam.value = emerge * (0.8 + dive * 0.6);
-    flukeUniforms.uTime.value = t;
+    seaUniforms.uRing.value = 0.85 + dive + Math.abs(pulse);
+    seaUniforms.uLogo.value.set(logo.position.x, logo.position.z);
+    seaUniforms.uFoam.value = 0.3 + 0.75 * Math.sin(dive * Math.PI) + Math.abs(pulse);
     seaUniforms.uLightX.value = moonWorld.x * 0.45;
-    dropletUniforms.uTime.value = t;
-    dropletUniforms.uDrip.value = emerge * (1 - dive);
-    flukeUniforms.uCamera.value.copy(camera.position);
-    flukeUniforms.uGlow.value = 0.5 + 0.25 * Math.sin(t * 0.9) + dive;
+    logoUniforms.uTime.value = t;
+    logoUniforms.uPulse.value = Math.abs(pulse);
     stars.material.uniforms.uTime.value = t;
 
     renderer.render(scene, camera);
@@ -631,15 +508,20 @@ export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFr
 
   return {
     resize(nextWidth, nextHeight) {
-      width = Math.max(1, nextWidth);
-      height = Math.max(1, nextHeight);
+      const width = Math.max(1, nextWidth);
+      const height = Math.max(1, nextHeight);
       renderer.setSize(width, height, false);
       const aspect = width / height;
       layout = layoutFor(aspect);
-      camera.aspect = aspect;
       camera.fov = layout.fov;
-      camera.updateProjectionMatrix();
+      // Match the poster's object-cover crop. The landscape focal point
+      // stays at 75% of the width and the portrait mark stays centered.
+      const wide = aspect >= 1.15;
+      const frameWidth = (wide ? 1.6 : 1.15) * height;
+      const offset = (frameWidth - width) * (wide ? 0.75 : 0.5);
+      camera.setViewOffset(frameWidth, height, offset, 0, width, height);
       skyUniforms.uAspect.value = aspect;
+      moonWorld.set(wide ? 11.7 : 4.65, wide ? 8.3 : 1.45, -26);
       if (!running) render();
     },
     setPointer(x, y) {
@@ -647,6 +529,7 @@ export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFr
       addRipple(x, y, 0.8, false);
     },
     splash(x, y) {
+      tappedAt = elapsed();
       addRipple(x, y, 1.4, true);
     },
     setScroll(progress) {

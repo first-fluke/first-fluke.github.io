@@ -38,7 +38,7 @@ export const DICTIONARY_JA: Dictionary = {
     mascotButtonAria: "マスコットに挨拶する",
     mascotVideoAria: "FIRST FLUKEのマスコット（カワウソ）",
     scrollHintAria: "下にスクロール",
-    definition: "クジラの尾びれ、そして思いがけない幸運。",
+    definition: "思いがけない幸運。",
   },
   about: {
     paragraphs: [
