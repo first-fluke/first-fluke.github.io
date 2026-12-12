@@ -26,9 +26,9 @@ export function BuildServiceSection() {
   const counterSpin = useTransform(spin, (value) => -value);
 
   const proofs = [
-    { label: t.buildService.proofs.products, href: "#solutions" },
-    { label: t.buildService.proofs.harness, href: "#oma" },
-    { label: t.buildService.proofs.founders.replace("{founders}", String(MODOO_FOUNDERS)) },
+    t.buildService.proofs.products,
+    t.buildService.proofs.harness,
+    t.buildService.proofs.founders.replace("{founders}", String(MODOO_FOUNDERS)),
   ];
 
   return (
@@ -51,20 +51,11 @@ export function BuildServiceSection() {
           </p>
           <ul className="mt-8 flex flex-col">
             {proofs.map((proof) => (
-              <li key={proof.label} className="border-t border-[var(--color-border)] last:border-b">
-                {proof.href ? (
-                  <a
-                    href={proof.href}
-                    className="group flex min-h-14 items-center justify-between gap-4 py-3 text-[16px] font-semibold text-[var(--color-fg)] transition-colors hover:text-[var(--color-primary)]"
-                  >
-                    {proof.label}
-                    <span aria-hidden className="text-[var(--color-primary)] transition-transform duration-200 group-hover:translate-x-1">
-                      →
-                    </span>
-                  </a>
-                ) : (
-                  <p className="flex min-h-14 items-center py-3 text-[16px] font-semibold text-[var(--color-fg)]">{proof.label}</p>
-                )}
+              <li
+                key={proof}
+                className="flex min-h-14 items-center border-t border-[var(--color-border)] py-3 text-[16px] font-semibold text-[var(--color-fg)] last:border-b"
+              >
+                {proof}
               </li>
             ))}
           </ul>
@@ -75,18 +66,19 @@ export function BuildServiceSection() {
           </div>
         </div>
 
-        <div role="img" aria-label={t.buildService.orbitAria} className="relative mx-auto aspect-square w-full max-w-[30rem]">
+        <div className="relative mx-auto aspect-square w-full max-w-[30rem]">
           <div aria-hidden className="absolute inset-[6%] rounded-full border border-[var(--color-bg-soft)]" />
           <div aria-hidden className="absolute inset-[24%] rounded-full border border-[var(--color-bg-soft)]" />
           <div aria-hidden className="absolute inset-[38%] grid place-items-center rounded-full bg-[var(--color-abyss)] shadow-[var(--shadow-panel)]">
             <Image src="/logo-small.webp" alt="" width={56} height={56} unoptimized className="h-[46%] w-auto" />
           </div>
-          <motion.div aria-hidden className="absolute inset-[6%]" style={{ rotate: spin }}>
+          {/* The spin follows scroll only, so each logo holds still to be tapped. */}
+          <motion.ul aria-label={t.buildService.orbitAria} className="absolute inset-[6%]" style={{ rotate: spin }}>
             {SOLUTIONS.map((solution, index) => {
               const angle = (index / SOLUTIONS.length) * Math.PI * 2 - Math.PI / 2;
               const name = t.solutions.items[solution.id]?.name ?? solution.name;
               return (
-                <div
+                <li
                   key={solution.id}
                   className="absolute"
                   style={{
@@ -94,20 +86,30 @@ export function BuildServiceSection() {
                     top: `${50 + Math.sin(angle) * 50}%`,
                   }}
                 >
-                  <motion.div className="flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2" style={{ rotate: counterSpin }}>
-                    <span className={`grid h-14 w-14 place-items-center overflow-hidden rounded-full shadow-[0_10px_24px_-8px_rgb(15_76_58/0.35)] ring-1 ring-black/5 md:h-16 md:w-16 ${ORBIT_FRAMES[solution.id] ?? "bg-white"}`}>
+                  <motion.a
+                    href={solution.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t.solutions.openAria.replace("{name}", name)}
+                    data-form-actions
+                    className="group flex -translate-x-1/2 -translate-y-1/2 touch-manipulation flex-col items-center gap-2 rounded-2xl p-1.5"
+                    style={{ rotate: counterSpin }}
+                  >
+                    <span
+                      className={`grid h-14 w-14 place-items-center overflow-hidden rounded-full shadow-[0_10px_24px_-8px_rgb(15_76_58/0.35)] ring-1 ring-black/5 transition-[scale,box-shadow] duration-200 group-hover:scale-110 group-hover:shadow-[0_14px_30px_-8px_rgb(15_76_58/0.5)] group-hover:ring-2 group-hover:ring-[var(--color-primary)] group-focus-visible:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-[var(--color-primary)] md:h-16 md:w-16 ${ORBIT_FRAMES[solution.id] ?? "bg-white"}`}
+                    >
                       {solution.iconSrc && (
                         <Image src={solution.iconSrc} alt="" width={40} height={40} unoptimized className="h-10 w-10 object-contain" />
                       )}
                     </span>
-                    <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap text-[var(--color-primary)] shadow-sm">
+                    <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap text-[var(--color-primary)] shadow-sm transition-colors duration-200 group-hover:bg-[var(--color-primary)] group-hover:text-white group-focus-visible:bg-[var(--color-primary)] group-focus-visible:text-white">
                       {name}
                     </span>
-                  </motion.div>
-                </div>
+                  </motion.a>
+                </li>
               );
             })}
-          </motion.div>
+          </motion.ul>
         </div>
       </div>
     </section>
