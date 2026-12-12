@@ -28,7 +28,7 @@ export interface NavItemsCopy {
   contact: string;
 }
 
-export type FigureId = "products" | "stars" | "downloads" | "searchCase";
+export type FigureId = "founders" | "products" | "stars" | "downloads" | "searchCase";
 
 export interface FigureCopy {
   label: string;
@@ -161,6 +161,8 @@ export interface Dictionary {
       products: string;
       harness: string;
       selection: string;
+      /** 서비스 구축 row; `{founders}` is `MODOO_FOUNDERS`. */
+      founders: string;
     };
     cta: string;
     orbitAria: string;
