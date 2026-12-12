@@ -108,8 +108,15 @@ html.lenis,
 html.lenis body {
   height: auto;
 }
-.lenis:not(.lenis-autoToggle).lenis-stopped {
-  overflow: clip;
+/* Scroll locks keep the page scrollbar, so nothing changes width when an
+   overlay opens or closes. Lenis's stopped state (phone menu) and Radix
+   Select's lock (react-remove-scroll) would otherwise hide the scrollbar and
+   lay the fixed header against a wider viewport than the page; wheel and
+   touch stay blocked by Lenis and react-remove-scroll themselves. */
+html body[data-scroll-locked] {
+  overflow: visible !important;
+  position: static !important;
+  margin-right: 0 !important;
 }
 .lenis [data-lenis-prevent],
 .lenis [data-lenis-prevent-wheel],
