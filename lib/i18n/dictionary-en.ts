@@ -71,12 +71,10 @@ export const DICTIONARY_EN: Dictionary = {
       { tag: "Backend", desc: "Data · API integration" },
       { tag: "QA Reviewer", desc: "Testing · review" },
     ],
-    highlights: [
-      { label: "Portable", desc: "Not tied to any IDE" },
-      { label: "Role-based", desc: "A team structure, not a prompt bundle" },
-      { label: "Multi-vendor", desc: "Mixes Claude · Codex · Gemini · Qwen" },
-      { label: "Token-efficient", desc: "~75% fewer tokens with a 2-tier structure" },
-    ],
+    closing: {
+      lead: "We designed our own AI-native development workflow, and we build and run our products on it.",
+      body: "We don't stop at borrowing AI. We build the way a team works with it.",
+    },
     storyRequest: "Build a booking system",
     storyLead: "One request passes through four agents in turn and comes out as finished work.",
     doneLabel: "Reviewed and ready",
@@ -99,14 +97,13 @@ export const DICTIONARY_EN: Dictionary = {
         source: "npm public download statistics",
       },
       searchCase: {
-        label: "Daily Google AI answer appearances for a clinic website on Medi24, from 18 to 82 (about 8 weeks later)",
-        source: "Google Search Console, published Medi24 case",
+        label: "Growth in Google AI answer appearances on a website built with us",
+        source: "Measured in Google Search Console over about 8 weeks",
         linkLabel: "See the charts",
       },
     },
     facts: {
       founded: "Founded in March 2026",
-      openSource: "oh-my-agent is MIT-licensed open source",
     },
   },
   buildService: {
@@ -122,8 +119,8 @@ export const DICTIONARY_EN: Dictionary = {
     orbitAria: "AI products FIRST FLUKE runs",
   },
   searchCase: {
-    title: "Search visibility after adopting Medi24",
-    note: "Measured on a clinic website that adopted Medi24. We do not promise the same results to every client.",
+    title: "Search visibility after adopting a site built by FIRST FLUKE",
+    note: "Measured on a real site after it adopted the site we built.",
     initial: "Initial",
     eightWeeks: "about 8 weeks later",
     threeWeeks: "about 3 weeks later",
@@ -313,16 +310,18 @@ export const DICTIONARY_EN: Dictionary = {
     legalAria: "Legal",
     privacyLabel: "Privacy Policy",
     business: {
-      triggerAria: "View business information",
       title: "Business Information",
       rows: [
-        { label: "Business Reg. No.", value: "711-23-02368" },
-        { label: "Representative", value: "Kim Gahyun" },
-        { label: "Phone", value: "+82 10-3953-2827" },
+        { id: "company", label: "Company name", value: "퍼스트플루크(FIRST FLUKE)" },
+        { id: "representative", label: "Representative", value: "Kim Gahyun" },
         {
+          id: "address",
           label: "Address",
           value: "25 Jowon-ro, Gwanak-gu, Seoul, Republic of Korea",
         },
+        { id: "registration", label: "Business Reg. No.", value: "711-23-02368" },
+        { id: "phone", label: "Phone", value: "+82 10-3953-2827" },
+        { id: "mailOrder", label: "Mail-order Business Reg. No.", value: "제 2026-서울관악-0512 호" },
       ],
     },
   },

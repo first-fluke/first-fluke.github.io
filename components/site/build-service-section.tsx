@@ -65,9 +65,11 @@ export function BuildServiceSection() {
               </li>
             ))}
           </ul>
-          <LinkButton href="#contact" size="lg" className="mt-9" data-form-actions>
-            {t.buildService.cta}
-          </LinkButton>
+          <div className="mt-9 flex justify-end">
+            <LinkButton href="#contact" size="lg" data-form-actions>
+              {t.buildService.cta}
+            </LinkButton>
+          </div>
         </div>
 
         <div role="img" aria-label={t.buildService.orbitAria} className="relative mx-auto aspect-square w-full max-w-[30rem]">

@@ -136,7 +136,7 @@ export function OmaSection() {
               <strong className="font-semibold text-[var(--color-primary)]">{t.oma.descriptionStrong}</strong>
               {t.oma.descriptionTail}
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-7 flex flex-wrap justify-end gap-3">
               <LinkButton href={OMA_REPO_URL} target="_blank" rel="noopener noreferrer">
                 {t.oma.ctaRepo}
               </LinkButton>
@@ -249,14 +249,15 @@ export function OmaSection() {
       </div>
 
       <div className="wrap pb-28 md:pb-40">
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {t.oma.highlights.map((item) => (
-            <li key={item.label} className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
-              <p className="font-mono text-[15px] font-bold text-[var(--color-primary)]">{item.label}</p>
-              <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-fg-muted)]">{item.desc}</p>
-            </li>
-          ))}
-        </ul>
+        {/* Closing statement: how the team works, not a list of features. */}
+        <div className="max-w-4xl border-t-2 border-[var(--color-primary)] pt-10 md:pt-12">
+          <p className="text-[clamp(1.6rem,3.4vw,2.75rem)] leading-[1.25] font-extrabold tracking-[-0.025em] text-[var(--color-primary)]">
+            {t.oma.closing.lead}
+          </p>
+          <p className="mt-5 text-lg leading-relaxed font-semibold text-[var(--color-fg)] md:text-[22px]">
+            {t.oma.closing.body}
+          </p>
+        </div>
       </div>
     </section>
   );

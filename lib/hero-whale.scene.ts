@@ -235,6 +235,8 @@ void main() {
 }`;
 
 const FLUKE_FRAGMENT = /* glsl */ `
+uniform float uTime;
+uniform vec3 uWater;
 uniform vec3 uCamera;
 uniform vec3 uDeep;
 uniform vec3 uForest;
@@ -245,7 +247,12 @@ varying vec3 vNormalW;
 varying vec3 vWorld;
 varying float vLocalY;
 void main() {
-  if (vWorld.y < -0.02) discard;
+  // An uneven, moving waterline instead of a straight clip, so the tail never
+  // shows a cut end: it darkens into the water and fades out below it.
+  float surface = 0.035 * sin(vWorld.x * 3.1 + uTime * 1.5) + 0.03 * sin(vWorld.z * 4.3 - uTime * 1.15);
+  float height = vWorld.y - surface;
+  float alpha = smoothstep(0.0, 0.42, height);
+  if (alpha < 0.06) discard;
   vec3 n = normalize(vNormalW);
   if (!gl_FrontFacing) n = -n;
   vec3 v = normalize(uCamera - vWorld);
@@ -260,9 +267,10 @@ void main() {
   // Moonlight catching the edges from behind.
   float back = pow(max(dot(-v, normalize(uMoonDir)), 0.0), 3.0) * fresnel;
   color += uMint * back * 0.6;
-  // Wet sheen just above the waterline.
-  color += uMint * (1.0 - smoothstep(0.0, 0.25, vWorld.y)) * 0.22;
-  gl_FragColor = vec4(color, 1.0);
+  // Wet sheen a little above the water, then the colour of the water below it.
+  color += uMint * smoothstep(0.12, 0.38, height) * (1.0 - smoothstep(0.38, 0.85, height)) * 0.16;
+  color = mix(color, uWater, (1.0 - smoothstep(0.0, 0.6, height)) * 0.85);
+  gl_FragColor = vec4(color, alpha);
 }`;
 
 const SEA_VERTEX = /* glsl */ `
@@ -272,6 +280,7 @@ uniform float uPixelRatio;
 uniform float uSize;
 uniform float uRing;
 uniform float uLightX;
+uniform float uFoam;
 uniform vec2 uFluke;
 uniform vec4 uRipples[4];
 varying float vAlpha;
@@ -288,6 +297,9 @@ void main() {
   float d = distance(p.xz, uFluke);
   float ring = sin(d * 4.0 - t * 2.6) * exp(-d * 0.5);
   h += uRing * 0.1 * ring;
+  // Foam where the tail meets the water.
+  float foam = exp(-pow((d - 0.34) * 5.5, 2.0)) * uFoam;
+  h += foam * 0.05;
   float rippleLight = 0.0;
   for (int i = 0; i < 4; i++) {
     vec4 r = uRipples[i];
@@ -306,7 +318,7 @@ void main() {
   gl_PointSize = uSize * uPixelRatio * (0.65 + aRand * 0.7) * (7.5 / depth);
   vAlpha = smoothstep(30.0, 9.0, depth) * smoothstep(1.0, 3.2, depth);
   float moonPath = exp(-abs(p.x - uLightX) * 0.55) * smoothstep(-1.0, -16.0, p.z);
-  vLight = h * 6.0 + 0.3 + exp(-d * 0.6) * 0.55 * uRing + rippleLight * 1.6 + moonPath * 0.9;
+  vLight = h * 6.0 + 0.3 + exp(-d * 0.6) * 0.55 * uRing + rippleLight * 1.6 + moonPath * 0.9 + foam * 1.6;
 }`;
 
 const SEA_FRAGMENT = /* glsl */ `
@@ -465,6 +477,7 @@ export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFr
     uSize: { value: compact ? 3.0 : 2.6 },
     uRing: { value: 1 },
     uLightX: { value: 3 },
+    uFoam: { value: 0 },
     uFluke: { value: new Vector2(2, 0) },
     uRipples: { value: ripples },
     uSea: { value: COLORS.sea },
@@ -486,6 +499,8 @@ export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFr
 
   const whale = new Group();
   const flukeUniforms = {
+    uTime: { value: 0 },
+    uWater: { value: rgb("#06231a") },
     uCamera: { value: new Vector3() },
     uDeep: { value: COLORS.deep },
     uForest: { value: COLORS.forest },
@@ -495,8 +510,16 @@ export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFr
   };
   const fluke = new Mesh(
     createFlukeGeometry(compact ? 18 : 30, compact ? 0.09 : 0.06),
-    new ShaderMaterial({ vertexShader: FLUKE_VERTEX, fragmentShader: FLUKE_FRAGMENT, uniforms: flukeUniforms }),
+    new ShaderMaterial({
+      vertexShader: FLUKE_VERTEX,
+      fragmentShader: FLUKE_FRAGMENT,
+      uniforms: flukeUniforms,
+      transparent: true,
+      depthWrite: true,
+    }),
   );
+  // Drawn before the sea points, so the foam and ripples sit over its base.
+  fluke.renderOrder = -1;
   whale.add(fluke);
   const dropletUniforms = {
     uTime: { value: 0 },
@@ -535,6 +558,7 @@ export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFr
   let height = 1;
   const startTime = performance.now();
   const projected = new Vector3();
+  const whaleUp = new Vector3();
 
   const elapsed = () => (performance.now() - startTime) / 1000;
 
@@ -585,7 +609,12 @@ export function createWhaleScene(canvas: HTMLCanvasElement, { compact, onFirstFr
 
     seaUniforms.uTime.value = t;
     seaUniforms.uRing.value = (0.45 + (1 - smoothstep(0.5, 4.5, t)) * 1.2) * emerge * (1 - dive * 0.6) + dive * 1.4;
-    seaUniforms.uFluke.value.set(whale.position.x, 0);
+    // Where the tail crosses the water, as it leans and dives.
+    whaleUp.set(0, 1, 0).applyQuaternion(whale.quaternion);
+    const reach = -whale.position.y / Math.max(0.2, whaleUp.y);
+    seaUniforms.uFluke.value.set(whale.position.x + whaleUp.x * reach, whale.position.z + whaleUp.z * reach);
+    seaUniforms.uFoam.value = emerge * (0.8 + dive * 0.6);
+    flukeUniforms.uTime.value = t;
     seaUniforms.uLightX.value = moonWorld.x * 0.45;
     dropletUniforms.uTime.value = t;
     dropletUniforms.uDrip.value = emerge * (1 - dive);

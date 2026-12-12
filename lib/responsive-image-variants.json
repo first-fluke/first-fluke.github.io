@@ -4,20 +4,20 @@
     "srcSet": "/optimized/medi24-320.29876620eaaf.avif 320w, /optimized/medi24-640.c426392607a6.avif 640w, /optimized/medi24-960.c6054f7cdcec.avif 960w, /optimized/medi24-1200.98b102ed6048.avif 1200w"
   },
   "/screenshots/contents-haejo.webp": {
-    "sourceHash": "fb628b691856ec6833f513f08a497eeba9492bd8e3f6b2153f8f6d76f6cc20cc",
-    "srcSet": "/optimized/contents-haejo-320.ddd60d96eb5d.avif 320w, /optimized/contents-haejo-640.fab1aeed4fb4.avif 640w, /optimized/contents-haejo-960.5d87ed302b16.avif 960w, /optimized/contents-haejo-1200.2e91bb28e299.avif 1200w"
+    "sourceHash": "b025cfd179764429beec8b528059930b4c2cb5fe8c52ef53af3ba139ec43e5c0",
+    "srcSet": "/optimized/contents-haejo-320.0d52678b3c31.avif 320w, /optimized/contents-haejo-640.804328263901.avif 640w, /optimized/contents-haejo-960.71efc6dc4af6.avif 960w, /optimized/contents-haejo-1200.3a1dfd77559e.avif 1200w"
   },
   "/screenshots/shopzy.webp": {
-    "sourceHash": "9508239485c4cead011e7dff22e4bc7a56eb539a4d50b6326986f2bc4a72ed11",
-    "srcSet": "/optimized/shopzy-320.c1365e6e5a39.avif 320w, /optimized/shopzy-640.3723676aeecf.avif 640w, /optimized/shopzy-960.5ed70f0010eb.avif 960w, /optimized/shopzy-1200.cc9870a7d665.avif 1200w"
+    "sourceHash": "cd895ecef770cf89724d9fa5d77f3fd7d0a4ba665e6e44bf394c97786b843341",
+    "srcSet": "/optimized/shopzy-320.98eed654cb06.avif 320w, /optimized/shopzy-640.5655072c956d.avif 640w, /optimized/shopzy-960.2d398a087c6c.avif 960w, /optimized/shopzy-1200.7e4b12ab4017.avif 1200w"
   },
   "/screenshots/legalize-kr.webp": {
-    "sourceHash": "1371258e784eaa9cd890d12a494afd2e4489a2499b5bee7eb6136866903e3530",
-    "srcSet": "/optimized/legalize-kr-320.55d215ac6565.avif 320w, /optimized/legalize-kr-640.c816b195bedf.avif 640w, /optimized/legalize-kr-960.f5d2ad40f3f4.avif 960w, /optimized/legalize-kr-1200.84324eeb56de.avif 1200w"
+    "sourceHash": "a22dd8952c1522689b2dbd01f70ea2308a8c690ddad7afbd34ca31ba16061e17",
+    "srcSet": "/optimized/legalize-kr-320.616b07bfaa6b.avif 320w, /optimized/legalize-kr-640.fbf1289ca413.avif 640w, /optimized/legalize-kr-960.da931b0ce0d0.avif 960w, /optimized/legalize-kr-1200.18d7eb6d26c8.avif 1200w"
   },
   "/screenshots/fortunebom.webp": {
-    "sourceHash": "ddbf623eda0ee18f93a60651603ccef7415412114e1d041468a57dd161cc7da4",
-    "srcSet": "/optimized/fortunebom-320.29bddfbbf09f.avif 320w, /optimized/fortunebom-640.069906e6e0f1.avif 640w, /optimized/fortunebom-960.3ac943638aeb.avif 960w, /optimized/fortunebom-1200.f25c42bc0470.avif 1200w"
+    "sourceHash": "5d535ddf923e0a366b68a342e116e20d325c1752ea16957b2b6b556c69ecbbdf",
+    "srcSet": "/optimized/fortunebom-320.2a6c138b78cb.avif 320w, /optimized/fortunebom-640.367903dd211f.avif 640w, /optimized/fortunebom-960.fc091eefe601.avif 960w, /optimized/fortunebom-1200.2363f07910e8.avif 1200w"
   },
   "/screenshots/jiinfabric.webp": {
     "sourceHash": "1ec4531f14fa48496575d9c85c2f489ac43be2538b76b3a3e74e221f828ebf84",

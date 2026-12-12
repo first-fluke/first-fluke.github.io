@@ -18,11 +18,6 @@ export interface AgentCopy {
   desc: string;
 }
 
-export interface HighlightCopy {
-  label: string;
-  desc: string;
-}
-
 export interface NavItemsCopy {
   about: string;
   engineering: string;
@@ -60,7 +55,16 @@ export interface TeamMemberCopy {
   bio: string;
 }
 
+export type BusinessInfoId =
+  | "company"
+  | "representative"
+  | "address"
+  | "registration"
+  | "phone"
+  | "mailOrder";
+
 export interface BusinessInfoRow {
+  id: BusinessInfoId;
   label: string;
   value: string;
 }
@@ -128,7 +132,11 @@ export interface Dictionary {
     requestLabel: string;
     typewriterTexts: string[];
     agents: AgentCopy[];
-    highlights: HighlightCopy[];
+    /** Two lines that close the engineering section. */
+    closing: {
+      lead: string;
+      body: string;
+    };
     /** The one request that travels through the agents in the scroll story. */
     storyRequest: string;
     storyLead: string;
@@ -142,7 +150,6 @@ export interface Dictionary {
     items: Record<FigureId, FigureCopy>;
     facts: {
       founded: string;
-      openSource: string;
     };
   };
   buildService: {
@@ -229,7 +236,6 @@ export interface Dictionary {
     legalAria: string;
     privacyLabel: string;
     business: {
-      triggerAria: string;
       title: string;
       rows: BusinessInfoRow[];
     };

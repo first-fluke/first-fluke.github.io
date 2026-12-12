@@ -23,10 +23,12 @@ export function ProductFaq({ locale }: { locale: Locale }) {
               <div>
                 <h3 className="text-xl leading-snug font-bold text-[var(--color-primary)] md:text-[22px]">{item.question}</h3>
                 <p className="mt-3 text-[16px] leading-[1.8] text-[var(--color-fg)]">{item.answer}</p>
-                <a href={item.href} className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-semibold text-[var(--color-primary)] underline decoration-[var(--color-primary)]/30 underline-offset-4 transition-colors hover:decoration-current">
-                  {item.linkLabel}
-                  <span aria-hidden>→</span>
-                </a>
+                <div className="mt-3 flex justify-end">
+                  <a href={item.href} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[var(--color-primary)] underline decoration-[var(--color-primary)]/30 underline-offset-4 transition-colors hover:decoration-current">
+                    {item.linkLabel}
+                    <span aria-hidden>→</span>
+                  </a>
+                </div>
               </div>
             </li>
           ))}

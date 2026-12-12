@@ -121,18 +121,28 @@ Operating-system fonts only; no web fonts are loaded.
 - **Buttons** (`components/ui/button.tsx`): pill. `primary` Forest/white and
   `secondary` outline on light; `inverse` Moonlight/Abyss and
   `outlineInverse` on dark. Hover lifts 1px, press scales 0.98.
+- **Closing actions align right.** A link or button that closes a block (view
+  site, see the charts, go to the source, a section's contact button, a FAQ
+  answer's link, the engineering intro's GitHub and docs buttons) sits at the
+  right edge of that block or column, on desktop and phone. The hero's two
+  buttons are the exception: they open the page and follow its left-aligned
+  headline.
 - **Hero** (`hero.tsx`, `hero-whale-canvas.tsx`, `lib/hero-whale.scene.ts`):
   inlined poster (first frames of the scene, under 10 KB), three.js loaded
   with `import()` after first paint and an idle callback, fades in over the
   poster. Pointer tilts the tail and draws ripples; tap or click splashes;
   scroll makes the whale dive. Renders only while visible.
 - **Numbers card**: solid Deep, radius 24px, figure in Moonlight, one line on
-  what it measures, a linked source line. Counts up once in view; the server
-  HTML holds the final value.
+  what it measures (in the company's voice: what working with First Fluke
+  brought, never a guarantee), one short source line on the left and its
+  action on the right. Counts up once in view; the server HTML holds the final
+  value.
 - **oh-my-agent story** (`oma-section.tsx`): 400svh track, sticky stage. Left
   (lg): step counter, agent name, its job. Right: Abyss panel with the
   request, a rail with four nodes, the travelling request and each agent's
-  illustrative output; a result bar at the end.
+  illustrative output; a result bar at the end. The section closes with a
+  two-line statement on the team's AI-native development workflow (no
+  feature cards).
 - **Product panel** (`product-showcase-panel.tsx`): white, radius 28px; icon,
   live badge, position, name, category, tagline, three features, the external
   link button; the real screenshot in a browser frame on a Mist stage. In the
@@ -142,6 +152,9 @@ Operating-system fonts only; no web fonts are loaded.
   increase, title, two bars (Chart base, Forest) on a Forest baseline, value
   labels, period labels, source. Bars rise and the increase counts with
   scroll, and reverse when scrolling back.
+- **Footer** (`footer.tsx`): business information shown in full (not behind a
+  toggle), in the order the company's other sites use: 상호, 대표자명, 주소,
+  사업자번호, 유선번호, 통신판매업번호. Values are copied as written.
 - **Orbit** (`build-service-section.tsx`): the five live product icons on a
   ring around the clover; the ring turns with scroll, labels stay upright.
 
@@ -167,12 +180,18 @@ Operating-system fonts only; no web fonts are loaded.
   canvas draws only the sea and the tail.
 - Do give every figure its source and period. Only publicly checkable values
   (`lib/site-figures.constants.ts`, `lib/medi24-search-case.constants.ts`).
-- Do say under the Medi24 charts that they were measured on a Medi24 clinic
-  site and are not a promise for every customer.
+- Do title the search charts as the owner wrote them ("퍼스트플루크가 만든
+  사이트 도입 후 검색 노출 변화") with one short line saying they are values
+  measured on a real site we built; keep the four chart titles, periods and
+  source names as medi-24.com states them, and the medi-24.com link.
+- Don't state a token saving for oh-my-agent (the claim was withdrawn).
+- Do right-align every closing action (section 4).
 - Do describe 서비스 구축 with what the company demonstrably runs (its five
   products, oh-my-agent, the 2026 selection); never invent customer cases.
 - Don't add a reduced-motion switch, a static fallback or a lite page; tune
   cost instead (phones: pixel ratio 1.5, 13.7k sea points, no MSAA).
+- Don't clip the whale at the water with a straight cut: the tail darkens and
+  fades over a moving waterline, with foam where it crosses the surface.
 - Don't put inline `opacity:0` on server-rendered content in `main`;
   entrances are CSS animations, reveals start after hydration.
 - Don't load web fonts.

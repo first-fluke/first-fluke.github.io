@@ -101,7 +101,7 @@ export function ProductShowcasePanel({
           target="_blank"
           rel="noopener noreferrer"
           data-form-actions
-          className="group mt-6 inline-flex h-12 w-fit items-center gap-2 self-end rounded-full bg-[var(--color-primary)] px-6 text-[15px] font-semibold text-white transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#0c3f30] active:scale-[0.98] md:mt-auto lg:self-start"
+          className="group mt-6 inline-flex h-12 w-fit items-center gap-2 self-end rounded-full bg-[var(--color-primary)] px-6 text-[15px] font-semibold text-white transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#0c3f30] active:scale-[0.98] md:mt-auto"
         >
           {cta}
           <span className="sr-only">{ctaAria}</span>

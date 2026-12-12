@@ -34,7 +34,7 @@ export function WebsiteProjectsSection() {
             <p className="text-[16px] leading-relaxed break-keep text-[var(--color-fg-muted)] md:text-lg [&:lang(ja)]:break-normal">
               {t.websiteProjects.subtitle}
             </p>
-            <div className="mt-6" data-form-actions>
+            <div className="mt-6 flex justify-end" data-form-actions>
               <LinkButton href="#contact" size="lg">
                 {t.websiteProjects.contactCta}
               </LinkButton>

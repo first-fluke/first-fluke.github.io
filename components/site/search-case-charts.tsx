@@ -110,15 +110,17 @@ export function SearchCaseCharts() {
         })}
       </ul>
 
-      <a
-        href={MEDI24_SEARCH_CASE_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-6 inline-flex min-h-11 items-center gap-1.5 font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline"
-      >
-        {t.searchCase.sourceLink}
-        <span aria-hidden>↗</span>
-      </a>
+      <div className="mt-5 flex justify-end">
+        <a
+          href={MEDI24_SEARCH_CASE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline"
+        >
+          {t.searchCase.sourceLink}
+          <span aria-hidden>↗</span>
+        </a>
+      </div>
     </div>
   );
 }

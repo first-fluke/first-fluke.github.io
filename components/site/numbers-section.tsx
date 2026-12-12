@@ -1,7 +1,6 @@
 import { CountUpNumber } from "@/components/site/count-up-number";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/i18n.types";
-import { OMA_REPO_URL } from "@/lib/oma-content";
 import { SITE } from "@/lib/site";
 import { SITE_FIGURES } from "@/lib/site-figures.constants";
 
@@ -42,27 +41,28 @@ export function NumbersSection({ locale }: { locale: Locale }) {
                   className="block text-[clamp(3.5rem,8vw,6.75rem)] leading-none font-extrabold tracking-[-0.045em] text-[var(--color-glow)]"
                 />
                 <p className="mt-5 text-lg leading-snug font-semibold md:text-xl">{copy.label}</p>
-                <p className="mt-auto pt-6 text-[13.5px] leading-relaxed text-[var(--color-on-dark-muted)]">
-                  <a
-                    href={figure.href}
-                    {...(figure.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="underline decoration-white/30 underline-offset-4 transition-colors hover:text-[var(--color-on-dark)] hover:decoration-current"
-                  >
-                    {copy.source}
-                    {figure.external && <span aria-hidden> ↗</span>}
-                  </a>
-                  {copy.linkLabel && (
-                    <>
-                      {" · "}
-                      <a
-                        href={figure.href}
-                        className="font-semibold text-[var(--color-glow)] underline-offset-4 hover:underline"
-                      >
-                        {copy.linkLabel} →
-                      </a>
-                    </>
+                <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-1 pt-6 text-[13.5px] leading-relaxed text-[var(--color-on-dark-muted)]">
+                  {copy.linkLabel ? (
+                    <p>{copy.source}</p>
+                  ) : (
+                    <a
+                      href={figure.href}
+                      {...(figure.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="underline decoration-white/30 underline-offset-4 transition-colors hover:text-[var(--color-on-dark)] hover:decoration-current"
+                    >
+                      {copy.source}
+                      {figure.external && <span aria-hidden> ↗</span>}
+                    </a>
                   )}
-                </p>
+                  {copy.linkLabel && (
+                    <a
+                      href={figure.href}
+                      className="ml-auto inline-flex min-h-11 items-center font-semibold text-[var(--color-glow)] underline-offset-4 hover:underline"
+                    >
+                      {copy.linkLabel} →
+                    </a>
+                  )}
+                </div>
               </li>
             );
           })}
@@ -82,17 +82,6 @@ export function NumbersSection({ locale }: { locale: Locale }) {
           </li>
           <li className="inline-flex min-h-11 items-center rounded-full bg-[var(--color-deep)] px-5">
             {numbers.facts.founded}
-          </li>
-          <li>
-            <a
-              href={OMA_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-deep)] px-5 transition-colors hover:bg-[var(--color-deep-raised)]"
-            >
-              {numbers.facts.openSource}
-              <span aria-hidden>↗</span>
-            </a>
           </li>
         </ul>
       </div>

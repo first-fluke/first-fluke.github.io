@@ -20,23 +20,22 @@ function ThreadsIcon({ className }: { className?: string }) {
   );
 }
 
-function BusinessInfoDisclosure() {
+/** Business details shown in full, in the order the company's other sites use. */
+function BusinessInfo() {
   const { t } = useI18n();
 
   return (
-    <details className="w-full max-w-xl">
-      <summary className="inline-flex min-h-11 cursor-pointer items-center text-[var(--color-on-dark)] underline decoration-dotted underline-offset-4">
-        © 2026 FIRST FLUKE · {t.footer.business.title}
-      </summary>
-      <dl className="mt-4 space-y-2 rounded-2xl bg-[var(--color-deep)] p-5">
+    <section aria-label={t.footer.business.title}>
+      <h2 className="sr-only">{t.footer.business.title}</h2>
+      <dl className="flex flex-wrap gap-x-7 gap-y-2 text-[13px] leading-relaxed md:text-sm">
         {t.footer.business.rows.map((row) => (
-          <div key={row.label} className="grid gap-1 text-sm leading-relaxed sm:grid-cols-[9rem_1fr]">
+          <div key={row.id} className="flex gap-2">
             <dt className="text-[var(--color-on-dark-muted)]">{row.label}</dt>
             <dd className="break-words text-[var(--color-on-dark)]">{row.value}</dd>
           </div>
         ))}
       </dl>
-    </details>
+    </section>
   );
 }
 
@@ -67,22 +66,25 @@ export function Footer() {
             <span>@{SITE.threadsHandle}</span>
           </a>
         </div>
-        <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-          <BusinessInfoDisclosure />
-          <nav aria-label={t.footer.legalAria} className="flex items-center gap-4">
-            <Link
-              prefetch={false}
-              href={localizedPath(locale, "/privacy")}
-              className="inline-flex min-h-11 items-center transition-colors hover:text-[var(--color-on-dark)]"
-            >
-              {t.footer.privacyLabel}
-            </Link>
-          </nav>
-        </div>
-        <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-          <a href={`mailto:${SITE.contactEmail}`} className="inline-flex min-h-11 w-fit items-center underline underline-offset-4 hover:text-[var(--color-on-dark)]">
-            {SITE.contactEmail}
-          </a>
+
+        <BusinessInfo />
+
+        <div className="flex flex-col items-start justify-between gap-4 border-t border-[var(--color-deep-line)] pt-6 md:flex-row md:items-center">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <span>© 2026 FIRST FLUKE</span>
+            <nav aria-label={t.footer.legalAria}>
+              <Link
+                prefetch={false}
+                href={localizedPath(locale, "/privacy")}
+                className="inline-flex min-h-11 items-center text-[var(--color-on-dark)] underline-offset-4 transition-colors hover:underline"
+              >
+                {t.footer.privacyLabel}
+              </Link>
+            </nav>
+            <a href={`mailto:${SITE.contactEmail}`} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-[var(--color-on-dark)]">
+              {SITE.contactEmail}
+            </a>
+          </div>
           <nav aria-label={t.languageSwitcher.groupAria} className="flex flex-wrap gap-2">
             {LOCALES.map((code) => (
               <Link
