@@ -198,7 +198,8 @@ export interface Dictionary {
   };
   faq: {
     heading: string;
-    items: { question: string; answer: string; href: string; linkLabel: string }[];
+    /** `points`, when present, list before the answer. */
+    items: { question: string; points?: string[]; answer: string; href: string; linkLabel: string }[];
   };
   team: {
     heading: string;

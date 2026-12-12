@@ -32,7 +32,7 @@ export const DICTIONARY_KO: Dictionary = {
   hero: {
     titleLine1: "당신의 첫 번째",
     titleLine2: "행운을 함께 만듭니다",
-    subtitleLead: "AI 제품을 직접 만들고 운영하는 AI 솔루션 파트너,",
+    subtitleLead: "AI 솔루션을 직접 만들고 운영하는 AI 파트너,",
     ctaSolutions: "솔루션 보기",
     ctaContact: "문의하기",
     mascotButtonAria: "마스코트에게 인사하기",
@@ -42,9 +42,9 @@ export const DICTIONARY_KO: Dictionary = {
   },
   about: {
     paragraphs: [
-      "퍼스트플루크는 2026년 3월 설립된 AI 솔루션 파트너입니다. 우리 이름을 건 AI SaaS 제품을 직접 만들고 운영하며, 그 과정에서 쌓은 경험으로 고객의 웹사이트도 함께 구축합니다.",
-      "병원 상담, 법령 리서치, SNS 콘텐츠, 쇼핑몰 운영, 운세까지 다양한 분야의 AI 서비스를 제공합니다. 요금제와 무료 이용 범위는 각 제품 사이트에서 확인할 수 있습니다.",
-      "복잡한 기술을 전면에 내세우기보다, 누구나 이해하고 곧바로 쓸 수 있는 경험을 설계합니다. 아이디어 단계부터 실제 사용까지 이어지는, 실행 중심의 프로덕트를 만듭니다.",
+      "퍼스트플루크는 2026년 3월 설립된 AI 솔루션 파트너입니다. 우리 이름을 건 AI SaaS 솔루션을 직접 만들고 운영하며, 그 과정에서 쌓은 경험으로 고객의 웹사이트도 함께 구축합니다.",
+      "병원 상담, 법령 리서치, SNS 콘텐츠, 쇼핑몰 운영, 운세까지 다양한 분야의 AI 서비스를 제공합니다. 요금제와 무료 이용 범위는 각 솔루션 사이트에서 확인할 수 있습니다.",
+      "복잡한 기술을 전면에 내세우기보다, 누구나 이해하고 곧바로 쓸 수 있는 경험을 설계합니다. 아이디어 단계부터 실제 사용까지 이어지는, 실행 중심의 솔루션을 만듭니다.",
       "기술 자체보다 ‘왜 필요한가’와 ‘어떤 경험을 남기는가’를 먼저 생각합니다.",
     ],
   },
@@ -70,7 +70,7 @@ export const DICTIONARY_KO: Dictionary = {
       { tag: "QA 리뷰어", desc: "테스트 · 검수" },
     ],
     closing: {
-      lead: "AI 네이티브 개발 워크플로우를 직접 설계하고, 그 위에서 우리 제품을 만들고 운영합니다.",
+      lead: "AI 네이티브 개발 워크플로우를 직접 설계하고, 그 위에서 우리 솔루션을 만들고 운영합니다.",
       body: "누구나 AI로 코딩할 수 있는 시대에, AI와 함께 일하는 방식부터 새롭게 정의하고 검증했습니다.",
     },
     storyRequest: "예약 시스템 만들어줘",
@@ -87,7 +87,7 @@ export const DICTIONARY_KO: Dictionary = {
         source: "모두의 창업 집계",
       },
       products: {
-        label: "직접 만들고 운영 중인 AI 제품",
+        label: "직접 만들고 운영 중인 AI 솔루션",
         source: "솔루션 목록",
       },
       stars: {
@@ -100,7 +100,7 @@ export const DICTIONARY_KO: Dictionary = {
         source: "npm 공개 다운로드 통계",
       },
       searchCase: {
-        label: "퍼스트플루크와 함께 만든 홈페이지에서 늘어난 Google AI 답변 노출",
+        label: "퍼스트플루크가 신규 개발한 홈페이지에서 늘어난 Google AI 답변 노출",
         source: "Google Search Console 실측",
         linkLabel: "그래프로 보기",
       },
@@ -111,17 +111,17 @@ export const DICTIONARY_KO: Dictionary = {
     lead: "직접 운영하는 방식 그대로, 고객의 AI 서비스를 만듭니다.",
     body: "메디24, 법률검토해줘, 콘텐츠해줘, Shopzy, 운세봄을 만들고 운영하는 팀이 직접 맡습니다. 기획자·프론트엔드·백엔드·QA 등 전문화된 AI 에이전트와 함께 아이디어를 사용 가능한 서비스로 만들어 드립니다.",
     proofs: {
-      products: "직접 운영 중인 AI 제품 5개",
+      products: "직접 운영 중인 AI 솔루션 5개",
       harness: "자체 멀티에이전트 하네스 oh-my-agent",
       selection: "모두의 창업 AI 솔루션 공급기업 선정",
       founders: "모두의 창업에서 창업자 {founders}명의 선택으로 검증된 AI 솔루션",
     },
     cta: "서비스 구축 문의하기",
-    orbitAria: "퍼스트플루크가 운영 중인 AI 제품",
+    orbitAria: "퍼스트플루크가 운영 중인 AI 솔루션",
   },
   searchCase: {
     title: "퍼스트플루크가 만든 사이트 도입 후 검색 노출 변화",
-    note: "도입 뒤 Google AI 답변 노출도, ChatGPT의 수집·답변 요청도 함께 늘었습니다.",
+    note: "도입 후 Google AI 답변 노출과 ChatGPT의 수집·답변 요청이 함께 늘었습니다. 이는 곧 신규 회원의 유입과 매출로 직결됩니다.",
     initial: "도입 초기",
     eightWeeks: "약 8주 후",
     threeWeeks: "약 3주 후",
@@ -136,7 +136,7 @@ export const DICTIONARY_KO: Dictionary = {
   },
   solutions: {
     heading: "솔루션",
-    subtitle: "퍼스트플루크가 직접 개발하고 운영하는 AI 제품입니다.",
+    subtitle: "퍼스트플루크가 직접 개발하고 운영하는 AI 솔루션입니다.",
     openAria: "{name} 사이트로 이동 (외부 링크)",
     viewCta: "사이트 보기",
     carouselDotAria: "{index}번째 솔루션 보기",
@@ -215,20 +215,27 @@ export const DICTIONARY_KO: Dictionary = {
     "heading": "자주 묻는 질문",
     "items": [
       {
-        "question": "어떤 제품이 있고, 어디서 시작하나요?",
-        "answer": "SNS 콘텐츠는 콘텐츠해줘, 법령 리서치는 법률검토해줘, 카페24 쇼핑몰 운영은 샵지, 병원 상담·예약은 메디24, AI 운세는 운세봄이 맡습니다. 솔루션 목록에서 기능과 실제 화면을 보고 바로 시작하세요.",
+        "question": "어떤 솔루션이 있고, 어디서 시작하나요?",
+        "points": [
+          "SNS 콘텐츠 분석과 자동 발행은 콘텐츠해줘",
+          "법령 리서치와 검토, 법률 기반 문서 작성은 법률검토해줘",
+          "배경지식이 없어도 카페24 쇼핑몰 디자인 수정과 운영이 가능한 샵지",
+          "무료 병원 홈페이지와 진료 상담·예약 관리는 메디24",
+          "운세로 창업·재물·동업운을 확인하고 싶을 땐 운세봄"
+        ],
+        "answer": "각 솔루션에서 기능을 보고 바로 시작하실 수 있습니다.",
         "href": "#solutions",
-        "linkLabel": "제품 기능과 화면 보기"
+        "linkLabel": "솔루션 기능과 화면 보기"
       },
       {
         "question": "요금과 무료 이용은 어디서 확인하나요?",
-        "answer": "요금제와 무료 이용 범위는 제품마다 다르며, 각 제품 사이트에서 바로 확인할 수 있습니다.",
+        "answer": "요금제와 무료 이용 범위는 솔루션마다 다르며, 각 솔루션 사이트에서 바로 확인할 수 있습니다.",
         "href": "#solutions",
-        "linkLabel": "제품 사이트 찾기"
+        "linkLabel": "솔루션 사이트 찾기"
       },
       {
         "question": "구축·도입 상담은 어떻게 요청하나요?",
-        "answer": "아래 문의 폼에서 ‘구축 문의’나 원하는 제품을 골라 보내주세요. 영업일 기준 24시간 내에 답변드립니다.",
+        "answer": "아래 문의 폼에서 ‘구축 문의’나 원하는 솔루션을 골라 보내주세요. 영업일 기준 24시간 내에 답변드립니다.",
         "href": "#contact",
         "linkLabel": "문의 폼으로 이동"
       }
@@ -241,12 +248,12 @@ export const DICTIONARY_KO: Dictionary = {
       gahyun: {
         name: "김가현",
         role: "공동창업자 · CEO",
-        bio: "퍼스트플루크를 이끌며 제품의 시스템 아키텍처와 인프라를 책임집니다. 여러 AI SaaS가 안정적으로 돌아가는 기반을 직접 설계하고 운영합니다.",
+        bio: "퍼스트플루크를 이끌며 솔루션의 시스템 아키텍처와 인프라를 책임집니다. 여러 AI SaaS가 안정적으로 돌아가는 기반을 직접 설계하고 운영합니다.",
       },
       eunkwang: {
         name: "신은광",
         role: "공동창업자 · CTO",
-        bio: "제품 전반의 기술을 총괄합니다. AI에 대한 깊은 전문성을 바탕으로 프론트엔드부터 AI 모델링까지 기술 방향을 설계하고 구현을 이끕니다.",
+        bio: "솔루션 전반의 기술을 총괄합니다. AI에 대한 깊은 전문성을 바탕으로 프론트엔드부터 AI 모델링까지 기술 방향을 설계하고 구현을 이끕니다.",
       },
     },
   },

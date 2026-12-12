@@ -32,7 +32,7 @@ export const DICTIONARY_EN: Dictionary = {
   hero: {
     titleLine1: "Crafting your first",
     titleLine2: "stroke of luck, together",
-    subtitleLead: "An AI solution partner that builds and runs its own AI products —",
+    subtitleLead: "An AI partner that builds and runs its own AI solutions —",
     ctaSolutions: "Explore solutions",
     ctaContact: "Contact us",
     mascotButtonAria: "Say hi to the mascot",
@@ -42,9 +42,9 @@ export const DICTIONARY_EN: Dictionary = {
   },
   about: {
     paragraphs: [
-      "FIRST FLUKE is an AI solution partner founded in March 2026. We design, build, and operate our own AI SaaS products under our own name, and we use that experience to build websites for clients.",
-      "Our AI products cover clinic inquiries, legal research, social content, online-store operations, and fortune readings. Each product website provides its own pricing and free-use details.",
-      "Instead of putting complex technology front and center, we design experiences anyone can understand and use immediately — execution-driven products that carry an idea all the way to daily use.",
+      "FIRST FLUKE is an AI solution partner founded in March 2026. We design, build, and operate our own AI SaaS solutions under our own name, and we use that experience to build websites for clients.",
+      "Our AI solutions cover clinic inquiries, legal research, social content, online-store operations, and fortune readings. Each solution's website provides its own pricing and free-use details.",
+      "Instead of putting complex technology front and center, we design experiences anyone can understand and use immediately — execution-driven solutions that carry an idea all the way to daily use.",
       "Before the technology itself, we ask why it is needed — and what kind of experience it leaves behind.",
     ],
   },
@@ -71,7 +71,7 @@ export const DICTIONARY_EN: Dictionary = {
       { tag: "QA Reviewer", desc: "Testing · review" },
     ],
     closing: {
-      lead: "We designed our own AI-native development workflow, and we build and run our products on it.",
+      lead: "We designed our own AI-native development workflow, and we build and run our solutions on it.",
       body: "In an age when anyone can code with AI, we have redefined how to work with AI, and proven it.",
     },
     storyRequest: "Build a booking system",
@@ -88,7 +88,7 @@ export const DICTIONARY_EN: Dictionary = {
         source: "Modoo Startup count",
       },
       products: {
-        label: "AI products we build and run ourselves",
+        label: "AI solutions we build and run ourselves",
         source: "Our solutions list",
       },
       stars: {
@@ -101,7 +101,7 @@ export const DICTIONARY_EN: Dictionary = {
         source: "npm public download statistics",
       },
       searchCase: {
-        label: "Growth in Google AI answer appearances on a website built with us",
+        label: "Growth in Google AI answer appearances on a website newly built by FIRST FLUKE",
         source: "Measured in Google Search Console",
         linkLabel: "See the charts",
       },
@@ -112,17 +112,17 @@ export const DICTIONARY_EN: Dictionary = {
     lead: "We build your AI service the way we run our own.",
     body: "The team that builds and runs Medi24, Legalize Haejo, Contents Haejo, Shopzy, and Fortunebom takes it on directly. With specialized AI agents for planning, frontend, backend, QA and more, we turn your idea into a service you can use.",
     proofs: {
-      products: "5 AI products we run ourselves",
+      products: "5 AI solutions we run ourselves",
       harness: "oh-my-agent, our multi-agent harness",
       selection: "Selected as an AI solution provider for Modoo Startup",
       founders: "AI solutions proven by the choice of {founders} founders in Modoo Startup",
     },
     cta: "Ask about a service build",
-    orbitAria: "AI products FIRST FLUKE runs",
+    orbitAria: "AI solutions FIRST FLUKE runs",
   },
   searchCase: {
     title: "Search visibility after adopting a site built by FIRST FLUKE",
-    note: "After launch, Google AI answer appearances and ChatGPT's crawl and answer requests all went up.",
+    note: "After launch, Google AI answer appearances and ChatGPT's crawl and answer requests rose together. That leads straight to new sign-ups and revenue.",
     initial: "Initial",
     eightWeeks: "about 8 weeks later",
     threeWeeks: "about 3 weeks later",
@@ -137,7 +137,7 @@ export const DICTIONARY_EN: Dictionary = {
   },
   solutions: {
     heading: "Solutions",
-    subtitle: "AI products built and operated by FIRST FLUKE.",
+    subtitle: "AI solutions built and operated by FIRST FLUKE.",
     openAria: "Visit the {name} website (external link)",
     viewCta: "Visit site",
     carouselDotAria: "Show solution {index}",
@@ -216,20 +216,27 @@ export const DICTIONARY_EN: Dictionary = {
     "heading": "Frequently asked questions",
     "items": [
       {
-        "question": "What do you offer, and where do I start?",
-        "answer": "Contents Haejo runs social content, Legalize Haejo legal research, Shopzy Cafe24 store operations, Medi24 clinic inquiries and bookings, and Fortunebom AI fortune readings. See each one's features and real screens in Solutions and get started right away.",
+        "question": "What solutions do you offer, and where do I start?",
+        "points": [
+          "Contents Haejo for social content analysis and automatic publishing",
+          "Legalize Haejo for legal research and review, and drafting documents grounded in the law",
+          "Shopzy, for editing your Cafe24 store's design and running it with no background knowledge",
+          "Medi24 for a free clinic website, patient consultations and booking management",
+          "Fortunebom when you want to read your fortune for a new business, wealth or a partnership"
+        ],
+        "answer": "See each solution's features and start right away.",
         "href": "#solutions",
         "linkLabel": "See features and screenshots"
       },
       {
         "question": "Where can I check pricing and free use?",
-        "answer": "Plans and free features vary by product, and each product's website lists them.",
+        "answer": "Plans and free features vary by solution, and each solution's website lists them.",
         "href": "#solutions",
-        "linkLabel": "Find the product websites"
+        "linkLabel": "Find the solution websites"
       },
       {
         "question": "How do I request a build or talk about adoption?",
-        "answer": "Choose “Service or website build” or a product in the contact form below and send your message. We reply within 24 business hours.",
+        "answer": "Choose “Service or website build” or a solution in the contact form below and send your message. We reply within 24 business hours.",
         "href": "#contact",
         "linkLabel": "Go to the contact form"
       }
@@ -242,7 +249,7 @@ export const DICTIONARY_EN: Dictionary = {
       gahyun: {
         name: "Kim Gahyun",
         role: "Co-Founder · CEO",
-        bio: "Leads FIRST FLUKE while owning the system architecture and infrastructure — the foundation that keeps our AI SaaS products running reliably at scale.",
+        bio: "Leads FIRST FLUKE while owning the system architecture and infrastructure — the foundation that keeps our AI SaaS solutions running reliably at scale.",
       },
       eunkwang: {
         name: "Shin Eunkwang",
