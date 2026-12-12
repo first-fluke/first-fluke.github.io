@@ -210,7 +210,7 @@ export function SiteHeader() {
         hidden={!open}
         onKeyDown={trapFocus}
         data-lenis-prevent
-        className="on-dark fixed inset-0 z-[60] overflow-y-auto bg-[var(--color-abyss)] text-[var(--color-on-dark)]"
+        className="on-dark fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-[var(--color-abyss)] text-[var(--color-on-dark)]"
       >
         <div className="wrap flex min-h-full flex-col pb-10">
           <div className="flex h-16 items-center justify-between md:h-[72px]">

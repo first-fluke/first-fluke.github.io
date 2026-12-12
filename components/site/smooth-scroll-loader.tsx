@@ -19,6 +19,9 @@ export function SmoothScrollLoader() {
           lerp: 0.1,
           anchors: true,
           respectReducedMotion: false,
+          // While an overlay locks scrolling (the contact form's select),
+          // leave the page where it is; the overlay scrolls natively.
+          virtualScroll: () => !document.body.hasAttribute("data-scroll-locked"),
         });
         setSmoothScroll(lenis);
         destroy = () => {
