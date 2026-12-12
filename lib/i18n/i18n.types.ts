@@ -1,4 +1,4 @@
-import type { ActiveProductId } from "@/lib/contact/products";
+import type { ActiveProductId, InquiryTypeId } from "@/lib/contact/products";
 
 export const LOCALES = ["ko", "en", "ja"] as const;
 
@@ -217,7 +217,7 @@ export interface Dictionary {
     subtitle: string;
     productLabel: string;
     productPlaceholder: string;
-    productOptions: Record<ActiveProductId, string>;
+    productOptions: Record<InquiryTypeId, string>;
     emailLabel: string;
     messageLabel: string;
     messagePlaceholder: string;

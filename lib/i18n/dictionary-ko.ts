@@ -276,6 +276,7 @@ export const DICTIONARY_KO: Dictionary = {
     productLabel: "문의 종류",
     productPlaceholder: "어떤 솔루션 관련인가요?",
     productOptions: {
+      build: "구축 문의",
       "contents-haejo": "콘텐츠해줘",
       "legalize-kr": "법률검토해줘",
       shopzy: "샵지",

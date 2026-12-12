@@ -277,6 +277,7 @@ export const DICTIONARY_EN: Dictionary = {
     productLabel: "Inquiry type",
     productPlaceholder: "Which solution is this about?",
     productOptions: {
+      build: "Service or website build",
       "contents-haejo": "Contents Haejo",
       "legalize-kr": "Legalize Haejo",
       shopzy: "Shopzy",

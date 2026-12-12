@@ -16,7 +16,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createContactFormSchema } from "@/lib/contact/schema";
-import { ACTIVE_PRODUCT_IDS, type ActiveProductId } from "@/lib/contact/products";
+import {
+  ACTIVE_PRODUCT_IDS,
+  BUILD_INQUIRY_ID,
+  inquiryMessage,
+  inquiryProductSlug,
+  type ActiveProductId,
+  type InquiryTypeId,
+} from "@/lib/contact/products";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { localizedPath } from "@/lib/i18n/locale-routing";
 
@@ -32,7 +39,7 @@ export function ContactForm() {
     () => createContactFormSchema(t.contact.validation),
     [t],
   );
-  const [product, setProduct] = React.useState<ActiveProductId | "">("");
+  const [product, setProduct] = React.useState<InquiryTypeId | "">(BUILD_INQUIRY_ID);
   const [email, setEmail] = React.useState("");
   const [emailTouched, setEmailTouched] = React.useState(false);
   const [message, setMessage] = React.useState("");
@@ -56,7 +63,8 @@ export function ContactForm() {
 
   const isSubmitting = status === "submitting";
   const isDisabled = !agree || !product || isSubmitting;
-  const sortedActiveProductIds = React.useMemo<ActiveProductId[]>(() => {
+  // 구축 문의 first (preselected), then the products by name, then 기타.
+  const inquiryTypeIds = React.useMemo<InquiryTypeId[]>(() => {
     const nonEtc = ACTIVE_PRODUCT_IDS.filter((id): id is ActiveProductId => id !== "etc");
     nonEtc.sort((a, b) => {
       const labelA = t.contact.productOptions[a] ?? a;
@@ -64,12 +72,13 @@ export function ContactForm() {
       return labelA.localeCompare(labelB);
     });
     return ACTIVE_PRODUCT_IDS.includes("etc")
-      ? [...nonEtc, "etc" as ActiveProductId]
-      : nonEtc;
+      ? [BUILD_INQUIRY_ID, ...nonEtc, "etc" as ActiveProductId]
+      : [BUILD_INQUIRY_ID, ...nonEtc];
   }, [t.contact.productOptions]);
+  const productSlug = product ? inquiryProductSlug(product) : product;
   const isFormValid = React.useMemo(
-    () => schema.safeParse({ email, message, agree, product, _hp: hp }).success,
-    [schema, email, message, agree, product, hp],
+    () => schema.safeParse({ email, message, agree, product: productSlug, _hp: hp }).success,
+    [schema, email, message, agree, productSlug, hp],
   );
   const shouldPulse = isFormValid && !isSubmitting;
 
@@ -87,7 +96,7 @@ export function ContactForm() {
   };
 
   function resetForm() {
-    setProduct("");
+    setProduct(BUILD_INQUIRY_ID);
     setEmail("");
     setEmailTouched(false);
     setMessage("");
@@ -106,7 +115,7 @@ export function ContactForm() {
       email,
       message,
       agree,
-      product,
+      product: productSlug,
       _hp: hp,
     });
 
@@ -121,6 +130,15 @@ export function ContactForm() {
       return;
     }
 
+    const payload = {
+      ...parsed.data,
+      message: product ? inquiryMessage(product, parsed.data.message) : parsed.data.message,
+    };
+    if (!schema.shape.message.safeParse(payload.message).success) {
+      setErrors({ message: t.contact.validation.messageTooLong });
+      return;
+    }
+
     setErrors({});
     setStatus("submitting");
 
@@ -132,7 +150,7 @@ export function ContactForm() {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
+        body: JSON.stringify(payload),
       });
       const data = (await res.json()) as { ok: boolean; error?: string };
       if (!res.ok || !data.ok) {
@@ -206,7 +224,7 @@ export function ContactForm() {
         </label>
         <Select
           value={product}
-          onValueChange={(v) => setProduct(v as ActiveProductId)}
+          onValueChange={(v) => setProduct(v as InquiryTypeId)}
         >
           <SelectTrigger
             id="contact-product"
@@ -219,7 +237,7 @@ export function ContactForm() {
             <SelectValue placeholder={t.contact.productPlaceholder} />
           </SelectTrigger>
           <SelectContent>
-            {sortedActiveProductIds.map((id) => (
+            {inquiryTypeIds.map((id) => (
               <SelectItem key={id} value={id}>
                 {t.contact.productOptions[id]}
               </SelectItem>
