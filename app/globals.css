@@ -49,8 +49,12 @@
   }
 }
 
-* {
-  border-color: var(--color-border);
+/* Default border colour in the base layer, so border-colour utilities
+   (chart baselines, dark-ground rules, input focus and error states) win. */
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
 }
 
 html {
