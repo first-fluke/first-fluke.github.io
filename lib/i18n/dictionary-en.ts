@@ -26,7 +26,6 @@ export const DICTIONARY_EN: Dictionary = {
     },
   },
   badge: {
-    chipLabel: "Selected 2026",
     providerLabel: "AI Solution Provider",
     linkAria: "Open the Modoo Startup 2026 selection page",
   },

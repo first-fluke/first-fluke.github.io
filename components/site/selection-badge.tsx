@@ -15,18 +15,15 @@ export function SelectionBadge({ variant, className }: SelectionBadgeProps) {
 
   if (variant === "chip") {
     return (
-      <a
-        href={SITE.selectionPageUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+      <p
         className={cn(
-          "inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-[var(--color-fg)] ring-1 ring-[var(--color-border)] transition-colors hover:ring-[var(--color-primary)]/30",
+          "inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-[var(--color-fg)] ring-1 ring-[var(--color-border)]",
           className,
         )}
       >
         <ResponsiveImage
           src="/moduecangup-logo.webp"
-          alt=""
+          alt="모두의 창업"
           width={42}
           height={14}
           sizes="42px"
@@ -35,9 +32,8 @@ export function SelectionBadge({ variant, className }: SelectionBadgeProps) {
         <span aria-hidden className="text-[var(--color-border)]">
           ·
         </span>
-        <span>{t.badge.chipLabel}</span>
-        <span className="sr-only">{t.badge.linkAria}</span>
-      </a>
+        <span>{t.badge.providerLabel}</span>
+      </p>
     );
   }
 

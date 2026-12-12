@@ -26,7 +26,6 @@ export const DICTIONARY_JA: Dictionary = {
     },
   },
   badge: {
-    chipLabel: "2026年選定",
     providerLabel: "AIソリューション供給企業",
     linkAria: "「モドゥの創業」2026 選定ページを開く",
   },

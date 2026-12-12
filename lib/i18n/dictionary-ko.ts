@@ -26,7 +26,6 @@ export const DICTIONARY_KO: Dictionary = {
     },
   },
   badge: {
-    chipLabel: "2026 선정",
     providerLabel: "AI 솔루션 공급기업",
     linkAria: "모두의 창업 2026 선정 페이지로 이동",
   },

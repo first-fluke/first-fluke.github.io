@@ -75,10 +75,10 @@ export function Hero({ poster }: { poster: string }) {
             className="hero-enter mt-9 flex flex-col gap-3 sm:flex-row"
             style={{ "--step": 3 } as CSSProperties}
           >
-            <LinkButton href="#solutions" size="lg" variant="inverse">
+            <LinkButton href="#solutions" size="lg" variant="outlineInverse">
               {t.hero.ctaSolutions}
             </LinkButton>
-            <LinkButton href="#contact" size="lg" variant="outlineInverse">
+            <LinkButton href="#contact" size="lg" variant="inverse">
               {t.hero.ctaContact}
             </LinkButton>
           </div>
