@@ -10,6 +10,20 @@ export const DICTIONARY_EN: Dictionary = {
   nav: {
     sectionsAria: "Section navigation",
     backToTopAria: "Back to top",
+    skipToContent: "Skip to content",
+    menuOpen: "Open menu",
+    menuClose: "Close menu",
+    groupRun: "We run",
+    groupBuild: "We build",
+    items: {
+      about: "About",
+      engineering: "Engineering",
+      solutions: "Solutions",
+      buildService: "AI services",
+      buildWebsite: "Websites",
+      team: "Team",
+      contact: "Contact us",
+    },
   },
   badge: {
     chipLabel: "Selected 2026",
@@ -25,6 +39,7 @@ export const DICTIONARY_EN: Dictionary = {
     mascotButtonAria: "Say hi to the mascot",
     mascotVideoAria: "FIRST FLUKE mascot (an otter)",
     scrollHintAria: "Scroll down",
+    definition: "the tail fin of a whale, and a stroke of luck.",
   },
   about: {
     paragraphs: [
@@ -56,12 +71,67 @@ export const DICTIONARY_EN: Dictionary = {
       { tag: "Backend", desc: "Data · API integration" },
       { tag: "QA Reviewer", desc: "Testing · review" },
     ],
-    highlights: [
-      { label: "Portable", desc: "Not tied to any IDE" },
-      { label: "Role-based", desc: "A team structure, not a prompt bundle" },
-      { label: "Multi-vendor", desc: "Mixes Claude · Codex · Gemini · Qwen" },
-      { label: "Token-efficient", desc: "~75% fewer tokens with a 2-tier structure" },
-    ],
+    closing: {
+      lead: "We designed our own AI-native development workflow, and we build and run our products on it.",
+      body: "We don't stop at borrowing AI. We build the way a team works with it.",
+    },
+    storyRequest: "Build a booking system",
+    storyLead: "One request passes through four agents in turn and comes out as finished work.",
+    doneLabel: "Reviewed and ready",
+    stepLabel: "Step",
+  },
+  numbers: {
+    heading: "FIRST FLUKE in numbers",
+    intro: "Only figures you can check in a public source, each with where it comes from.",
+    items: {
+      products: {
+        label: "AI products we build and run ourselves",
+        source: "Our solutions list, December 2026",
+      },
+      stars: {
+        label: "GitHub stars on oh-my-agent",
+        source: "GitHub first-fluke/oh-my-agent, as of December 12, 2026",
+      },
+      downloads: {
+        label: "npm downloads of oh-my-agent (January 1 to December 11, 2026)",
+        source: "npm public download statistics",
+      },
+      searchCase: {
+        label: "Growth in Google AI answer appearances on a website built with us",
+        source: "Measured in Google Search Console over about 8 weeks",
+        linkLabel: "See the charts",
+      },
+    },
+    facts: {
+      founded: "Founded in March 2026",
+    },
+  },
+  buildService: {
+    heading: "AI Service Development",
+    lead: "We build your AI service the way we run our own.",
+    body: "The team that builds and runs Medi24, Legalize Haejo, Contents Haejo, Shopzy, and Fortunebom takes it on directly. With oh-my-agent, where planner, frontend, backend, and QA agents work as one team, we take an idea all the way to a service people use.",
+    proofs: {
+      products: "5 AI products we run ourselves",
+      harness: "oh-my-agent, our multi-agent harness",
+      selection: "Selected as an AI solution provider for Modoo Startup 2026",
+    },
+    cta: "Ask about a service build",
+    orbitAria: "AI products FIRST FLUKE runs",
+  },
+  searchCase: {
+    title: "Search visibility after adopting a site built by FIRST FLUKE",
+    note: "Measured on a real site after it adopted the site we built.",
+    initial: "Initial",
+    eightWeeks: "about 8 weeks later",
+    threeWeeks: "about 3 weeks later",
+    countValue: "{count}",
+    metrics: {
+      googleViews: { title: "Daily Google AI answer appearances", source: "Google Search Console" },
+      googleShare: { title: "AI answer share of Google search impressions", source: "Google Search Console" },
+      chatgptRequests: { title: "ChatGPT search indexing requests", source: "Cloudflare" },
+      chatgptAnswers: { title: "Requests related to ChatGPT question answers", source: "Cloudflare" },
+    },
+    sourceLink: "View on medi-24.com",
   },
   solutions: {
     heading: "Solutions",
@@ -125,6 +195,7 @@ export const DICTIONARY_EN: Dictionary = {
   },
   websiteProjects: {
     heading: "Website Development",
+    lead: "We build websites that search engines and AI assistants read well.",
     subtitle: "From planning and design to development and launch, we build websites that fit your business.",
     contactCta: "Ask about a website",
     badge: "Client work",
@@ -239,16 +310,18 @@ export const DICTIONARY_EN: Dictionary = {
     legalAria: "Legal",
     privacyLabel: "Privacy Policy",
     business: {
-      triggerAria: "View business information",
       title: "Business Information",
       rows: [
-        { label: "Business Reg. No.", value: "711-23-02368" },
-        { label: "Representative", value: "Kim Gahyun" },
-        { label: "Phone", value: "+82 10-3953-2827" },
+        { id: "company", label: "Company name", value: "퍼스트플루크(FIRST FLUKE)" },
+        { id: "representative", label: "Representative", value: "Kim Gahyun" },
         {
+          id: "address",
           label: "Address",
           value: "25 Jowon-ro, Gwanak-gu, Seoul, Republic of Korea",
         },
+        { id: "registration", label: "Business Reg. No.", value: "711-23-02368" },
+        { id: "phone", label: "Phone", value: "+82 10-3953-2827" },
+        { id: "mailOrder", label: "Mail-order Business Reg. No.", value: "제 2026-서울관악-0512 호" },
       ],
     },
   },

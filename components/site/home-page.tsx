@@ -1,39 +1,45 @@
-import { Header } from "@/components/site/header";
-import { FloatingNav } from "@/components/site/floating-nav";
-import { Hero } from "@/components/site/hero";
+import { readFileSync } from "node:fs";
+import { BackToTop } from "@/components/site/back-to-top";
 import { BrandMarquee } from "@/components/site/brand-marquee";
+import { BuildServiceSection } from "@/components/site/build-service-section";
 import { CompanyIntro } from "@/components/site/company-intro";
-import { SolutionsGrid } from "@/components/site/solutions-grid";
-import { WebsiteProjectsSection } from "@/components/site/website-projects-section";
-import { OmaSection } from "@/components/site/oma-section";
-import { TeamSection } from "@/components/site/team-section";
 import { ContactSection } from "@/components/site/contact-section";
 import { Footer } from "@/components/site/footer";
-import { BackToTop } from "@/components/site/back-to-top";
+import { Hero } from "@/components/site/hero";
+import { NumbersSection } from "@/components/site/numbers-section";
+import { OmaSection } from "@/components/site/oma-section";
 import { ProductFaq } from "@/components/site/product-faq";
+import { SiteHeader } from "@/components/site/site-header";
+import { SolutionsShowcase } from "@/components/site/solutions-showcase";
+import { TeamSection } from "@/components/site/team-section";
+import { WebsiteProjectsSection } from "@/components/site/website-projects-section";
 import type { Locale } from "@/lib/i18n/i18n.types";
 
-const MASCOT_COVER = `data:image/webp;base64,${readFileSync("public/firstfluke-mascot-cover.webp").toString("base64")}`;
+const inlineWebp = (path: string) => `data:image/webp;base64,${readFileSync(path).toString("base64")}`;
+
+/** A still of the hero scene, shown until three.js draws its first frame. */
+const HERO_POSTER = inlineWebp("public/hero-whale-poster.webp");
+const MASCOT_COVER = inlineWebp("public/firstfluke-mascot-cover.webp");
 
 export function HomePage({ locale = "ko" }: { locale?: Locale }) {
   return (
     <>
-      <Header />
-      <FloatingNav />
-      <main className="flex-1">
-        <Hero mascotCover={MASCOT_COVER} />
+      <SiteHeader />
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        <Hero poster={HERO_POSTER} />
         <BrandMarquee />
         <CompanyIntro />
+        <NumbersSection locale={locale} />
         <OmaSection />
-        <SolutionsGrid />
+        <SolutionsShowcase />
         <ProductFaq locale={locale} />
+        <BuildServiceSection />
         <WebsiteProjectsSection />
         <TeamSection />
-        <ContactSection />
+        <ContactSection mascotCover={MASCOT_COVER} />
       </main>
       <Footer />
       <BackToTop />
     </>
   );
 }
-import { readFileSync } from "node:fs";

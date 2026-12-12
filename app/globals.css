@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
+/* Design tokens: see DESIGN.md sections 2, 3 and 9. */
 @theme {
+  /* Brand (retained) */
   --color-primary: #0f4c3a;
   --color-accent: #7ab94c;
   --color-bg: #fafaf7;
@@ -9,14 +11,31 @@
   --color-fg-muted: #5c6660;
   --color-border: #e5e7e2;
 
+  /* Deep-water grounds (redesign) */
+  --color-abyss: #04140f;
+  --color-deep: #0a2a20;
+  --color-deep-raised: #0f3528;
+  --color-deep-line: #1d4a3a;
+  --color-on-dark: #eef4ec;
+  --color-on-dark-muted: #9fb8ab;
+  --color-glow: #b8e986;
+  --color-chart-base: #7d9388;
+
   --font-sans:
     system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-sans-ja:
+    system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans",
+    "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo,
+    "Noto Sans JP", sans-serif;
 
-  --radius-card: 1rem;
+  --radius-card: 1.5rem;
 
   --shadow-card: 0 4px 16px rgb(15 76 58 / 0.08);
   --shadow-card-hover: 0 10px 28px rgb(15 76 58 / 0.12);
+  --shadow-panel: 0 30px 80px -30px rgb(4 20 15 / 0.45);
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-shine: shine 4s linear infinite;
 
@@ -30,14 +49,20 @@
   }
 }
 
-* {
-  border-color: var(--color-border);
+/* Default border colour in the base layer, so border-colour utilities
+   (chart baselines, dark-ground rules, input focus and error states) win. */
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
 }
 
 html {
   background: var(--color-bg);
   color: var(--color-fg);
   position: relative;
+  /* Anchors land below the fixed header; Lenis reads this too. */
+  scroll-padding-top: 72px;
 }
 
 /* Korean wraps between words, never inside one. */
@@ -57,36 +82,42 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+html:lang(ja) body {
+  font-family: var(--font-sans-ja);
+  line-break: strict;
+}
+
+/* Proportional kana in Japanese display type. */
+html:lang(ja) :is(h1, h2, h3, .display-2) {
+  font-feature-settings: "palt";
+}
+
 :focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-html {
-  scroll-behavior: smooth;
+.on-dark :focus-visible,
+.on-dark:focus-visible {
+  outline-color: var(--color-glow);
 }
 
-section[id] {
-  scroll-margin-top: 80px;
+/* Lenis (smooth scrolling), from lenis/dist/lenis.css */
+html.lenis,
+html.lenis body {
+  height: auto;
 }
-
-@media (min-width: 1024px) {
-  html {
-    scroll-snap-type: y proximity;
-  }
-  #top {
-    scroll-snap-align: start;
-    scroll-snap-stop: normal;
-  }
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
 }
-
-/* Mobile hero mascot: shrinks on short screens so both CTAs stay above the fold. */
-.hero-mascot-mobile {
-  width: clamp(96px, calc(100vh - 548px), 220px);
-  height: clamp(96px, calc(100vh - 548px), 220px);
-  width: clamp(96px, calc(100svh - 548px), 220px);
-  height: clamp(96px, calc(100svh - 548px), 220px);
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
 }
 
 @utility container-prose {
@@ -94,18 +125,111 @@ section[id] {
   margin-inline: auto;
 }
 
-@keyframes reveal-glyph {
+@utility wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+  @media (min-width: 768px) {
+    padding-inline: 3rem;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Eyebrow above section headings. */
+@utility eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  @media (min-width: 768px) {
+    font-size: 14px;
+  }
+}
+
+/* Section headline scale: one scale for every h2 on the page. */
+@utility display-2 {
+  font-size: clamp(2rem, 4.4vw, 3.75rem);
+  line-height: 1.14;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* Hero entrance: lines rise out of a mask once on load (CSS only, no JS). */
+@keyframes rise-line {
   from {
-    transform: translateY(28px);
+    transform: translateY(108%);
   }
   to {
     transform: translateY(0);
   }
 }
 
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .split-text-glyph {
-    animation: reveal-glyph 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--glyph-delay) both;
-    will-change: transform;
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-line {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.hero-line > span {
+  display: block;
+  animation: rise-line 1.1s var(--ease-out-expo) both;
+  animation-delay: calc(0.15s + var(--line, 0) * 0.12s);
+}
+
+.hero-enter {
+  animation: enter-up 0.9s var(--ease-out-expo) both;
+  animation-delay: calc(0.55s + var(--step, 0) * 0.08s);
+}
+
+/* Sea-level shimmer under the hero canvas while three.js loads. */
+@keyframes hero-canvas-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.hero-canvas[data-ready="true"] {
+  animation: hero-canvas-in 1.2s ease-out both;
+}
+
+.hero-canvas[data-ready="false"] {
+  visibility: hidden;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(12px);
+    opacity: 0.25;
+  }
+}
+
+/* Orbit of product icons in the service-build section. */
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
   }
 }

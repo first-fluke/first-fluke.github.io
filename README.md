@@ -15,6 +15,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 The shared homepage is in `components/site/home-page.tsx`. Korean routes are in `app/(default)/`, and English/Japanese routes are in `app/(localized)/[locale]/`.
 
+The visual system (palette, type, components, motion rules) is recorded in [DESIGN.md](DESIGN.md). The hero's 3D scene (`lib/hero-whale.scene.ts`, three.js) and smooth scrolling (Lenis) load with `import()` after first paint, so they stay out of the initial JavaScript; every heading, description and figure stays in the exported HTML.
+
 The site uses Next.js 16 static export and is deployed to GitHub Pages by `.github/workflows/deploy.yml`. Directory URLs with a trailing slash allow direct navigation on the static host.
 
 ## Search engine optimization

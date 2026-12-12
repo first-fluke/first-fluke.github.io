@@ -19,13 +19,13 @@ export function BrandMarquee() {
 
   return (
     <div className="relative bg-[var(--color-primary)] text-white">
-      <ScrollVelocityMarquee className="py-3.5 md:py-4">
+      <ScrollVelocityMarquee className="py-4 md:py-5">
         {labels.map((label, i) => (
           <span key={i} className="flex items-center">
-            <span className="px-5 text-[13px] font-semibold uppercase tracking-[0.16em] md:px-7 md:text-sm">
+            <span className="px-6 text-[15px] font-bold uppercase tracking-[0.14em] md:px-9 md:text-lg">
               {label}
             </span>
-            <span aria-hidden className="text-[var(--color-accent)]">
+            <span aria-hidden className="text-[var(--color-glow)]">
               ✦
             </span>
           </span>

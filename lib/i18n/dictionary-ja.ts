@@ -10,6 +10,20 @@ export const DICTIONARY_JA: Dictionary = {
   nav: {
     sectionsAria: "セクションナビゲーション",
     backToTopAria: "ページ上部へ",
+    skipToContent: "本文へスキップ",
+    menuOpen: "メニューを開く",
+    menuClose: "メニューを閉じる",
+    groupRun: "自社で運営",
+    groupBuild: "お客様と構築",
+    items: {
+      about: "会社紹介",
+      engineering: "エンジニアリング",
+      solutions: "ソリューション",
+      buildService: "サービス構築",
+      buildWebsite: "ホームページ制作",
+      team: "チーム",
+      contact: "お問い合わせ",
+    },
   },
   badge: {
     chipLabel: "2026年選定",
@@ -25,6 +39,7 @@ export const DICTIONARY_JA: Dictionary = {
     mascotButtonAria: "マスコットに挨拶する",
     mascotVideoAria: "FIRST FLUKEのマスコット（カワウソ）",
     scrollHintAria: "下にスクロール",
+    definition: "クジラの尾びれ、そして思いがけない幸運。",
   },
   about: {
     paragraphs: [
@@ -56,12 +71,67 @@ export const DICTIONARY_JA: Dictionary = {
       { tag: "バックエンド", desc: "データ・API連携" },
       { tag: "QAレビュアー", desc: "テスト・検収" },
     ],
-    highlights: [
-      { label: "Portable", desc: "IDEに縛られない" },
-      { label: "Role-based", desc: "プロンプト集ではなくチーム構造" },
-      { label: "Multi-vendor", desc: "Claude・Codex・Gemini・Qwenを併用" },
-      { label: "Token-efficient", desc: "2層構造でトークン約75%削減" },
-    ],
+    closing: {
+      lead: "AIネイティブな開発ワークフローを自ら設計し、その上で自社プロダクトを開発・運営しています。",
+      body: "AIを借りて使うだけで終わらず、AIとともに働く仕組みからつくるチームです。",
+    },
+    storyRequest: "予約システムを作って",
+    storyLead: "ひとつのリクエストが4つのエージェントを順に通り、成果物になります。",
+    doneLabel: "検収まで終えた成果物",
+    stepLabel: "ステップ",
+  },
+  numbers: {
+    heading: "数字で見るFIRST FLUKE",
+    intro: "公開された出典で確かめられる数字だけを、出典とあわせて載せています。",
+    items: {
+      products: {
+        label: "自社で開発・運営しているAI製品",
+        source: "ソリューション一覧より（2026年12月）",
+      },
+      stars: {
+        label: "oh-my-agentのGitHubスター",
+        source: "GitHub first-fluke/oh-my-agent（2026年12月12日時点）",
+      },
+      downloads: {
+        label: "oh-my-agentのnpmダウンロード数（2026年1月1日〜12月11日）",
+        source: "npm公開ダウンロード統計",
+      },
+      searchCase: {
+        label: "FIRST FLUKEと手がけたホームページで伸びたGoogle AI回答の表示",
+        source: "Google Search Console実測、約8週間",
+        linkLabel: "グラフで見る",
+      },
+    },
+    facts: {
+      founded: "2026年3月設立",
+    },
+  },
+  buildService: {
+    heading: "サービス構築",
+    lead: "自社サービスを運営するやり方そのままで、お客様のAIサービスをつくります。",
+    body: "Medi24、Legalize Haejo、Contents Haejo、Shopzy、Fortunebomを開発・運営しているチームが直接担当します。プランナー・フロントエンド・バックエンド・QAのエージェントがひとつのチームとして働くoh-my-agentで、アイデアを実際に使われるサービスまで仕上げます。",
+    proofs: {
+      products: "自社で運営するAI製品5つ",
+      harness: "自社開発のマルチエージェントハーネスoh-my-agent",
+      selection: "「モドゥの創業」2026 AIソリューション供給企業に選定",
+    },
+    cta: "サービス構築を相談する",
+    orbitAria: "FIRST FLUKEが運営するAI製品",
+  },
+  searchCase: {
+    title: "FIRST FLUKEが手がけたサイト導入後の検索表示の変化",
+    note: "FIRST FLUKEが手がけたサイトを導入した後、実際に測定した値です。",
+    initial: "導入初期",
+    eightWeeks: "約8週間後",
+    threeWeeks: "約3週間後",
+    countValue: "{count}回",
+    metrics: {
+      googleViews: { title: "Google AI回答の1日あたり表示", source: "Google Search Console" },
+      googleShare: { title: "Google検索表示に占めるAI回答の割合", source: "Google Search Console" },
+      chatgptRequests: { title: "ChatGPT検索インデックスの収集リクエスト", source: "Cloudflare" },
+      chatgptAnswers: { title: "ChatGPTの質問回答に関連するリクエスト", source: "Cloudflare" },
+    },
+    sourceLink: "medi-24.comで見る",
   },
   solutions: {
     heading: "ソリューション",
@@ -124,7 +194,8 @@ export const DICTIONARY_JA: Dictionary = {
     },
   },
   websiteProjects: {
-    heading: "ウェブサイト制作",
+    heading: "ホームページ制作",
+    lead: "検索エンジンとAIアシスタントが読み取りやすいホームページをつくります。",
     subtitle: "企画からデザイン・開発・公開まで、ビジネスに合ったウェブサイトを制作します。",
     contactCta: "制作のご相談",
     badge: "制作実績",
@@ -241,13 +312,14 @@ export const DICTIONARY_JA: Dictionary = {
     legalAria: "法的情報",
     privacyLabel: "プライバシーポリシー",
     business: {
-      triggerAria: "事業者情報を表示",
       title: "事業者情報",
       rows: [
-        { label: "事業者登録番号", value: "711-23-02368" },
-        { label: "代表者", value: "キム・ガヒョン（Kim Gahyun）" },
-        { label: "電話", value: "+82-10-3953-2827" },
-        { label: "住所", value: "ソウル特別市冠岳区チョウォン路25" },
+        { id: "company", label: "商号", value: "퍼스트플루크(FIRST FLUKE)" },
+        { id: "representative", label: "代表者名", value: "キム・ガヒョン（Kim Gahyun）" },
+        { id: "address", label: "住所", value: "ソウル特別市冠岳区チョウォン路25" },
+        { id: "registration", label: "事業者登録番号", value: "711-23-02368" },
+        { id: "phone", label: "電話番号", value: "+82-10-3953-2827" },
+        { id: "mailOrder", label: "通信販売業届出番号", value: "제 2026-서울관악-0512 호" },
       ],
     },
   },

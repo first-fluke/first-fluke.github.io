@@ -18,10 +18,29 @@ export interface AgentCopy {
   desc: string;
 }
 
-export interface HighlightCopy {
-  label: string;
-  desc: string;
+export interface NavItemsCopy {
+  about: string;
+  engineering: string;
+  solutions: string;
+  buildService: string;
+  buildWebsite: string;
+  team: string;
+  contact: string;
 }
+
+export type FigureId = "products" | "stars" | "downloads" | "searchCase";
+
+export interface FigureCopy {
+  label: string;
+  source: string;
+  linkLabel?: string;
+}
+
+export type SearchMetricId =
+  | "googleViews"
+  | "googleShare"
+  | "chatgptRequests"
+  | "chatgptAnswers";
 
 export interface SolutionCopy {
   name: string;
@@ -36,7 +55,16 @@ export interface TeamMemberCopy {
   bio: string;
 }
 
+export type BusinessInfoId =
+  | "company"
+  | "representative"
+  | "address"
+  | "registration"
+  | "phone"
+  | "mailOrder";
+
 export interface BusinessInfoRow {
+  id: BusinessInfoId;
   label: string;
   value: string;
 }
@@ -65,6 +93,14 @@ export interface Dictionary {
   nav: {
     sectionsAria: string;
     backToTopAria: string;
+    skipToContent: string;
+    menuOpen: string;
+    menuClose: string;
+    /** Group label for what FIRST FLUKE runs itself. */
+    groupRun: string;
+    /** Group label for what FIRST FLUKE builds for customers. */
+    groupBuild: string;
+    items: NavItemsCopy;
   };
   badge: {
     chipLabel: string;
@@ -80,6 +116,8 @@ export interface Dictionary {
     mascotButtonAria: string;
     mascotVideoAria: string;
     scrollHintAria: string;
+    /** Dictionary-style line explaining the name next to the 3D whale tail. */
+    definition: string;
   };
   about: {
     paragraphs: [string, string, string, string];
@@ -94,7 +132,49 @@ export interface Dictionary {
     requestLabel: string;
     typewriterTexts: string[];
     agents: AgentCopy[];
-    highlights: HighlightCopy[];
+    /** Two lines that close the engineering section. */
+    closing: {
+      lead: string;
+      body: string;
+    };
+    /** The one request that travels through the agents in the scroll story. */
+    storyRequest: string;
+    storyLead: string;
+    /** Final state label once QA has reviewed the request. */
+    doneLabel: string;
+    stepLabel: string;
+  };
+  numbers: {
+    heading: string;
+    intro: string;
+    items: Record<FigureId, FigureCopy>;
+    facts: {
+      founded: string;
+    };
+  };
+  buildService: {
+    heading: string;
+    lead: string;
+    body: string;
+    proofs: {
+      products: string;
+      harness: string;
+      selection: string;
+    };
+    cta: string;
+    orbitAria: string;
+  };
+  searchCase: {
+    /** Section title, as medi-24.com states it. */
+    title: string;
+    note: string;
+    initial: string;
+    eightWeeks: string;
+    threeWeeks: string;
+    /** `{count}` is replaced with the formatted number. */
+    countValue: string;
+    metrics: Record<SearchMetricId, { title: string; source: string }>;
+    sourceLink: string;
   };
   solutions: {
     heading: string;
@@ -111,6 +191,7 @@ export interface Dictionary {
   };
   websiteProjects: {
     heading: string;
+    lead: string;
     subtitle: string;
     /** CTA label linking to the contact form. */
     contactCta: string;
@@ -155,7 +236,6 @@ export interface Dictionary {
     legalAria: string;
     privacyLabel: string;
     business: {
-      triggerAria: string;
       title: string;
       rows: BusinessInfoRow[];
     };

@@ -3,7 +3,7 @@ import { SiteMotion } from "@/components/site/site-motion";
 import { SITE } from "@/lib/site";
 import { TEAM } from "@/lib/team";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
-import type { Locale } from "@/lib/i18n/i18n.types";
+import type { BusinessInfoId, Locale } from "@/lib/i18n/i18n.types";
 import "@/app/globals.css";
 
 const CLARITY_PROJECT_ID = "wpd0eau95q";
@@ -52,17 +52,19 @@ export function SiteDocument({
   locale: Locale;
 }>) {
   const { footer, team } = DICTIONARIES[locale];
+  const business = (id: BusinessInfoId) =>
+    footer.business.rows.find((row) => row.id === id)?.value ?? "";
   const organization = {
     ...ORGANIZATION_JSONLD,
     identifier: {
       "@type": "PropertyValue",
       propertyID: "Business registration number",
-      value: footer.business.rows[0].value,
+      value: business("registration"),
     },
     telephone: "+82-10-3953-2827",
     address: {
       "@type": "PostalAddress",
-      streetAddress: footer.business.rows[3].value,
+      streetAddress: business("address"),
       addressCountry: "KR",
     },
     founder: TEAM.map((member) => ({

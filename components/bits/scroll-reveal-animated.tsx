@@ -16,8 +16,8 @@ interface ScrollRevealAnimatedProps {
 
 /** Fraction of the paragraph's scroll range each word takes to fully reveal. */
 const WORD_WINDOW = 0.3;
-// Keep text readable throughout the scroll animation, including before reveal.
-const DIM_OPACITY = 0.8;
+// Unlit words stay legible; they reach full ink by the upper half of the screen.
+const DIM_OPACITY = 0.24;
 const subscribeToHydration = () => () => undefined;
 const getHydratedSnapshot = () => true;
 const getServerHydratedSnapshot = () => false;
@@ -75,7 +75,7 @@ export function ScrollRevealAnimated({ text, className }: ScrollRevealAnimatedPr
 
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start 92%", "end 50%"],
+    offset: ["start 88%", "end 58%"],
   });
 
   return (

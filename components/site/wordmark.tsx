@@ -8,9 +8,11 @@ import { localizedPath } from "@/lib/i18n/locale-routing";
 
 interface WordmarkProps {
   className?: string;
+  /** `light` sets the name in the light ink used on the deep-water grounds. */
+  tone?: "brand" | "light";
 }
 
-export function Wordmark({ className }: WordmarkProps) {
+export function Wordmark({ className, tone = "brand" }: WordmarkProps) {
   const { locale, t } = useI18n();
 
   return (
@@ -19,7 +21,8 @@ export function Wordmark({ className }: WordmarkProps) {
       prefetch={false}
       aria-label={t.header.homeAria}
       className={cn(
-        "inline-flex items-center gap-2 text-[var(--color-primary)]",
+        "inline-flex items-center gap-2",
+        tone === "light" ? "text-[var(--color-on-dark)]" : "text-[var(--color-primary)]",
         className,
       )}
     >
@@ -30,7 +33,7 @@ export function Wordmark({ className }: WordmarkProps) {
         height={40}
         loading="eager"
         unoptimized
-        className="h-10 w-auto"
+        className="h-9 w-auto md:h-10"
       />
       <span className="text-base font-bold tracking-[0.04em]">FIRST FLUKE</span>
     </Link>
