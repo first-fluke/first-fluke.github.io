@@ -72,7 +72,7 @@ export const DICTIONARY_JA: Dictionary = {
     ],
     closing: {
       lead: "AIネイティブな開発ワークフローを自ら設計し、その上で自社プロダクトを開発・運営しています。",
-      body: "AIを借りて使うだけで終わらず、AIとともに働く仕組みからつくるチームです。",
+      body: "誰もがAIでコーディングできる時代に、AIとともに働く方法そのものを新たに定義し、検証しました。",
     },
     storyRequest: "予約システムを作って",
     storyScreens: ["日時の選択", "予約内容の確認", "予約完了", "管理カレンダー"],
@@ -93,6 +93,7 @@ export const DICTIONARY_JA: Dictionary = {
       },
       stars: {
         label: "oh-my-agentのGitHubスター",
+        rank: "GitHubの全オープンソースで上位{percent}%",
         source: "GitHub first-fluke/oh-my-agent",
       },
       downloads: {
@@ -212,41 +213,23 @@ export const DICTIONARY_JA: Dictionary = {
     },
   },
   faq: {
-    "heading": "製品の選び方とご利用案内",
+    "heading": "よくある質問",
     "items": [
       {
-        "question": "FIRST FLUKEはどんな会社ですか？",
-        "answer": "FIRST FLUKEは、AIエージェント開発ワークフローを自ら構築し、1日500件の機能開発を実現する専門家で構成されたソフトウェア供給会社です。2026年3月の設立以来、Contents Haejo、Legalize Haejo、Shopzy、Medi24、Fortunebomを自社で開発・運営しています。",
-        "href": "#about",
-        "linkLabel": "会社紹介を見る"
-      },
-      {
-        "question": "SNSコンテンツ制作には、どの製品が適していますか？",
-        "answer": "SNSの投稿アイデアやコンテンツ制作にはContents Haejoをご覧ください。ソリューション一覧で、機能と実際の画面を確認できます。",
+        "question": "どんな製品があり、どこから始めればよいですか？",
+        "answer": "SNSコンテンツはContents Haejo、法令リサーチはLegalize Haejo、Cafe24ショップ運営はShopzy、病院の問い合わせ・予約はMedi24、AI占いはFortunebomが担います。ソリューション一覧で機能と実際の画面を確認して、すぐに始められます。",
         "href": "#solutions",
         "linkLabel": "機能と画面を見る"
       },
       {
-        "question": "ショップ運営や病院の問い合わせ対応には、どの製品を選べばよいですか？",
-        "answer": "ShopzyはCafe24ショップの運営、Medi24は病院の複数チャネルの問い合わせ対応と予約管理を支援します。管理したい業務に合わせてお選びください。",
-        "href": "#solutions",
-        "linkLabel": "業務別に製品を見る"
-      },
-      {
-        "question": "Legalize HaejoとFortunebomはどんなサービスですか？",
-        "answer": "Legalize Haejoは法令や条文を分析・比較するAIリサーチツールです。Fortunebomは四柱推命、紫微斗数、タロット、西洋占星術を扱うAI占いサービスです。機能と利用方法は各製品のサイトで確認できます。",
+        "question": "料金や無料で使える範囲はどこで確認できますか？",
+        "answer": "料金プランと無料で使える範囲は製品ごとに異なり、各製品のサイトですぐに確認できます。",
         "href": "#solutions",
         "linkLabel": "製品サイトを探す"
       },
       {
-        "question": "料金や無料トライアルはどこで確認できますか？",
-        "answer": "料金プラン、無料で使える範囲、トライアルの有無は製品によって異なります。ソリューション一覧から各製品のサイトを開き、現在の案内をご確認ください。導入や提携については、問い合わせフォームで製品を選択してご相談いただけます。",
-        "href": "#contact",
-        "linkLabel": "製品の導入について相談する"
-      },
-      {
-        "question": "製品について問い合わせるにはどうすればよいですか？",
-        "answer": "下のフォームで製品を選び、メールアドレスとお問い合わせ内容を送信してください。担当者が確認して返信します。会社の連絡先と事業者情報は、このページの下部でも確認できます。",
+        "question": "サービス構築や導入の相談はどうすればよいですか？",
+        "answer": "下のお問い合わせフォームで「構築のご相談」または製品を選んで送信してください。営業日24時間以内にご返信します。",
         "href": "#contact",
         "linkLabel": "問い合わせフォームへ"
       }

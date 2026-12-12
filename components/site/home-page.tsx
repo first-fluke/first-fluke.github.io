@@ -35,10 +35,10 @@ export function HomePage({ locale = "ko" }: { locale?: Locale }) {
         <NumbersSection locale={locale} />
         <OmaSection />
         <SolutionsShowcase />
-        <ProductFaq locale={locale} />
         <BuildServiceSection />
         <WebsiteProjectsSection />
         <TeamSection />
+        <ProductFaq locale={locale} />
         <ContactSection mascotCover={MASCOT_COVER} />
       </main>
       <Footer />

@@ -5,25 +5,21 @@ export function ProductFaq({ locale }: { locale: Locale }) {
   const { faq } = DICTIONARIES[locale];
 
   return (
-    <section id="product-guide" aria-labelledby="product-guide-heading" className="bg-[var(--color-bg-soft)] py-28 md:py-40">
-      <div className="wrap grid gap-12 lg:grid-cols-[4fr_8fr] lg:gap-20">
-        <div className="lg:sticky lg:top-32 lg:self-start">
-          <h2 id="product-guide-heading" className="display-2 text-[var(--color-primary)]">
-            {faq.heading}
-          </h2>
-        </div>
-        <ol className="flex flex-col">
+    <section id="product-guide" aria-labelledby="product-guide-heading" className="bg-[var(--color-bg)] py-20 md:py-28">
+      <div className="wrap">
+        <h2 id="product-guide-heading" className="display-2 text-[var(--color-primary)]">
+          {faq.heading}
+        </h2>
+        <ol className="mt-8 grid gap-x-10 md:mt-12 lg:grid-cols-3">
           {faq.items.map((item) => (
-            <li key={item.question} className="border-t border-[var(--color-primary)]/15 py-8 first:border-t-0 first:pt-0 md:py-10">
-              <div>
-                <h3 className="text-xl leading-snug font-bold text-[var(--color-primary)] md:text-[22px]">{item.question}</h3>
-                <p className="mt-3 text-[16px] leading-[1.8] text-[var(--color-fg)]">{item.answer}</p>
-                <div className="mt-3 flex justify-end">
-                  <a href={item.href} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[var(--color-primary)] underline decoration-[var(--color-primary)]/30 underline-offset-4 transition-colors hover:decoration-current">
-                    {item.linkLabel}
-                    <span aria-hidden>→</span>
-                  </a>
-                </div>
+            <li key={item.question} className="flex flex-col border-t border-[var(--color-primary)]/15 pt-6 pb-4 lg:pt-8">
+              <h3 className="text-lg leading-snug font-bold text-[var(--color-primary)] md:text-xl">{item.question}</h3>
+              <p className="mt-2 text-[16px] leading-[1.75] text-[var(--color-fg)]">{item.answer}</p>
+              <div className="mt-auto pt-2">
+                <a href={item.href} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[var(--color-primary)] underline decoration-[var(--color-primary)]/30 underline-offset-4 transition-colors hover:decoration-current">
+                  {item.linkLabel}
+                  <span aria-hidden>→</span>
+                </a>
               </div>
             </li>
           ))}

@@ -32,6 +32,8 @@ export type FigureId = "founders" | "products" | "stars" | "downloads" | "search
 
 export interface FigureCopy {
   label: string;
+  /** Second strong line under the label; `{percent}` is the figure's `topPercent`. */
+  rank?: string;
   source: string;
   linkLabel?: string;
 }
