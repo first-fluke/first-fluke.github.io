@@ -104,7 +104,7 @@ Operating-system fonts only; no web fonts are loaded.
 | Lead | sans | 22px, 28px from md | 700 | 1.35 | -0.01em | | Build sections |
 | About text | sans | 19 / 22 / 26px | 400-600 | 1.75 to 1.65 | | | Word-by-word reveal |
 | Body | sans | 16-17px | 400 | 1.7-1.85 | | | |
-| Eyebrow | sans | 13px, 14px from md | 600 | | 0.18em | uppercase | English in every locale |
+| Eyebrow | sans | 13px, 14px from md | 600 | | 0.18em | uppercase | Only the hero slogan and the phone menu's group headings; sections open with their h2 |
 | Code / labels | mono | 12.5-15px | 400-700 | | | | oh-my-agent panel |
 
 ## 4. Component Stylings
@@ -146,8 +146,9 @@ Operating-system fonts only; no web fonts are loaded.
   illustrative output; a result bar at the end. The section closes with a
   two-line statement on the team's AI-native development workflow (no
   feature cards).
-- **Product panel** (`product-showcase-panel.tsx`): white, radius 28px; icon,
-  live badge, position, name, category, tagline, three features, the external
+- **Product panel** (`product-showcase-panel.tsx`): white, radius 28px; icon
+  beside the name and category (no status badge, no position counter),
+  tagline, three features, the external
   link button; the real screenshot in a browser frame on a Mist stage. In the
   Solutions stack each panel pins below the previous one and the covered
   panel scales to 0.94 and darkens.
@@ -164,8 +165,8 @@ Operating-system fonts only; no web fonts are loaded.
 ## 5. Layout Principles
 
 - `wrap` utility: max 80rem, 24px gutters, 48px from md.
-- Sections pad 112px top and bottom (160px from md); headings top-aligned with
-  an eyebrow above.
+- Sections pad 112px top and bottom (160px from md); each opens with its h2,
+  top-aligned, with no label above it.
 - Two-column splits use 7fr/5fr or 5fr/7fr and stack text first on phones.
 - Radius scale: 24px cards, 28px large panels, full pills for buttons and chips.
 
@@ -190,7 +191,7 @@ Operating-system fonts only; no web fonts are loaded.
 - Don't state a token saving for oh-my-agent (the claim was withdrawn).
 - Do right-align every closing action (section 4).
 - Do describe 서비스 구축 with what the company demonstrably runs (its five
-  products, oh-my-agent, the 2026 selection); never invent customer cases.
+  products, oh-my-agent, the founders who chose it in 모두의 창업); never invent customer cases.
 - Don't add a reduced-motion switch, a static fallback or a lite page; tune
   cost instead (phones: pixel ratio 1.5, 13.7k sea points, no MSAA).
 - Keep the four leaf outlines intact. As the mark sinks, it darkens and
@@ -235,8 +236,8 @@ Operating-system fonts only; no web fonts are loaded.
   generate AVIF variants with `bun run generate:images`, add
   `solutions.items` copy in three languages. The stack, orbit, ticker and
   product count follow automatically.
-- "Add a section": `section` with an `id`, `wrap`, eyebrow (`eyebrow`
-  utility), `h2.display-2`, ground from section 2 alternating with its
+- "Add a section": `section` with an `id`, `wrap`, `h2.display-2` (no
+  eyebrow label above it), ground from section 2 alternating with its
   neighbours; add it to `NAV_GROUPS` only if it belongs in the menu.
 
 ### Iteration Guide

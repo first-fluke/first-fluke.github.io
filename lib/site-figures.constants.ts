@@ -8,8 +8,8 @@ import { SOLUTIONS } from "@/lib/solutions";
  * named in its label; update the value and the date in the dictionaries
  * together.
  *
- * - founders: founders who chose First Fluke's AI solutions in 모두의 창업
- *   2026, the programme's own count (owner, 2026-12-12). One constant for
+ * - founders: founders who chose First Fluke's AI solutions in 모두의 창업,
+ *   the programme's own count (owner, 2026-12-12). One constant for
  *   the numbers card, its intro line and the 서비스 구축 row.
  * - products: the live products in `SOLUTIONS`.
  * - stars: GitHub REST API `repos/first-fluke/oh-my-agent`

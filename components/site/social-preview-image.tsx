@@ -73,7 +73,7 @@ export default async function OpengraphImage() {
               opacity: 0.85,
             }}
           >
-            <div style={{ display: "flex" }}>모두의 창업 2026 선정</div>
+            <div style={{ display: "flex" }}>모두의 창업 선정</div>
             <div style={{ display: "flex" }}>firstfluke.com</div>
           </div>
         </div>

@@ -20,8 +20,7 @@ export function WebsiteProjectsSection() {
       className="bg-[var(--color-bg)] py-28 md:py-40"
     >
       <div className="wrap">
-        <p className="eyebrow text-[var(--color-primary)]">Build · 02</p>
-        <div className="mt-3 grid gap-6 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16">
+        <div className="grid gap-6 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16">
           <div>
             <h2 id="websites-heading" className="display-2 text-[var(--color-primary)]">
               {t.websiteProjects.heading}
@@ -50,7 +49,6 @@ export function WebsiteProjectsSection() {
                 key={project.id}
                 product={project}
                 copy={copy}
-                badge={t.websiteProjects.badge}
                 cta={t.solutions.viewCta}
                 ctaAria={t.solutions.openAria.replace("{name}", copy.name)}
               />

@@ -15,8 +15,7 @@ export function ContactSection({ mascotCover }: { mascotCover: string }) {
     >
       <div className="wrap grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
         <div className="flex flex-col">
-          <p className="eyebrow text-[var(--color-glow)]">Contact</p>
-          <h2 id="contact-heading" className="display-2 mt-3">
+          <h2 id="contact-heading" className="display-2">
             {t.contact.heading}
           </h2>
           <p className="mt-5 text-[17px] leading-relaxed text-[var(--color-on-dark-muted)] md:text-lg">{t.contact.subtitle}</p>

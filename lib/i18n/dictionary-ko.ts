@@ -27,7 +27,7 @@ export const DICTIONARY_KO: Dictionary = {
   },
   badge: {
     providerLabel: "AI 솔루션 공급기업",
-    linkAria: "모두의 창업 2026 선정 페이지로 이동",
+    linkAria: "모두의 창업 선정 페이지로 이동",
   },
   hero: {
     titleLine1: "당신의 첫 번째",
@@ -43,7 +43,7 @@ export const DICTIONARY_KO: Dictionary = {
   about: {
     paragraphs: [
       "퍼스트플루크는 2026년 3월 설립된 AI 프로덕트 컴퍼니입니다. 우리 이름을 건 AI SaaS 제품을 직접 만들고 운영하며, 그 과정에서 쌓은 경험으로 고객의 웹사이트도 함께 구축합니다.",
-      "병원 상담, 법령 리서치, SNS 콘텐츠, 쇼핑몰 운영, 운세까지 다양한 분야의 AI 서비스를 제공합니다.",
+      "병원 상담, 법령 리서치, SNS 콘텐츠, 쇼핑몰 운영, 운세까지 다양한 분야의 AI 서비스를 제공합니다. 요금제와 무료 이용 범위는 각 제품 사이트에서 확인할 수 있습니다.",
       "복잡한 기술을 전면에 내세우기보다, 누구나 이해하고 곧바로 쓸 수 있는 경험을 설계합니다. 아이디어 단계부터 실제 사용까지 이어지는, 실행 중심의 프로덕트를 만듭니다.",
       "기술 자체보다 ‘왜 필요한가’와 ‘어떤 경험을 남기는가’를 먼저 생각합니다.",
     ],
@@ -84,8 +84,8 @@ export const DICTIONARY_KO: Dictionary = {
     intro: "모두의 창업에서 창업자 {founders}명이 선택했고, 우리가 만든 홈페이지의 Google AI 답변 노출은 {increase}% 늘었습니다.",
     items: {
       founders: {
-        label: "모두의 창업 2026에서 퍼스트플루크 AI 솔루션을 선택한 창업자",
-        source: "모두의 창업 2026 집계",
+        label: "모두의 창업에서 퍼스트플루크 AI 솔루션을 선택한 창업자",
+        source: "모두의 창업 집계",
       },
       products: {
         label: "직접 만들고 운영 중인 AI 제품",
@@ -116,8 +116,8 @@ export const DICTIONARY_KO: Dictionary = {
     proofs: {
       products: "직접 운영 중인 AI 제품 5개",
       harness: "자체 멀티에이전트 하네스 oh-my-agent",
-      selection: "모두의 창업 2026 AI 솔루션 공급기업 선정",
-      founders: "모두의 창업 2026, 창업자 {founders}명의 선택으로 검증된 AI 솔루션",
+      selection: "모두의 창업 AI 솔루션 공급기업 선정",
+      founders: "모두의 창업에서 창업자 {founders}명의 선택으로 검증된 AI 솔루션",
     },
     cta: "서비스 구축 문의하기",
     orbitAria: "퍼스트플루크가 운영 중인 AI 제품",
@@ -142,7 +142,6 @@ export const DICTIONARY_KO: Dictionary = {
     subtitle: "퍼스트플루크가 직접 개발하고 운영하는 AI 제품입니다.",
     openAria: "{name} 사이트로 이동 (외부 링크)",
     viewCta: "사이트 보기",
-    liveBadge: "운영 중",
     carouselDotAria: "{index}번째 솔루션 보기",
     items: {
       "contents-haejo": {
@@ -202,7 +201,6 @@ export const DICTIONARY_KO: Dictionary = {
     lead: "검색엔진과 AI 어시스턴트가 잘 읽는 홈페이지를 만듭니다.",
     subtitle: "기획부터 디자인·개발·배포까지, 비즈니스에 맞는 웹사이트를 직접 만듭니다.",
     contactCta: "구축 문의하기",
-    badge: "구축 사례",
     items: {
       jiinfabric: {
         name: "지인패브릭",
