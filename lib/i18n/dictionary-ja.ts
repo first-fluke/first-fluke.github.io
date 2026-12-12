@@ -278,6 +278,7 @@ export const DICTIONARY_JA: Dictionary = {
     productLabel: "お問い合わせ種別",
     productPlaceholder: "どのソリューションに関するお問い合わせですか？",
     productOptions: {
+      build: "構築のご相談",
       "contents-haejo": "Contents Haejo",
       "legalize-kr": "Legalize Haejo",
       shopzy: "Shopzy",

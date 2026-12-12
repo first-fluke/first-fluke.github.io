@@ -37,3 +37,22 @@ export const PRODUCT_LABELS: Record<ProductId, string> = {
   "place-haejo": "플레이스해줘",
   etc: "기타",
 };
+
+// "구축 문의" (building a service or website for the customer) is a form-only
+// choice: the ingest API has no slug for it, and an unregistered slug is
+// rejected (422) and the inquiry lost. It travels as the registered `etc`
+// slug with a label line at the top of the message, so it arrives labelled.
+// Once dahaejo registers a dedicated slug, send that instead.
+export const BUILD_INQUIRY_ID = "build" as const;
+export type InquiryTypeId = typeof BUILD_INQUIRY_ID | ActiveProductId;
+const BUILD_INQUIRY_LABEL = "[구축 문의]";
+
+/** The registered product slug a form choice is sent as. */
+export function inquiryProductSlug(type: InquiryTypeId): ActiveProductId {
+  return type === BUILD_INQUIRY_ID ? "etc" : type;
+}
+
+/** The message as sent: a build inquiry carries its label on the first line. */
+export function inquiryMessage(type: InquiryTypeId, message: string): string {
+  return type === BUILD_INQUIRY_ID ? `${BUILD_INQUIRY_LABEL}\n\n${message}` : message;
+}
