@@ -81,7 +81,7 @@ export const DICTIONARY_JA: Dictionary = {
   },
   numbers: {
     heading: "数字で証明する FIRST FLUKE",
-    intro: "「モドゥの創業」の創業者{founders}人が選んだ、実績あるソリューションプロバイダー。お客様に合わせてつくるサイトのSEO・AEO・GEO最適化で、AI検索での表示が{increase}%増加。",
+    intro: "「モドゥの創業」の創業者{founders}人が選んだ、実績あるソリューションプロバイダー。お客様に合わせてつくるサイトのSEO・AEO・GEO最適化で、検索流入が{increase}%増加。",
     items: {
       founders: {
         label: "「モドゥの創業」でFIRST FLUKEのAIソリューションを選んだ創業者",

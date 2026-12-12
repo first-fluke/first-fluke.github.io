@@ -81,7 +81,7 @@ export const DICTIONARY_EN: Dictionary = {
   },
   numbers: {
     heading: "FIRST FLUKE, proven in numbers",
-    intro: "A proven solution provider, chosen by {founders} founders in Modoo Startup. SEO, AEO and GEO optimization for custom-built client sites grew AI search appearances by {increase}%.",
+    intro: "A proven solution provider, chosen by {founders} founders in Modoo Startup. SEO, AEO and GEO optimization for custom-built client sites grew search traffic by {increase}%.",
     items: {
       founders: {
         label: "Founders who chose FIRST FLUKE's AI solutions in Modoo Startup",

@@ -80,7 +80,7 @@ export const DICTIONARY_KO: Dictionary = {
   },
   numbers: {
     heading: "숫자로 증명하는 퍼스트플루크",
-    intro: "모두의 창업 창업자 {founders}명이 선택한 검증된 솔루션 프로바이더. 고객 맞춤형 사이트의 SEO·AEO·GEO 최적화로 AI 검색 노출 {increase}% 증가.",
+    intro: "모두의 창업 창업자 {founders}명이 선택한 검증된 솔루션 프로바이더. 고객 맞춤형 사이트의 SEO·AEO·GEO 최적화로 검색 유입 {increase}% 증가.",
     items: {
       founders: {
         label: "모두의 창업에서 퍼스트플루크 AI 솔루션을 선택한 창업자",
