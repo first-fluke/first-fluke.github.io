@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import { animate } from "motion/react";
 import { MEDI24_SEARCH_CASE_METRICS, MEDI24_SEARCH_CASE_URL } from "@/lib/medi24-search-case.constants";
 import { useI18n } from "@/lib/i18n/use-i18n";
+import { whenSettledInView } from "@/lib/when-settled-in-view";
 
 const FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 /** Each card starts a little after the one before it. */
@@ -11,7 +12,7 @@ const STAGGER = 0.12;
 /** The whole rise, all four cards, in seconds. */
 const RISE_SECONDS = 2.2;
 
-/** Draws every card at `value` (0 to 1) of the rise: bars grow, the increase counts up. */
+/** Draws every card at `value` (0 to 1) of the rise: bars grow, the increase and the bar values count up. */
 function drawCharts(grid: HTMLElement, value: number) {
   MEDI24_SEARCH_CASE_METRICS.forEach((metric, index) => {
     const card = grid.children[index] as HTMLElement | undefined;
@@ -23,6 +24,12 @@ function drawCharts(grid: HTMLElement, value: number) {
       const delay = barIndex === 0 ? 0 : 0.25;
       const grow = Math.min(1, Math.max(0, (eased - delay) / (1 - delay)));
       bar.style.transform = `scaleY(${grow})`;
+      const label = bar.previousElementSibling as HTMLElement | null;
+      const final = Number(label?.dataset.value);
+      if (!label?.dataset.template || Number.isNaN(final)) return;
+      // Whole counts stay whole; a decimal value counts in tenths.
+      const current = Number.isInteger(final) ? Math.round(final * grow) : Math.round(final * grow * 10) / 10;
+      label.textContent = label.dataset.template.replace("{count}", FORMAT.format(current));
     });
     const count = card.querySelector<HTMLElement>("[data-count]");
     if (count) count.textContent = `+${Math.round(metric.increase * eased)}%`;
@@ -31,8 +38,9 @@ function drawCharts(grid: HTMLElement, value: number) {
 
 /**
  * The Medi24 search-visibility charts, drawn in FIRST FLUKE's system. The
- * first time the charts come into view, the bars rise and the increases count
- * up once; after that every figure stays final whichever way the page scrolls.
+ * first time the charts are in view with the page holding still, the bars rise
+ * and every figure counts up once; after that every figure stays final
+ * whichever way the page scrolls.
  * The server HTML holds every final value, and a page reloaded below the charts
  * shows them final straight away.
  */
@@ -46,14 +54,11 @@ export function SearchCaseCharts() {
     if (grid.getBoundingClientRect().bottom < 0) return;
     drawCharts(grid, 0);
     let rise: ReturnType<typeof animate> | undefined;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
+    const stopWatching = whenSettledInView(grid, 0.25, () => {
       rise = animate(0, 1, { duration: RISE_SECONDS, ease: "linear", onUpdate: (value) => drawCharts(grid, value) });
-    }, { threshold: 0.25 });
-    observer.observe(grid);
+    });
     return () => {
-      observer.disconnect();
+      stopWatching();
       rise?.stop();
       drawCharts(grid, 1);
     };
@@ -73,10 +78,8 @@ export function SearchCaseCharts() {
       <ul ref={gridRef} className="mt-10 grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
         {MEDI24_SEARCH_CASE_METRICS.map((metric) => {
           const copy = t.searchCase.metrics[metric.key];
-          const format = (value: number) =>
-            metric.unit === "percent"
-              ? `${FORMAT.format(value)}%`
-              : t.searchCase.countValue.replace("{count}", FORMAT.format(value));
+          const template = metric.unit === "percent" ? "{count}%" : t.searchCase.countValue;
+          const format = (value: number) => template.replace("{count}", FORMAT.format(value));
           const bars = [
             { key: "initial", label: t.searchCase.initial, value: metric.first, tone: "bg-[var(--color-chart-base)]" },
             { key: "after", label: elapsedLabel(metric.elapsed), value: metric.last, tone: "bg-[var(--color-primary)]" },
@@ -100,8 +103,15 @@ export function SearchCaseCharts() {
                 <ul className="mt-4 flex h-40 items-end justify-center gap-4 border-b-2 border-[var(--color-primary)]/80 md:h-48 md:gap-7">
                   {bars.map((bar) => (
                     <li key={bar.key} className="flex h-full w-16 flex-col items-center justify-end gap-1.5 md:w-20">
-                      <span className="sr-only">{bar.label} </span>
-                      <span className="tabular text-[13px] font-bold text-[var(--color-fg)] md:text-[15px]">{format(bar.value)}</span>
+                      <span className="sr-only">{`${bar.label} ${format(bar.value)}`}</span>
+                      <span
+                        aria-hidden
+                        data-value={bar.value}
+                        data-template={template}
+                        className="tabular text-[13px] font-bold text-[var(--color-fg)] md:text-[15px]"
+                      >
+                        {format(bar.value)}
+                      </span>
                       <span
                         aria-hidden
                         data-bar
