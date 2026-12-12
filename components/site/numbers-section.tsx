@@ -17,6 +17,16 @@ export function NumbersSection({ locale }: { locale: Locale }) {
     .replace("{founders}", FORMAT.format(MODOO_FOUNDERS))
     .replace("{increase}", FORMAT.format(SEARCH_CASE_INCREASE));
 
+  const rank = (figure: SiteFigure) => {
+    const line = numbers.items[figure.id].rank;
+    if (!line || figure.topPercent === undefined) return null;
+    return (
+      <p className="mt-2 text-lg leading-snug font-bold text-[var(--color-glow)] md:text-xl">
+        {line.replace("{percent}", String(figure.topPercent))}
+      </p>
+    );
+  };
+
   const source = (figure: SiteFigure) => {
     const copy = numbers.items[figure.id];
     return (
@@ -69,7 +79,10 @@ export function NumbersSection({ locale }: { locale: Locale }) {
                 suffix={lead.suffix}
                 className="block shrink-0 text-[clamp(4.5rem,13vw,10rem)] leading-[0.9] font-extrabold tracking-[-0.05em] text-[var(--color-glow)]"
               />
-              <p className="max-w-xl text-xl leading-snug font-bold md:pb-3 md:text-[26px]">{numbers.items[lead.id].label}</p>
+              <div className="max-w-xl md:pb-3">
+                <p className="text-xl leading-snug font-bold md:text-[26px]">{numbers.items[lead.id].label}</p>
+                {rank(lead)}
+              </div>
             </div>
             {source(lead)}
           </li>
@@ -85,6 +98,7 @@ export function NumbersSection({ locale }: { locale: Locale }) {
                 className="block text-[clamp(3.5rem,8vw,6.75rem)] leading-none font-extrabold tracking-[-0.045em] text-[var(--color-glow)]"
               />
               <p className="mt-5 text-lg leading-snug font-semibold md:text-xl">{numbers.items[figure.id].label}</p>
+              {rank(figure)}
               {source(figure)}
             </li>
           ))}

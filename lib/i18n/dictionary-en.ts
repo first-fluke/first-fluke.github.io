@@ -72,7 +72,7 @@ export const DICTIONARY_EN: Dictionary = {
     ],
     closing: {
       lead: "We designed our own AI-native development workflow, and we build and run our products on it.",
-      body: "We don't stop at borrowing AI. We build the way a team works with it.",
+      body: "In an age when anyone can code with AI, we have redefined how to work with AI, and proven it.",
     },
     storyRequest: "Build a booking system",
     storyScreens: ["Pick a date and time", "Confirm booking", "Booking complete", "Admin calendar"],
@@ -93,6 +93,7 @@ export const DICTIONARY_EN: Dictionary = {
       },
       stars: {
         label: "GitHub stars on oh-my-agent",
+        rank: "Top {percent}% of all open source on GitHub",
         source: "GitHub first-fluke/oh-my-agent",
       },
       downloads: {
@@ -212,41 +213,23 @@ export const DICTIONARY_EN: Dictionary = {
     },
   },
   faq: {
-    "heading": "Choosing and using our products",
+    "heading": "Frequently asked questions",
     "items": [
       {
-        "question": "What is FIRST FLUKE?",
-        "answer": "FIRST FLUKE is a software supplier made up of experts who built their own AI agent development workflow and can ship 500 features a day. Since our founding in March 2026, we have built and operated Contents Haejo, Legalize Haejo, Shopzy, Medi24, and Fortunebom.",
-        "href": "#about",
-        "linkLabel": "About the company"
-      },
-      {
-        "question": "Which product helps with social content?",
-        "answer": "Explore Contents Haejo for social post ideas and content creation. The solutions section includes its features and screenshots.",
+        "question": "What do you offer, and where do I start?",
+        "answer": "Contents Haejo runs social content, Legalize Haejo legal research, Shopzy Cafe24 store operations, Medi24 clinic inquiries and bookings, and Fortunebom AI fortune readings. See each one's features and real screens in Solutions and get started right away.",
         "href": "#solutions",
         "linkLabel": "See features and screenshots"
       },
       {
-        "question": "Which products support online stores and clinic inquiries?",
-        "answer": "Shopzy helps operate Cafe24 stores, and Medi24 brings together clinic inquiries and appointment management. Choose the product that fits the task you need to manage.",
-        "href": "#solutions",
-        "linkLabel": "Explore products by task"
-      },
-      {
-        "question": "What do Legalize Haejo and Fortunebom do?",
-        "answer": "Legalize Haejo is an AI research tool for analyzing and comparing legislation and clauses. Fortunebom is an AI fortune service covering Saju, Zi Wei Dou Shu, Tarot, and Western astrology. Each product website explains its features and how to use it.",
+        "question": "Where can I check pricing and free use?",
+        "answer": "Plans and free features vary by product, and each product's website lists them.",
         "href": "#solutions",
         "linkLabel": "Find the product websites"
       },
       {
-        "question": "Where can I check pricing and free trials?",
-        "answer": "Plans, free features, and trial availability vary by product. Open the product website from the solutions section for its current terms. For adoption or partnership inquiries, select the product in our contact form.",
-        "href": "#contact",
-        "linkLabel": "Ask about a product"
-      },
-      {
-        "question": "How can I contact the team about a product?",
-        "answer": "Select the product in the contact form below and send your email address and question. Our team will review your inquiry and reply. Company contact and business information are also available at the bottom of this page.",
+        "question": "How do I request a build or talk about adoption?",
+        "answer": "Choose “Service or website build” or a product in the contact form below and send your message. We reply within 24 business hours.",
         "href": "#contact",
         "linkLabel": "Go to the contact form"
       }
