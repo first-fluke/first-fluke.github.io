@@ -88,6 +88,7 @@ test.each(["/", "/en/", "/ja/"])("%s exports responsive screenshots and plain re
   expect(html).not.toContain('src="/_next/image');
   const locale = pathname === "/" ? "ko" : pathname.split("/")[1];
   for (const paragraph of DICTIONARIES[locale].about.paragraphs) {
-    expect(html).toContain(paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"));
+    expect(html).toContain(paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#x27;"));
   }
 });
