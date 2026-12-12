@@ -43,7 +43,7 @@ export const DICTIONARY_EN: Dictionary = {
   about: {
     paragraphs: [
       "FIRST FLUKE is an AI product company founded in March 2026. We design, build, and operate our own AI SaaS products under our own name, and we use that experience to build websites for clients.",
-      "Our AI products cover clinic inquiries, legal research, social content, online-store operations, and fortune readings. Each product website provides its own pricing and free-use details.",
+      "Our AI products cover clinic inquiries, legal research, social content, online-store operations, and fortune readings.",
       "Instead of putting complex technology front and center, we design experiences anyone can understand and use immediately — execution-driven products that carry an idea all the way to daily use.",
       "Before the technology itself, we ask why it is needed — and what kind of experience it leaves behind.",
     ],
@@ -81,24 +81,28 @@ export const DICTIONARY_EN: Dictionary = {
     stepLabel: "Step",
   },
   numbers: {
-    heading: "FIRST FLUKE in numbers",
-    intro: "Only figures you can check in a public source, each with where it comes from.",
+    heading: "FIRST FLUKE, proven in numbers",
+    intro: "{founders} founders chose us in Modoo Startup, and a website we built grew its Google AI answer appearances by {increase}%.",
     items: {
+      founders: {
+        label: "Founders who chose FIRST FLUKE's AI solutions in Modoo Startup 2026",
+        source: "Modoo Startup 2026 count",
+      },
       products: {
         label: "AI products we build and run ourselves",
-        source: "Our solutions list, December 2026",
+        source: "Our solutions list",
       },
       stars: {
         label: "GitHub stars on oh-my-agent",
-        source: "GitHub first-fluke/oh-my-agent, as of December 12, 2026",
+        source: "GitHub first-fluke/oh-my-agent",
       },
       downloads: {
-        label: "npm downloads of oh-my-agent (January 1 to December 11, 2026)",
+        label: "npm downloads of oh-my-agent",
         source: "npm public download statistics",
       },
       searchCase: {
         label: "Growth in Google AI answer appearances on a website built with us",
-        source: "Measured in Google Search Console over about 8 weeks",
+        source: "Measured in Google Search Console",
         linkLabel: "See the charts",
       },
     },
@@ -114,13 +118,14 @@ export const DICTIONARY_EN: Dictionary = {
       products: "5 AI products we run ourselves",
       harness: "oh-my-agent, our multi-agent harness",
       selection: "Selected as an AI solution provider for Modoo Startup 2026",
+      founders: "Modoo Startup 2026: AI solutions proven by the choice of {founders} founders",
     },
     cta: "Ask about a service build",
     orbitAria: "AI products FIRST FLUKE runs",
   },
   searchCase: {
     title: "Search visibility after adopting a site built by FIRST FLUKE",
-    note: "Measured on a real site after it adopted the site we built.",
+    note: "After launch, Google AI answer appearances and ChatGPT's crawl and answer requests all went up.",
     initial: "Initial",
     eightWeeks: "about 8 weeks later",
     threeWeeks: "about 3 weeks later",

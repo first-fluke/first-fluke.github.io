@@ -43,7 +43,7 @@ export const DICTIONARY_KO: Dictionary = {
   about: {
     paragraphs: [
       "퍼스트플루크는 2026년 3월 설립된 AI 프로덕트 컴퍼니입니다. 우리 이름을 건 AI SaaS 제품을 직접 만들고 운영하며, 그 과정에서 쌓은 경험으로 고객의 웹사이트도 함께 구축합니다.",
-      "병원 상담, 법령 리서치, SNS 콘텐츠, 쇼핑몰 운영, 운세까지 다양한 분야의 AI 서비스를 제공합니다. 요금제와 무료 이용 범위는 각 제품 사이트에서 확인할 수 있습니다.",
+      "병원 상담, 법령 리서치, SNS 콘텐츠, 쇼핑몰 운영, 운세까지 다양한 분야의 AI 서비스를 제공합니다.",
       "복잡한 기술을 전면에 내세우기보다, 누구나 이해하고 곧바로 쓸 수 있는 경험을 설계합니다. 아이디어 단계부터 실제 사용까지 이어지는, 실행 중심의 프로덕트를 만듭니다.",
       "기술 자체보다 ‘왜 필요한가’와 ‘어떤 경험을 남기는가’를 먼저 생각합니다.",
     ],
@@ -80,24 +80,28 @@ export const DICTIONARY_KO: Dictionary = {
     stepLabel: "단계",
   },
   numbers: {
-    heading: "숫자로 보는 퍼스트플루크",
-    intro: "공개된 출처로 확인할 수 있는 숫자만, 출처와 함께 적었습니다.",
+    heading: "숫자로 증명하는 퍼스트플루크",
+    intro: "모두의 창업에서 창업자 {founders}명이 선택했고, 우리가 만든 홈페이지의 Google AI 답변 노출은 {increase}% 늘었습니다.",
     items: {
+      founders: {
+        label: "모두의 창업 2026에서 퍼스트플루크 AI 솔루션을 선택한 창업자",
+        source: "모두의 창업 2026 집계",
+      },
       products: {
         label: "직접 만들고 운영 중인 AI 제품",
-        source: "솔루션 목록 기준, 2026년 12월",
+        source: "솔루션 목록",
       },
       stars: {
         label: "oh-my-agent GitHub 스타",
-        source: "GitHub first-fluke/oh-my-agent, 2026년 12월 12일 기준",
+        source: "GitHub first-fluke/oh-my-agent",
       },
       downloads: {
-        label: "oh-my-agent npm 다운로드 (2026년 1월 1일~12월 11일)",
+        label: "oh-my-agent npm 다운로드",
         source: "npm 공개 다운로드 통계",
       },
       searchCase: {
         label: "퍼스트플루크와 함께 만든 홈페이지에서 늘어난 Google AI 답변 노출",
-        source: "Google Search Console 실측, 약 8주",
+        source: "Google Search Console 실측",
         linkLabel: "그래프로 보기",
       },
     },
@@ -113,13 +117,14 @@ export const DICTIONARY_KO: Dictionary = {
       products: "직접 운영 중인 AI 제품 5개",
       harness: "자체 멀티에이전트 하네스 oh-my-agent",
       selection: "모두의 창업 2026 AI 솔루션 공급기업 선정",
+      founders: "모두의 창업 2026, 창업자 {founders}명의 선택으로 검증된 AI 솔루션",
     },
     cta: "서비스 구축 문의하기",
     orbitAria: "퍼스트플루크가 운영 중인 AI 제품",
   },
   searchCase: {
     title: "퍼스트플루크가 만든 사이트 도입 후 검색 노출 변화",
-    note: "퍼스트플루크가 만든 사이트를 도입한 뒤 실제로 측정한 값입니다.",
+    note: "도입 뒤 Google AI 답변 노출도, ChatGPT의 수집·답변 요청도 함께 늘었습니다.",
     initial: "도입 초기",
     eightWeeks: "약 8주 후",
     threeWeeks: "약 3주 후",

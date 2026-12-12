@@ -43,7 +43,7 @@ export const DICTIONARY_JA: Dictionary = {
   about: {
     paragraphs: [
       "FIRST FLUKEは、2026年3月に設立されたAIプロダクトカンパニーです。自分たちの名前を掲げたAI SaaSプロダクトを自ら開発・運営し、そこで培った経験をもとにお客様のウェブサイト制作も行っています。",
-      "病院の問い合わせ対応、法令リサーチ、SNSコンテンツ、ショップ運営、占いなど、さまざまな分野のAIサービスを提供しています。料金や無料で利用できる範囲は、各製品のサイトでご確認いただけます。",
+      "病院の問い合わせ対応、法令リサーチ、SNSコンテンツ、ショップ運営、占いなど、さまざまな分野のAIサービスを提供しています。",
       "複雑な技術を前面に出すのではなく、誰もが理解してすぐに使える体験を設計します。アイデアの段階から実際の利用まで、実行を重視したプロダクトづくりを行います。",
       "技術そのものよりも、「なぜ必要か」「どんな体験を残すか」を先に考えます。",
     ],
@@ -81,24 +81,28 @@ export const DICTIONARY_JA: Dictionary = {
     stepLabel: "ステップ",
   },
   numbers: {
-    heading: "数字で見るFIRST FLUKE",
-    intro: "公開された出典で確かめられる数字だけを、出典とあわせて載せています。",
+    heading: "数字で証明する FIRST FLUKE",
+    intro: "「モドゥの創業」で創業者{founders}人に選ばれ、私たちが手がけたホームページではGoogle AI回答の表示が{increase}%伸びました。",
     items: {
+      founders: {
+        label: "「モドゥの創業」2026でFIRST FLUKEのAIソリューションを選んだ創業者",
+        source: "「モドゥの創業」2026 集計",
+      },
       products: {
         label: "自社で開発・運営しているAI製品",
-        source: "ソリューション一覧より（2026年12月）",
+        source: "ソリューション一覧",
       },
       stars: {
         label: "oh-my-agentのGitHubスター",
-        source: "GitHub first-fluke/oh-my-agent（2026年12月12日時点）",
+        source: "GitHub first-fluke/oh-my-agent",
       },
       downloads: {
-        label: "oh-my-agentのnpmダウンロード数（2026年1月1日〜12月11日）",
+        label: "oh-my-agentのnpmダウンロード数",
         source: "npm公開ダウンロード統計",
       },
       searchCase: {
         label: "FIRST FLUKEと手がけたホームページで伸びたGoogle AI回答の表示",
-        source: "Google Search Console実測、約8週間",
+        source: "Google Search Console実測",
         linkLabel: "グラフで見る",
       },
     },
@@ -114,13 +118,14 @@ export const DICTIONARY_JA: Dictionary = {
       products: "自社で運営するAI製品5つ",
       harness: "自社開発のマルチエージェントハーネスoh-my-agent",
       selection: "「モドゥの創業」2026 AIソリューション供給企業に選定",
+      founders: "「モドゥの創業」2026、創業者{founders}人の選択で実証されたAIソリューション",
     },
     cta: "サービス構築を相談する",
     orbitAria: "FIRST FLUKEが運営するAI製品",
   },
   searchCase: {
     title: "FIRST FLUKEが手がけたサイト導入後の検索表示の変化",
-    note: "FIRST FLUKEが手がけたサイトを導入した後、実際に測定した値です。",
+    note: "導入後、Google AI回答での表示も、ChatGPTの収集・回答リクエストも、そろって増えました。",
     initial: "導入初期",
     eightWeeks: "約8週間後",
     threeWeeks: "約3週間後",

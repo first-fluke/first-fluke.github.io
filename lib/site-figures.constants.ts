@@ -8,6 +8,9 @@ import { SOLUTIONS } from "@/lib/solutions";
  * named in its label; update the value and the date in the dictionaries
  * together.
  *
+ * - founders: founders who chose First Fluke's AI solutions in 모두의 창업
+ *   2026, the programme's own count (owner, 2026-12-12). One constant for
+ *   the numbers card, its intro line and the 서비스 구축 row.
  * - products: the live products in `SOLUTIONS`.
  * - stars: GitHub REST API `repos/first-fluke/oh-my-agent`
  *   `stargazers_count`, read 2026-12-12.
@@ -21,14 +24,21 @@ export interface SiteFigure {
   value: number;
   prefix?: string;
   suffix?: string;
-  /** Where the source line links. */
-  href: string;
+  /** Where the source line links; without one the source is plain text. */
+  href?: string;
   external: boolean;
 }
 
+export const MODOO_FOUNDERS = 300;
+
 const googleViews = MEDI24_SEARCH_CASE_METRICS[0];
 
+/** The figure the numbers intro quotes next to the founders. */
+export const SEARCH_CASE_INCREASE = MEDI24_SEARCH_CASE_METRICS[0].increase;
+
+/** The first figure leads the section as its large card. */
 export const SITE_FIGURES: readonly SiteFigure[] = [
+  { id: "founders", value: MODOO_FOUNDERS, external: false },
   { id: "products", value: SOLUTIONS.length, href: "#solutions", external: false },
   { id: "stars", value: 1506, href: OMA_REPO_URL, external: true },
   {

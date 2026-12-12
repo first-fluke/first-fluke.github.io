@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { useScroll, useTransform } from "motion/react";
 import * as motion from "motion/react-m";
 import { LinkButton } from "@/components/ui/button";
-import { SITE } from "@/lib/site";
+import { MODOO_FOUNDERS } from "@/lib/site-figures.constants";
 import { SOLUTIONS } from "@/lib/solutions";
 import { useI18n } from "@/lib/i18n/use-i18n";
 
@@ -15,7 +15,8 @@ const ORBIT_FRAMES: Record<string, string> = {
 
 /**
  * 서비스 구축: building AI services for customers, backed only by what the
- * company demonstrably runs (its products, oh-my-agent, the 2026 selection).
+ * company demonstrably runs (its products, oh-my-agent, the founders who chose
+ * it in 모두의 창업 2026).
  */
 export function BuildServiceSection() {
   const { t } = useI18n();
@@ -25,9 +26,9 @@ export function BuildServiceSection() {
   const counterSpin = useTransform(spin, (value) => -value);
 
   const proofs = [
-    { label: t.buildService.proofs.products, href: "#solutions", external: false },
-    { label: t.buildService.proofs.harness, href: "#oma", external: false },
-    { label: t.buildService.proofs.selection, href: SITE.selectionPageUrl, external: true },
+    { label: t.buildService.proofs.products, href: "#solutions" },
+    { label: t.buildService.proofs.harness, href: "#oma" },
+    { label: t.buildService.proofs.founders.replace("{founders}", String(MODOO_FOUNDERS)) },
   ];
 
   return (
@@ -52,16 +53,19 @@ export function BuildServiceSection() {
           <ul className="mt-8 flex flex-col">
             {proofs.map((proof) => (
               <li key={proof.label} className="border-t border-[var(--color-border)] last:border-b">
-                <a
-                  href={proof.href}
-                  {...(proof.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="group flex min-h-14 items-center justify-between gap-4 py-3 text-[16px] font-semibold text-[var(--color-fg)] transition-colors hover:text-[var(--color-primary)]"
-                >
-                  {proof.label}
-                  <span aria-hidden className="text-[var(--color-primary)] transition-transform duration-200 group-hover:translate-x-1">
-                    {proof.external ? "↗" : "→"}
-                  </span>
-                </a>
+                {proof.href ? (
+                  <a
+                    href={proof.href}
+                    className="group flex min-h-14 items-center justify-between gap-4 py-3 text-[16px] font-semibold text-[var(--color-fg)] transition-colors hover:text-[var(--color-primary)]"
+                  >
+                    {proof.label}
+                    <span aria-hidden className="text-[var(--color-primary)] transition-transform duration-200 group-hover:translate-x-1">
+                      →
+                    </span>
+                  </a>
+                ) : (
+                  <p className="flex min-h-14 items-center py-3 text-[16px] font-semibold text-[var(--color-fg)]">{proof.label}</p>
+                )}
               </li>
             ))}
           </ul>
