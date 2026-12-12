@@ -1,47 +1,62 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { useMotionValueEvent, useScroll } from "motion/react";
+import { animate } from "motion/react";
 import { MEDI24_SEARCH_CASE_METRICS, MEDI24_SEARCH_CASE_URL } from "@/lib/medi24-search-case.constants";
 import { useI18n } from "@/lib/i18n/use-i18n";
 
 const FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 /** Each card starts a little after the one before it. */
 const STAGGER = 0.12;
+/** The whole rise, all four cards, in seconds. */
+const RISE_SECONDS = 2.2;
+
+/** Draws every card at `value` (0 to 1) of the rise: bars grow, the increase counts up. */
+function drawCharts(grid: HTMLElement, value: number) {
+  MEDI24_SEARCH_CASE_METRICS.forEach((metric, index) => {
+    const card = grid.children[index] as HTMLElement | undefined;
+    if (!card) return;
+    const raw = (value - index * STAGGER) / (1 - STAGGER * (MEDI24_SEARCH_CASE_METRICS.length - 1));
+    const local = Math.min(1, Math.max(0, raw));
+    const eased = 1 - (1 - local) ** 3;
+    card.querySelectorAll<HTMLElement>("[data-bar]").forEach((bar, barIndex) => {
+      const delay = barIndex === 0 ? 0 : 0.25;
+      const grow = Math.min(1, Math.max(0, (eased - delay) / (1 - delay)));
+      bar.style.transform = `scaleY(${grow})`;
+    });
+    const count = card.querySelector<HTMLElement>("[data-count]");
+    if (count) count.textContent = `+${Math.round(metric.increase * eased)}%`;
+  });
+}
 
 /**
- * The Medi24 search-visibility charts, drawn in FIRST FLUKE's system. Bars rise
- * and the increase counts up as the charts scroll into view; scrolling back
- * reverses them. The server HTML holds every final value.
+ * The Medi24 search-visibility charts, drawn in FIRST FLUKE's system. The
+ * first time the charts come into view, the bars rise and the increases count
+ * up once; after that every figure stays final whichever way the page scrolls.
+ * The server HTML holds every final value, and a page reloaded below the charts
+ * shows them final straight away.
  */
 export function SearchCaseCharts() {
   const { t } = useI18n();
   const gridRef = useRef<HTMLUListElement>(null);
-  const { scrollYProgress } = useScroll({ target: gridRef, offset: ["start 92%", "start 28%"] });
 
-  const draw = (value: number) => {
-    const grid = gridRef.current;
-    if (!grid) return;
-    MEDI24_SEARCH_CASE_METRICS.forEach((metric, index) => {
-      const card = grid.children[index] as HTMLElement | undefined;
-      if (!card) return;
-      const raw = (value - index * STAGGER) / (1 - STAGGER * (MEDI24_SEARCH_CASE_METRICS.length - 1));
-      const local = Math.min(1, Math.max(0, raw));
-      const eased = 1 - (1 - local) ** 3;
-      card.querySelectorAll<HTMLElement>("[data-bar]").forEach((bar, barIndex) => {
-        const delay = barIndex === 0 ? 0 : 0.25;
-        const grow = Math.min(1, Math.max(0, (eased - delay) / (1 - delay)));
-        bar.style.transform = `scaleY(${grow})`;
-      });
-      const count = card.querySelector<HTMLElement>("[data-count]");
-      if (count) count.textContent = `+${Math.round(metric.increase * eased)}%`;
-    });
-  };
-
-  useMotionValueEvent(scrollYProgress, "change", draw);
   useLayoutEffect(() => {
-    draw(scrollYProgress.get());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const grid = gridRef.current;
+    if (!grid || !("IntersectionObserver" in window)) return;
+    if (grid.getBoundingClientRect().bottom < 0) return;
+    drawCharts(grid, 0);
+    let rise: ReturnType<typeof animate> | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      rise = animate(0, 1, { duration: RISE_SECONDS, ease: "linear", onUpdate: (value) => drawCharts(grid, value) });
+    }, { threshold: 0.25 });
+    observer.observe(grid);
+    return () => {
+      observer.disconnect();
+      rise?.stop();
+      drawCharts(grid, 1);
+    };
   }, []);
 
   const elapsedLabel = (key: "eightWeeks" | "threeWeeks") => t.searchCase[key];
