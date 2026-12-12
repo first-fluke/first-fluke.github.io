@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { animate } from "motion/react";
+import { whenSettledInView } from "@/lib/when-settled-in-view";
 
 const FORMAT = new Intl.NumberFormat("en-US");
 
@@ -13,36 +14,37 @@ interface CountUpNumberProps {
 }
 
 /**
- * A figure that rolls up from zero once it comes into view. The server HTML
- * carries the final value; screen readers always get it whole.
+ * A figure that rolls up from zero once it is in view and the page holds
+ * still. The server HTML carries the final value; screen readers always get
+ * it whole. The final value, unseen, keeps the figure's width while it counts,
+ * so nothing beside it moves.
  */
 export function CountUpNumber({ value, prefix = "", suffix = "", className }: CountUpNumberProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const text = `${prefix}${FORMAT.format(value)}${suffix}`;
 
   useEffect(() => {
-    const node = ref.current;
-    if (!node || !("IntersectionObserver" in window)) return;
+    const box = ref.current;
+    const counter = box?.lastElementChild;
+    if (!box || !counter || !("IntersectionObserver" in window)) return;
     const write = (current: number) => {
-      node.textContent = `${prefix}${FORMAT.format(Math.round(current))}${suffix}`;
+      counter.textContent = `${prefix}${FORMAT.format(Math.round(current))}${suffix}`;
     };
-    const rect = node.getBoundingClientRect();
     // Already passed (e.g. reloaded mid-page): keep the final value.
-    if (rect.bottom < 0) return;
+    if (box.getBoundingClientRect().bottom < 0) return;
     write(0);
     let controls: ReturnType<typeof animate> | undefined;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
+    const stopWatching = whenSettledInView(box, 0.6, () => {
       controls = animate(0, value, {
         duration: 1.8,
-        ease: [0.22, 1, 0.36, 1],
+        // Ease-out cubic, the search charts' curve: still counting visibly
+        // a second in, where a steeper curve is nearly done before anyone looks.
+        ease: [0.33, 1, 0.68, 1],
         onUpdate: write,
       });
-    }, { threshold: 0.6 });
-    observer.observe(node);
+    });
     return () => {
-      observer.disconnect();
+      stopWatching();
       controls?.stop();
       write(value);
     };
@@ -51,8 +53,9 @@ export function CountUpNumber({ value, prefix = "", suffix = "", className }: Co
   return (
     <span className={className}>
       <span className="sr-only">{text}</span>
-      <span ref={ref} aria-hidden className="tabular">
-        {text}
+      <span ref={ref} aria-hidden className="tabular relative inline-block whitespace-nowrap">
+        <span className="invisible">{text}</span>
+        <span className="absolute inset-y-0 left-0">{text}</span>
       </span>
     </span>
   );
