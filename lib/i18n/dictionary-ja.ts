@@ -10,6 +10,20 @@ export const DICTIONARY_JA: Dictionary = {
   nav: {
     sectionsAria: "セクションナビゲーション",
     backToTopAria: "ページ上部へ",
+    skipToContent: "本文へスキップ",
+    menuOpen: "メニューを開く",
+    menuClose: "メニューを閉じる",
+    groupRun: "自社で運営",
+    groupBuild: "お客様と構築",
+    items: {
+      about: "会社紹介",
+      engineering: "エンジニアリング",
+      solutions: "ソリューション",
+      buildService: "サービス構築",
+      buildWebsite: "ホームページ制作",
+      team: "チーム",
+      contact: "お問い合わせ",
+    },
   },
   badge: {
     chipLabel: "2026年選定",
@@ -25,6 +39,7 @@ export const DICTIONARY_JA: Dictionary = {
     mascotButtonAria: "マスコットに挨拶する",
     mascotVideoAria: "FIRST FLUKEのマスコット（カワウソ）",
     scrollHintAria: "下にスクロール",
+    definition: "クジラの尾びれ、そして思いがけない幸運。",
   },
   about: {
     paragraphs: [
@@ -62,6 +77,64 @@ export const DICTIONARY_JA: Dictionary = {
       { label: "Multi-vendor", desc: "Claude・Codex・Gemini・Qwenを併用" },
       { label: "Token-efficient", desc: "2層構造でトークン約75%削減" },
     ],
+    storyRequest: "予約システムを作って",
+    storyLead: "ひとつのリクエストが4つのエージェントを順に通り、成果物になります。",
+    doneLabel: "検収まで終えた成果物",
+    stepLabel: "ステップ",
+  },
+  numbers: {
+    heading: "数字で見るFIRST FLUKE",
+    intro: "公開された出典で確かめられる数字だけを、出典とあわせて載せています。",
+    items: {
+      products: {
+        label: "自社で開発・運営しているAI製品",
+        source: "ソリューション一覧より（2026年12月）",
+      },
+      stars: {
+        label: "oh-my-agentのGitHubスター",
+        source: "GitHub first-fluke/oh-my-agent（2026年12月12日時点）",
+      },
+      downloads: {
+        label: "oh-my-agentのnpmダウンロード数（2026年1月1日〜12月11日）",
+        source: "npm公開ダウンロード統計",
+      },
+      searchCase: {
+        label: "Medi24を導入した病院サイトのGoogle AI回答の1日あたり表示（18回から82回へ、約8週間後）",
+        source: "Google Search Console、medi-24.comの公開事例",
+        linkLabel: "グラフで見る",
+      },
+    },
+    facts: {
+      founded: "2026年3月設立",
+      openSource: "oh-my-agentはMITライセンスのオープンソース",
+    },
+  },
+  buildService: {
+    heading: "サービス構築",
+    lead: "自社サービスを運営するやり方そのままで、お客様のAIサービスをつくります。",
+    body: "Medi24、Legalize Haejo、Contents Haejo、Shopzy、Fortunebomを開発・運営しているチームが直接担当します。プランナー・フロントエンド・バックエンド・QAのエージェントがひとつのチームとして働くoh-my-agentで、アイデアを実際に使われるサービスまで仕上げます。",
+    proofs: {
+      products: "自社で運営するAI製品5つ",
+      harness: "自社開発のマルチエージェントハーネスoh-my-agent",
+      selection: "「モドゥの創業」2026 AIソリューション供給企業に選定",
+    },
+    cta: "サービス構築を相談する",
+    orbitAria: "FIRST FLUKEが運営するAI製品",
+  },
+  searchCase: {
+    title: "Medi24導入後の検索表示の変化",
+    note: "Medi24を導入した病院のホームページで測定した結果です。すべてのお客様に同じ結果をお約束するものではありません。",
+    initial: "導入初期",
+    eightWeeks: "約8週間後",
+    threeWeeks: "約3週間後",
+    countValue: "{count}回",
+    metrics: {
+      googleViews: { title: "Google AI回答の1日あたり表示", source: "Google Search Console" },
+      googleShare: { title: "Google検索表示に占めるAI回答の割合", source: "Google Search Console" },
+      chatgptRequests: { title: "ChatGPT検索インデックスの収集リクエスト", source: "Cloudflare" },
+      chatgptAnswers: { title: "ChatGPTの質問回答に関連するリクエスト", source: "Cloudflare" },
+    },
+    sourceLink: "medi-24.comで見る",
   },
   solutions: {
     heading: "ソリューション",
@@ -124,7 +197,8 @@ export const DICTIONARY_JA: Dictionary = {
     },
   },
   websiteProjects: {
-    heading: "ウェブサイト制作",
+    heading: "ホームページ制作",
+    lead: "検索エンジンとAIアシスタントが読み取りやすいホームページをつくります。",
     subtitle: "企画からデザイン・開発・公開まで、ビジネスに合ったウェブサイトを制作します。",
     contactCta: "制作のご相談",
     badge: "制作実績",

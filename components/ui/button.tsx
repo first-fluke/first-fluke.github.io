@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "secondary" | "ghost" | "inverse" | "outlineInverse";
 type Size = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<Variant, string> = {
@@ -11,6 +11,12 @@ const VARIANT_CLASSES: Record<Variant, string> = {
     "bg-white text-[var(--color-primary)] border border-[var(--color-primary)]/30 hover:border-[var(--color-primary)] hover:bg-white",
   ghost:
     "bg-transparent text-[var(--color-fg)] hover:bg-[var(--color-bg-soft)]",
+  /** Primary action on the deep-water grounds. */
+  inverse:
+    "bg-[var(--color-glow)] text-[var(--color-abyss)] hover:bg-[#cdf2a6] active:bg-[#a5d973]",
+  /** Secondary action on the deep-water grounds. */
+  outlineInverse:
+    "border border-[var(--color-on-dark)]/35 bg-transparent text-[var(--color-on-dark)] hover:border-[var(--color-on-dark)] hover:bg-white/5",
 };
 
 const SIZE_CLASSES: Record<Size, string> = {
@@ -20,7 +26,7 @@ const SIZE_CLASSES: Record<Size, string> = {
 };
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[background-color,transform,box-shadow] duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[background-color,border-color,transform,box-shadow] duration-150 ease-out hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;

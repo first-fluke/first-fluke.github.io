@@ -5,7 +5,6 @@ import Image from "next/image";
 import { AnimatePresence } from "motion/react";
 import * as motion from "motion/react-m";
 import { cn } from "@/lib/cn";
-import { useMediaQuery } from "@/lib/use-media-query";
 import { useI18n } from "@/lib/i18n/use-i18n";
 
 interface MascotProps {
@@ -34,8 +33,8 @@ export function Mascot({ className, size = 360, sizeClassName, media, autoPlay =
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { t } = useI18n();
-  const isDesktop = useMediaQuery("(min-width: 1024px)");
-  const idleLoops = isDesktop;
+  // The idle pulse runs on every device.
+  const idleLoops = true;
   const [sparkles, setSparkles] = useState<Sparkle[]>([]);
   const [hasPlayed, setHasPlayed] = useState(false);
   const idCounter = useRef(0);
@@ -148,8 +147,7 @@ export function Mascot({ className, size = 360, sizeClassName, media, autoPlay =
             alt=""
             fill
             unoptimized
-            loading="eager"
-            fetchPriority="high"
+            loading="lazy"
             decoding="async"
             className="object-cover"
           />

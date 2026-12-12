@@ -10,6 +10,20 @@ export const DICTIONARY_KO: Dictionary = {
   nav: {
     sectionsAria: "섹션 네비게이션",
     backToTopAria: "맨 위로",
+    skipToContent: "본문으로 건너뛰기",
+    menuOpen: "메뉴 열기",
+    menuClose: "메뉴 닫기",
+    groupRun: "직접 운영",
+    groupBuild: "함께 구축",
+    items: {
+      about: "소개",
+      engineering: "엔지니어링",
+      solutions: "솔루션",
+      buildService: "서비스 구축",
+      buildWebsite: "홈페이지 구축",
+      team: "팀",
+      contact: "문의하기",
+    },
   },
   badge: {
     chipLabel: "2026 선정",
@@ -25,6 +39,7 @@ export const DICTIONARY_KO: Dictionary = {
     mascotButtonAria: "마스코트에게 인사하기",
     mascotVideoAria: "FIRST FLUKE 마스코트 (수달)",
     scrollHintAria: "아래로 스크롤",
+    definition: "고래의 꼬리지느러미, 그리고 우연한 행운.",
   },
   about: {
     paragraphs: [
@@ -61,6 +76,64 @@ export const DICTIONARY_KO: Dictionary = {
       { label: "Multi-vendor", desc: "Claude · Codex · Gemini · Qwen 혼합" },
       { label: "Token-efficient", desc: "2계층 구조로 토큰 약 75% 절감" },
     ],
+    storyRequest: "예약 시스템 만들어줘",
+    storyLead: "요청 하나가 네 에이전트를 차례로 지나 결과물이 됩니다.",
+    doneLabel: "검수까지 마친 결과물",
+    stepLabel: "단계",
+  },
+  numbers: {
+    heading: "숫자로 보는 퍼스트플루크",
+    intro: "공개된 출처로 확인할 수 있는 숫자만, 출처와 함께 적었습니다.",
+    items: {
+      products: {
+        label: "직접 만들고 운영 중인 AI 제품",
+        source: "솔루션 목록 기준, 2026년 12월",
+      },
+      stars: {
+        label: "oh-my-agent GitHub 스타",
+        source: "GitHub first-fluke/oh-my-agent, 2026년 12월 12일 기준",
+      },
+      downloads: {
+        label: "oh-my-agent npm 다운로드 (2026년 1월 1일~12월 11일)",
+        source: "npm 공개 다운로드 통계",
+      },
+      searchCase: {
+        label: "메디24를 도입한 병원 홈페이지의 Google AI 답변 일일 노출, 18회에서 82회로 (약 8주 후)",
+        source: "Google Search Console, medi-24.com 공개 사례",
+        linkLabel: "그래프로 보기",
+      },
+    },
+    facts: {
+      founded: "2026년 3월 설립",
+      openSource: "oh-my-agent는 MIT 라이선스 오픈소스",
+    },
+  },
+  buildService: {
+    heading: "서비스 구축",
+    lead: "직접 운영하는 방식 그대로, 고객의 AI 서비스를 만듭니다.",
+    body: "메디24, 법률검토해줘, 콘텐츠해줘, Shopzy, 운세봄을 만들고 운영하는 팀이 직접 맡습니다. 기획자·프론트엔드·백엔드·QA 에이전트가 한 팀으로 일하는 oh-my-agent로, 아이디어를 실제로 쓰는 서비스까지 만듭니다.",
+    proofs: {
+      products: "직접 운영 중인 AI 제품 5개",
+      harness: "자체 멀티에이전트 하네스 oh-my-agent",
+      selection: "모두의 창업 2026 AI 솔루션 공급기업 선정",
+    },
+    cta: "서비스 구축 문의하기",
+    orbitAria: "퍼스트플루크가 운영 중인 AI 제품",
+  },
+  searchCase: {
+    title: "메디24 도입 후 검색 노출 변화",
+    note: "메디24를 도입한 병원 홈페이지에서 측정한 결과입니다. 모든 고객에게 같은 결과를 약속하지는 않습니다.",
+    initial: "도입 초기",
+    eightWeeks: "약 8주 후",
+    threeWeeks: "약 3주 후",
+    countValue: "{count}회",
+    metrics: {
+      googleViews: { title: "Google AI 답변 일일 노출", source: "Google Search Console" },
+      googleShare: { title: "Google 검색 노출 중 AI 답변 비율", source: "Google Search Console" },
+      chatgptRequests: { title: "ChatGPT 검색 인덱싱 수집 요청", source: "Cloudflare" },
+      chatgptAnswers: { title: "ChatGPT 질문 답변 관련 요청", source: "Cloudflare" },
+    },
+    sourceLink: "medi-24.com에서 보기",
   },
   solutions: {
     heading: "솔루션",
@@ -123,7 +196,8 @@ export const DICTIONARY_KO: Dictionary = {
     },
   },
   websiteProjects: {
-    heading: "웹사이트 구축",
+    heading: "홈페이지 구축",
+    lead: "검색엔진과 AI 어시스턴트가 잘 읽는 홈페이지를 만듭니다.",
     subtitle: "기획부터 디자인·개발·배포까지, 비즈니스에 맞는 웹사이트를 직접 만듭니다.",
     contactCta: "구축 문의하기",
     badge: "구축 사례",

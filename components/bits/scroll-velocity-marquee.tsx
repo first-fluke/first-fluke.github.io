@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useAnimationFrame, useMotionValue, useScroll, useSpring, useTransform, useVelocity } from "motion/react";
 import * as motion from "motion/react-m";
 import { cn } from "@/lib/cn";
-import { useMediaQuery } from "@/lib/use-media-query";
 
 interface ScrollVelocityMarqueeProps {
   /** One repeat unit of the ticker (rendered several times to fill the row). */
@@ -35,7 +34,6 @@ export function ScrollVelocityMarquee({
   const copyRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const visible = useRef(false);
-  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [copyWidth, setCopyWidth] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(0);
 
@@ -78,7 +76,7 @@ export function ScrollVelocityMarquee({
   );
 
   useAnimationFrame((_, delta) => {
-    if (copyWidth === 0 || !visible.current || document.hidden || reducedMotion) return;
+    if (copyWidth === 0 || !visible.current || document.hidden) return;
     let moveBy = direction.current * baseVelocity * (delta / 1000);
     const factor = velocityFactor.get();
     if (factor < 0) direction.current = -1;

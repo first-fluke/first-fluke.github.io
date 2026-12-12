@@ -1,66 +1,33 @@
 "use client";
 
-import * as motion from "motion/react-m";
 import { ContactFormLoader } from "@/components/site/contact-form-loader";
-import { SectionHeadingUnderline } from "@/components/site/section-heading-underline";
+import { Mascot } from "@/components/site/mascot";
 import { useI18n } from "@/lib/i18n/use-i18n";
 
-const easeOutExpo = [0.22, 1, 0.36, 1] as const;
-
-export function ContactSection() {
+export function ContactSection({ mascotCover }: { mascotCover: string }) {
   const { t } = useI18n();
-
-  const container = {
-    hidden: {},
-    show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
-  };
-
-  const item = {
-    hidden: { opacity: 0, y: 14 },
-    show: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5, ease: easeOutExpo },
-    },
-  };
 
   return (
     <section
       id="contact"
-      className="border-t border-[var(--color-border)] bg-white py-20 md:py-28"
+      aria-labelledby="contact-heading"
+      className="on-dark bg-[var(--color-abyss)] py-28 text-[var(--color-on-dark)] md:py-40"
     >
-      <motion.div
-        className="mx-auto w-full max-w-3xl px-6 md:px-12"
-        variants={container}
-        initial={false}
-        whileInView="show"
-        viewport={{ once: true, amount: 0.2 }}
-      >
-        <motion.p
-          variants={item}
-          className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[var(--color-primary)] md:text-sm"
-        >
-          Contact
-        </motion.p>
-        <motion.h2
-          variants={item}
-          className="mt-3 text-3xl font-bold tracking-tight text-[var(--color-primary)] md:text-4xl"
-        >
-          {t.contact.heading}
-        </motion.h2>
-        <motion.div variants={item}>
-          <SectionHeadingUnderline />
-        </motion.div>
-        <motion.p
-          variants={item}
-          className="mt-4 text-base text-[var(--color-fg-muted)] md:text-lg"
-        >
-          {t.contact.subtitle}
-        </motion.p>
-        <motion.div variants={item} className="mt-8">
+      <div className="wrap grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
+        <div className="flex flex-col">
+          <p className="eyebrow text-[var(--color-glow)]">Contact</p>
+          <h2 id="contact-heading" className="display-2 mt-3">
+            {t.contact.heading}
+          </h2>
+          <p className="mt-5 text-[17px] leading-relaxed text-[var(--color-on-dark-muted)] md:text-lg">{t.contact.subtitle}</p>
+          <div className="mt-8 lg:mt-12">
+            <Mascot sizeClassName="h-[132px] w-[132px] lg:h-[220px] lg:w-[220px]" autoPlay={false} cover={mascotCover} />
+          </div>
+        </div>
+        <div className="rounded-[28px] bg-white p-6 text-[var(--color-fg)] shadow-[var(--shadow-panel)] md:p-10">
           <ContactFormLoader />
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </section>
   );
 }

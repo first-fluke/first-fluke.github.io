@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import * as motion from "motion/react-m";
 import { SITE } from "@/lib/site";
 import { useI18n } from "@/lib/i18n/use-i18n";
 import { LOCALES, LOCALE_LABELS } from "@/lib/i18n/i18n.types";
@@ -26,16 +25,14 @@ function BusinessInfoDisclosure() {
 
   return (
     <details className="w-full max-w-xl">
-      <summary
-        className="cursor-pointer text-[var(--color-primary)] underline decoration-dotted underline-offset-4"
-      >
+      <summary className="inline-flex min-h-11 cursor-pointer items-center text-[var(--color-on-dark)] underline decoration-dotted underline-offset-4">
         © 2026 FIRST FLUKE · {t.footer.business.title}
       </summary>
-      <dl className="mt-4 space-y-2 rounded-xl border border-[var(--color-border)] p-4">
+      <dl className="mt-4 space-y-2 rounded-2xl bg-[var(--color-deep)] p-5">
         {t.footer.business.rows.map((row) => (
           <div key={row.label} className="grid gap-1 text-sm leading-relaxed sm:grid-cols-[9rem_1fr]">
-            <dt className="text-[var(--color-fg-muted)]">{row.label}</dt>
-            <dd className="break-words text-[var(--color-fg)]">{row.value}</dd>
+            <dt className="text-[var(--color-on-dark-muted)]">{row.label}</dt>
+            <dd className="break-words text-[var(--color-on-dark)]">{row.value}</dd>
           </div>
         ))}
       </dl>
@@ -45,72 +42,64 @@ function BusinessInfoDisclosure() {
 
 export function Footer() {
   const { locale, t } = useI18n();
-  const inView = {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const },
-  };
 
   return (
-    <footer className="border-t border-[var(--color-border)] bg-[var(--color-bg)] py-8 md:py-10">
-      <motion.div
-        className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 text-sm text-[var(--color-fg-muted)] md:px-12"
-        initial={false}
-        whileInView={inView}
-        viewport={{ once: true, amount: 0.4 }}
-      >
-        <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center">
-          <p>
-            <span className="font-mono italic">fluke (n.)</span>{" "}
-            {t.footer.flukeDefinition}
-          </p>
+    <footer className="on-dark bg-[var(--color-abyss)] pb-12 text-[var(--color-on-dark-muted)]">
+      <div className="wrap flex flex-col gap-8 border-t border-[var(--color-deep-line)] pt-12 text-sm">
+        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <p className="text-[clamp(2.25rem,6vw,4.5rem)] leading-none font-extrabold tracking-[-0.04em] text-[var(--color-on-dark)]">
+              FIRST FLUKE
+            </p>
+            <p className="mt-3">
+              <span className="font-mono italic text-[var(--color-on-dark)]">fluke (n.)</span>{" "}
+              {t.footer.flukeDefinition}
+            </p>
+          </div>
           <a
             href={`https://www.threads.com/@${SITE.threadsHandle}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--color-primary)]"
+            className="inline-flex min-h-11 items-center gap-1.5 transition-colors hover:text-[var(--color-on-dark)]"
           >
             <ThreadsIcon className="h-4 w-4" />
-            <span className="font-semibold tracking-tight">Threads</span>
-            <span className="text-[var(--color-fg-muted)]">
-              @{SITE.threadsHandle}
-            </span>
+            <span className="font-semibold tracking-tight text-[var(--color-on-dark)]">Threads</span>
+            <span>@{SITE.threadsHandle}</span>
           </a>
         </div>
-        <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center">
+        <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
           <BusinessInfoDisclosure />
-          <nav
-            aria-label={t.footer.legalAria}
-            className="flex items-center gap-4"
-          >
+          <nav aria-label={t.footer.legalAria} className="flex items-center gap-4">
             <Link
               prefetch={false}
               href={localizedPath(locale, "/privacy")}
-              className="transition-colors hover:text-[var(--color-primary)]"
+              className="inline-flex min-h-11 items-center transition-colors hover:text-[var(--color-on-dark)]"
             >
               {t.footer.privacyLabel}
             </Link>
           </nav>
         </div>
-        <a href={`mailto:${SITE.contactEmail}`} className="w-fit underline underline-offset-4 hover:text-[var(--color-primary)]">
-          {SITE.contactEmail}
-        </a>
-        <nav aria-label={t.languageSwitcher.groupAria} className="flex flex-wrap gap-4">
-          {LOCALES.map((code) => (
-            <Link
-              prefetch={false}
-              key={code}
-              href={localizedPath(code)}
-              lang={code}
-              hrefLang={code}
-              aria-current={code === locale ? "page" : undefined}
-              className="transition-colors hover:text-[var(--color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
-            >
-              {LOCALE_LABELS[code]}
-            </Link>
-          ))}
-        </nav>
-      </motion.div>
+        <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+          <a href={`mailto:${SITE.contactEmail}`} className="inline-flex min-h-11 w-fit items-center underline underline-offset-4 hover:text-[var(--color-on-dark)]">
+            {SITE.contactEmail}
+          </a>
+          <nav aria-label={t.languageSwitcher.groupAria} className="flex flex-wrap gap-2">
+            {LOCALES.map((code) => (
+              <Link
+                prefetch={false}
+                key={code}
+                href={localizedPath(code)}
+                lang={code}
+                hrefLang={code}
+                aria-current={code === locale ? "page" : undefined}
+                className="inline-flex min-h-11 items-center rounded-full px-3 transition-colors hover:text-[var(--color-on-dark)] aria-[current=page]:text-[var(--color-glow)]"
+              >
+                {LOCALE_LABELS[code]}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </div>
     </footer>
   );
 }
