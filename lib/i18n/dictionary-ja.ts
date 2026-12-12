@@ -32,7 +32,7 @@ export const DICTIONARY_JA: Dictionary = {
   hero: {
     titleLine1: "最初の幸運を、",
     titleLine2: "ともにつくります",
-    subtitleLead: "自社のAI SaaSプロダクトを開発・運営する会社、",
+    subtitleLead: "自社のAIプロダクトを開発・運営するAIソリューションパートナー、",
     ctaSolutions: "ソリューションを見る",
     ctaContact: "お問い合わせ",
     mascotButtonAria: "マスコットに挨拶する",
@@ -42,7 +42,7 @@ export const DICTIONARY_JA: Dictionary = {
   },
   about: {
     paragraphs: [
-      "FIRST FLUKEは、2026年3月に設立されたAIプロダクトカンパニーです。自分たちの名前を掲げたAI SaaSプロダクトを自ら開発・運営し、そこで培った経験をもとにお客様のウェブサイト制作も行っています。",
+      "FIRST FLUKEは、2026年3月に設立されたAIソリューションパートナーです。自分たちの名前を掲げたAI SaaSプロダクトを自ら開発・運営し、そこで培った経験をもとにお客様のウェブサイト制作も行っています。",
       "病院の問い合わせ対応、法令リサーチ、SNSコンテンツ、ショップ運営、占いなど、さまざまな分野のAIサービスを提供しています。料金や無料で利用できる範囲は、各製品のサイトでご確認いただけます。",
       "複雑な技術を前面に出すのではなく、誰もが理解してすぐに使える体験を設計します。アイデアの段階から実際の利用まで、実行を重視したプロダクトづくりを行います。",
       "技術そのものよりも、「なぜ必要か」「どんな体験を残すか」を先に考えます。",
@@ -81,7 +81,7 @@ export const DICTIONARY_JA: Dictionary = {
   },
   numbers: {
     heading: "数字で証明する FIRST FLUKE",
-    intro: "「モドゥの創業」で創業者{founders}人に選ばれ、私たちが手がけたホームページではGoogle AI回答の表示が{increase}%伸びました。",
+    intro: "「モドゥの創業」の創業者{founders}人が選んだ、実績あるソリューションプロバイダー。お客様に合わせてつくるサイトのSEO・AEO・GEO最適化で、AI検索での表示が{increase}%増加。",
     items: {
       founders: {
         label: "「モドゥの創業」でFIRST FLUKEのAIソリューションを選んだ創業者",
@@ -105,14 +105,11 @@ export const DICTIONARY_JA: Dictionary = {
         linkLabel: "グラフで見る",
       },
     },
-    facts: {
-      founded: "2026年3月設立",
-    },
   },
   buildService: {
     heading: "サービス構築",
     lead: "自社サービスを運営するやり方そのままで、お客様のAIサービスをつくります。",
-    body: "Medi24、Legalize Haejo、Contents Haejo、Shopzy、Fortunebomを開発・運営しているチームが直接担当します。プランナー・フロントエンド・バックエンド・QAのエージェントがひとつのチームとして働くoh-my-agentで、アイデアを実際に使われるサービスまで仕上げます。",
+    body: "Medi24、Legalize Haejo、Contents Haejo、Shopzy、Fortunebomを開発・運営しているチームが直接担当します。プランナー・フロントエンド・バックエンド・QAなど専門特化したAIエージェントとともに、アイデアを使えるサービスに仕上げます。",
     proofs: {
       products: "自社で運営するAI製品5つ",
       harness: "自社開発のマルチエージェントハーネスoh-my-agent",
@@ -199,7 +196,7 @@ export const DICTIONARY_JA: Dictionary = {
   websiteProjects: {
     heading: "ホームページ制作",
     lead: "検索エンジンとAIアシスタントが読み取りやすいホームページをつくります。",
-    subtitle: "企画からデザイン・開発・公開まで、ビジネスに合ったウェブサイトを制作します。",
+    subtitle: "代表が自ら開発し、直接やり取りします。決める人とつくる人が同じなので、返答も修正もスピーディーです。",
     contactCta: "制作のご相談",
     items: {
       jiinfabric: {

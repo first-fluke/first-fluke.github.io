@@ -148,9 +148,6 @@ export interface Dictionary {
     heading: string;
     intro: string;
     items: Record<FigureId, FigureCopy>;
-    facts: {
-      founded: string;
-    };
   };
   buildService: {
     heading: string;

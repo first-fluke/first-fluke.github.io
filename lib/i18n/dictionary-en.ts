@@ -32,7 +32,7 @@ export const DICTIONARY_EN: Dictionary = {
   hero: {
     titleLine1: "Crafting your first",
     titleLine2: "stroke of luck, together",
-    subtitleLead: "An AI product company that builds and runs its own AI SaaS —",
+    subtitleLead: "An AI solution partner that builds and runs its own AI products —",
     ctaSolutions: "Explore solutions",
     ctaContact: "Contact us",
     mascotButtonAria: "Say hi to the mascot",
@@ -42,7 +42,7 @@ export const DICTIONARY_EN: Dictionary = {
   },
   about: {
     paragraphs: [
-      "FIRST FLUKE is an AI product company founded in March 2026. We design, build, and operate our own AI SaaS products under our own name, and we use that experience to build websites for clients.",
+      "FIRST FLUKE is an AI solution partner founded in March 2026. We design, build, and operate our own AI SaaS products under our own name, and we use that experience to build websites for clients.",
       "Our AI products cover clinic inquiries, legal research, social content, online-store operations, and fortune readings. Each product website provides its own pricing and free-use details.",
       "Instead of putting complex technology front and center, we design experiences anyone can understand and use immediately — execution-driven products that carry an idea all the way to daily use.",
       "Before the technology itself, we ask why it is needed — and what kind of experience it leaves behind.",
@@ -81,7 +81,7 @@ export const DICTIONARY_EN: Dictionary = {
   },
   numbers: {
     heading: "FIRST FLUKE, proven in numbers",
-    intro: "{founders} founders chose us in Modoo Startup, and a website we built grew its Google AI answer appearances by {increase}%.",
+    intro: "A proven solution provider, chosen by {founders} founders in Modoo Startup. SEO, AEO and GEO optimization for custom-built client sites grew AI search appearances by {increase}%.",
     items: {
       founders: {
         label: "Founders who chose FIRST FLUKE's AI solutions in Modoo Startup",
@@ -105,14 +105,11 @@ export const DICTIONARY_EN: Dictionary = {
         linkLabel: "See the charts",
       },
     },
-    facts: {
-      founded: "Founded in March 2026",
-    },
   },
   buildService: {
     heading: "AI Service Development",
     lead: "We build your AI service the way we run our own.",
-    body: "The team that builds and runs Medi24, Legalize Haejo, Contents Haejo, Shopzy, and Fortunebom takes it on directly. With oh-my-agent, where planner, frontend, backend, and QA agents work as one team, we take an idea all the way to a service people use.",
+    body: "The team that builds and runs Medi24, Legalize Haejo, Contents Haejo, Shopzy, and Fortunebom takes it on directly. With specialized AI agents for planning, frontend, backend, QA and more, we turn your idea into a service you can use.",
     proofs: {
       products: "5 AI products we run ourselves",
       harness: "oh-my-agent, our multi-agent harness",
@@ -199,7 +196,7 @@ export const DICTIONARY_EN: Dictionary = {
   websiteProjects: {
     heading: "Website Development",
     lead: "We build websites that search engines and AI assistants read well.",
-    subtitle: "From planning and design to development and launch, we build websites that fit your business.",
+    subtitle: "Our CEO builds your site and talks with you directly. The person who decides is the person who builds, so answers and changes come fast.",
     contactCta: "Ask about a website",
     items: {
       jiinfabric: {

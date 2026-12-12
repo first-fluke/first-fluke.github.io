@@ -68,7 +68,7 @@ export function Hero({ poster }: { poster: { wide: string; portrait: string } })
             </span>
           </h1>
           <p
-            className="hero-enter mt-6 max-w-[34rem] text-[17px] leading-relaxed text-[var(--color-on-dark-muted)] md:text-xl"
+            className="hero-enter mt-6 max-w-[34rem] text-[17px] leading-relaxed text-[var(--color-on-dark-muted)] md:text-xl [&:lang(ja)]:[word-break:auto-phrase]"
             style={{ "--step": 2 } as CSSProperties}
           >
             {t.hero.subtitleLead}{" "}
