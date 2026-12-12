@@ -1,6 +1,7 @@
 "use client";
 
 import { ContactFormLoader } from "@/components/site/contact-form-loader";
+import { ContactLightRays } from "@/components/site/contact-light-rays";
 import { Mascot } from "@/components/site/mascot";
 import { useI18n } from "@/lib/i18n/use-i18n";
 
@@ -11,9 +12,10 @@ export function ContactSection({ mascotCover }: { mascotCover: string }) {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="on-dark bg-[var(--color-abyss)] py-28 text-[var(--color-on-dark)] md:py-40"
+      className="on-dark relative isolate overflow-hidden bg-[var(--color-abyss)] py-28 text-[var(--color-on-dark)] md:py-40"
     >
-      <div className="wrap grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
+      <ContactLightRays />
+      <div className="wrap relative grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
         <div className="flex flex-col">
           <h2 id="contact-heading" className="display-2">
             {t.contact.heading}
