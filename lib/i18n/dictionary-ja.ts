@@ -245,6 +245,7 @@ export const DICTIONARY_JA: Dictionary = {
   team: {
     heading: "チーム",
     linkedinAria: "{name}のLinkedInプロフィールを開く",
+    githubAria: "{name}のGitHubプロフィールを開く",
     members: {
       gahyun: {
         name: "キム・ガヒョン",

@@ -72,7 +72,7 @@ export function SiteDocument({
       "@id": `${SITE.url}/#${member.id}`,
       name: team.members[member.id].name,
       jobTitle: team.members[member.id].role,
-      sameAs: [member.linkedin],
+      sameAs: member.github ? [member.linkedin, member.github] : [member.linkedin],
     })),
   };
 
