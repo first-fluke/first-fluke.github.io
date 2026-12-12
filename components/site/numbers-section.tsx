@@ -55,7 +55,7 @@ export function NumbersSection({ locale }: { locale: Locale }) {
         <h2 id="numbers-heading" className="display-2 max-w-3xl [&:lang(ja)]:break-keep">
           {numbers.heading}
         </h2>
-        <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[var(--color-on-dark-muted)] md:text-lg">
+        <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[var(--color-on-dark-muted)] md:text-lg [&:lang(ja)]:[word-break:auto-phrase]">
           {intro}
         </p>
 
@@ -91,7 +91,7 @@ export function NumbersSection({ locale }: { locale: Locale }) {
         </ul>
 
         <p className="mt-6 text-[14px] leading-relaxed text-[var(--color-on-dark-muted)]">
-          {buildService.proofs.selection} · {numbers.facts.founded}
+          {buildService.proofs.selection}
         </p>
       </div>
     </section>

@@ -32,7 +32,7 @@ export const DICTIONARY_KO: Dictionary = {
   hero: {
     titleLine1: "당신의 첫 번째",
     titleLine2: "행운을 함께 만듭니다",
-    subtitleLead: "AI SaaS 제품을 직접 만들고 운영하는 회사,",
+    subtitleLead: "AI 제품을 직접 만들고 운영하는 AI 솔루션 파트너,",
     ctaSolutions: "솔루션 보기",
     ctaContact: "문의하기",
     mascotButtonAria: "마스코트에게 인사하기",
@@ -42,7 +42,7 @@ export const DICTIONARY_KO: Dictionary = {
   },
   about: {
     paragraphs: [
-      "퍼스트플루크는 2026년 3월 설립된 AI 프로덕트 컴퍼니입니다. 우리 이름을 건 AI SaaS 제품을 직접 만들고 운영하며, 그 과정에서 쌓은 경험으로 고객의 웹사이트도 함께 구축합니다.",
+      "퍼스트플루크는 2026년 3월 설립된 AI 솔루션 파트너입니다. 우리 이름을 건 AI SaaS 제품을 직접 만들고 운영하며, 그 과정에서 쌓은 경험으로 고객의 웹사이트도 함께 구축합니다.",
       "병원 상담, 법령 리서치, SNS 콘텐츠, 쇼핑몰 운영, 운세까지 다양한 분야의 AI 서비스를 제공합니다. 요금제와 무료 이용 범위는 각 제품 사이트에서 확인할 수 있습니다.",
       "복잡한 기술을 전면에 내세우기보다, 누구나 이해하고 곧바로 쓸 수 있는 경험을 설계합니다. 아이디어 단계부터 실제 사용까지 이어지는, 실행 중심의 프로덕트를 만듭니다.",
       "기술 자체보다 ‘왜 필요한가’와 ‘어떤 경험을 남기는가’를 먼저 생각합니다.",
@@ -80,7 +80,7 @@ export const DICTIONARY_KO: Dictionary = {
   },
   numbers: {
     heading: "숫자로 증명하는 퍼스트플루크",
-    intro: "모두의 창업에서 창업자 {founders}명이 선택했고, 우리가 만든 홈페이지의 Google AI 답변 노출은 {increase}% 늘었습니다.",
+    intro: "모두의 창업 창업자 {founders}명이 선택한 검증된 솔루션 프로바이더. 고객 맞춤형 사이트의 SEO·AEO·GEO 최적화로 AI 검색 노출 {increase}% 증가.",
     items: {
       founders: {
         label: "모두의 창업에서 퍼스트플루크 AI 솔루션을 선택한 창업자",
@@ -104,14 +104,11 @@ export const DICTIONARY_KO: Dictionary = {
         linkLabel: "그래프로 보기",
       },
     },
-    facts: {
-      founded: "2026년 3월 설립",
-    },
   },
   buildService: {
     heading: "서비스 구축",
     lead: "직접 운영하는 방식 그대로, 고객의 AI 서비스를 만듭니다.",
-    body: "메디24, 법률검토해줘, 콘텐츠해줘, Shopzy, 운세봄을 만들고 운영하는 팀이 직접 맡습니다. 기획자·프론트엔드·백엔드·QA 에이전트가 한 팀으로 일하는 oh-my-agent로, 아이디어를 실제로 쓰는 서비스까지 만듭니다.",
+    body: "메디24, 법률검토해줘, 콘텐츠해줘, Shopzy, 운세봄을 만들고 운영하는 팀이 직접 맡습니다. 기획자·프론트엔드·백엔드·QA 등 전문화된 AI 에이전트와 함께 아이디어를 사용 가능한 서비스로 만들어 드립니다.",
     proofs: {
       products: "직접 운영 중인 AI 제품 5개",
       harness: "자체 멀티에이전트 하네스 oh-my-agent",
@@ -198,7 +195,7 @@ export const DICTIONARY_KO: Dictionary = {
   websiteProjects: {
     heading: "홈페이지 구축",
     lead: "검색엔진과 AI 어시스턴트가 잘 읽는 홈페이지를 만듭니다.",
-    subtitle: "기획부터 디자인·개발·배포까지, 비즈니스에 맞는 웹사이트를 직접 만듭니다.",
+    subtitle: "대표가 직접 개발하며 소통합니다. 결정하는 사람이 곧 만드는 사람이라 답변도 수정도 빠릅니다.",
     contactCta: "구축 문의하기",
     items: {
       jiinfabric: {
