@@ -42,7 +42,7 @@ export const DICTIONARY_EN: Dictionary = {
   },
   about: {
     paragraphs: [
-      "FIRST FLUKE is an AI solution partner founded in March 2026. We design, build, and operate our own AI SaaS solutions under our own name, and we use that experience to build websites for clients.",
+      "FIRST FLUKE is an AI solution partner founded in March 2026. With AI solutions we first built for our own use, we have helped other founders and business owners run their businesses with less risk, and we put the technical know-how gained along the way into building websites for our clients.",
       "Our AI solutions cover clinic inquiries, legal research, social content, online-store operations, and fortune readings. Each solution's website provides its own pricing and free-use details.",
       "Instead of putting complex technology front and center, we design experiences anyone can understand and use immediately — execution-driven solutions that carry an idea all the way to daily use.",
       "Before the technology itself, we ask why it is needed — and what kind of experience it leaves behind.",
