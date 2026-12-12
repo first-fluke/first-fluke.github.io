@@ -205,6 +205,8 @@ export interface Dictionary {
     heading: string;
     /** aria-label template; `{name}` is replaced with the member name. */
     linkedinAria: string;
+    /** aria-label template; `{name}` is replaced with the member name. */
+    githubAria: string;
     members: Record<string, TeamMemberCopy>;
   };
   contact: {

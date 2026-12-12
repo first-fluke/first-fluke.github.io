@@ -4,6 +4,8 @@ export interface TeamMember {
   id: string;
   imageSrc: string;
   linkedin: string;
+  /** GitHub profile, shown beside LinkedIn and listed in the Person's sameAs. */
+  github?: string;
 }
 
 export const TEAM: TeamMember[] = [
@@ -16,5 +18,6 @@ export const TEAM: TeamMember[] = [
     id: "eunkwang",
     imageSrc: "/team/eunkwang.jpg",
     linkedin: "https://www.linkedin.com/in/gracefullight/",
+    github: "https://github.com/gracefullight",
   },
 ];

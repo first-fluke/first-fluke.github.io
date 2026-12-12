@@ -244,6 +244,7 @@ export const DICTIONARY_KO: Dictionary = {
   team: {
     heading: "팀",
     linkedinAria: "{name}의 LinkedIn 프로필 열기",
+    githubAria: "{name}의 GitHub 프로필 열기",
     members: {
       gahyun: {
         name: "김가현",
