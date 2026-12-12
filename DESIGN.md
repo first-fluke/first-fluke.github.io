@@ -32,9 +32,9 @@ Japanese `/ja/`, privacy pages). Written with the oma-design skill during the
   - Brand palette and the existing logo, mascot and product icons are kept;
     Taste's dealt palettes are not used.
 - **Decisions made without asking** (the brief said to choose and record):
-  1. Direction "Deep water, first light": the name read twice. A fluke is a
-     whale's tail and a stroke of luck, so the hero is a whale's tail rising
-     from a night sea under a clover-green moon.
+  1. Direction "Deep water, first light". The hero defines fluke as a stroke
+     of luck. The four leaves of the First Fluke logo float above a night
+     sea under a clover-green moon.
   2. Navigation separates what the company runs from what it builds for
      customers: `솔루션` (own products) is one entry; `서비스 구축` and
      `홈페이지 구축` are two entries in their own group (`함께 구축` in the
@@ -49,10 +49,10 @@ Japanese `/ja/`, privacy pages). Written with the oma-design skill during the
 A night sea in the brand's greens. Deep-water sections (hero, numbers, the
 oh-my-agent panel, contact, footer) alternate with paper-light reading sections
 (about, products, guide, builds, team) so the page has a rhythm of dark
-moments and calm reading. Motion explains things: the whale rises and dives,
+moments and calm reading. Motion explains things: the clover turns and sinks,
 a request travels through the agents, one product at a time comes into focus,
 numbers count up, bars rise. Everything readable is HTML; the canvas only
-draws the sea.
+draws the scene.
 
 Retained from the previous site: brand colours, OS font stack, logo, mascot,
 product icons, every fact, product, link, legal text and the three languages.
@@ -127,11 +127,14 @@ Operating-system fonts only; no web fonts are loaded.
   right edge of that block or column, on desktop and phone. The hero's two
   buttons are the exception: they open the page and follow its left-aligned
   headline.
-- **Hero** (`hero.tsx`, `hero-whale-canvas.tsx`, `lib/hero-whale.scene.ts`):
-  inlined poster (first frames of the scene, under 10 KB), three.js loaded
-  with `import()` after first paint and an idle callback, fades in over the
-  poster. Pointer tilts the tail and draws ripples; tap or click splashes;
-  scroll makes the whale dive. Renders only while visible.
+- **Hero** (`hero.tsx`, `hero-logo-canvas.tsx`, `lib/hero-logo.scene.ts`).
+  `lib/hero-logo.geometry.ts` traces the four unequal leaves from
+  `public/logo.png`. Rounded faces and bevels pick up moonlight. The pool
+  of light below follows the mark as it drifts. Pointer movement tilts the
+  mark and draws ripples. Tapping rocks the mark and lights its rim. Scroll
+  turns it into the water. The two inline WebP posters (under 10 KB together)
+  show the first frame in landscape and portrait. After first paint, an idle
+  callback imports three.js. The canvas fades in and renders only while visible.
 - **Numbers card**: solid Deep, radius 24px, figure in Moonlight, one line on
   what it measures (in the company's voice: what working with First Fluke
   brought, never a guarantee), one short source line on the left and its
@@ -177,7 +180,7 @@ Operating-system fonts only; no web fonts are loaded.
 ## 7. Do's and Don'ts
 
 - Do keep every heading, product description and number in the HTML. The
-  canvas draws only the sea and the tail.
+  canvas draws only the sea, sky and clover.
 - Do give every figure its source and period. Only publicly checkable values
   (`lib/site-figures.constants.ts`, `lib/medi24-search-case.constants.ts`).
 - Do title the search charts as the owner wrote them ("퍼스트플루크가 만든
@@ -190,8 +193,8 @@ Operating-system fonts only; no web fonts are loaded.
   products, oh-my-agent, the 2026 selection); never invent customer cases.
 - Don't add a reduced-motion switch, a static fallback or a lite page; tune
   cost instead (phones: pixel ratio 1.5, 13.7k sea points, no MSAA).
-- Don't clip the whale at the water with a straight cut: the tail darkens and
-  fades over a moving waterline, with foam where it crosses the surface.
+- Keep the four leaf outlines intact. As the mark sinks, it darkens and
+  fades across a moving waterline.
 - Don't put inline `opacity:0` on server-rendered content in `main`;
   entrances are CSS animations, reveals start after hydration.
 - Don't load web fonts.
@@ -201,8 +204,8 @@ Operating-system fonts only; no web fonts are loaded.
 
 - Checked widths: 1440x900, 390x844 (phone, touch).
 - Header: inline menu from 1280px, menu dialog below.
-- Hero: text left and tail right on wide screens; on portrait screens the text
-  sits over the sky and the tail low in the frame, clear of the buttons.
+- Hero: text left and clover right on wide screens; on portrait screens the text
+  sits over the sky and the clover low in the frame, clear of the buttons.
 - oh-my-agent story: the narrative column shows from 1024px; phones keep the
   panel with its own step counter.
 - Solutions stack: panels pin under the header; a panel taller than the screen

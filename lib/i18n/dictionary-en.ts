@@ -38,7 +38,7 @@ export const DICTIONARY_EN: Dictionary = {
     mascotButtonAria: "Say hi to the mascot",
     mascotVideoAria: "FIRST FLUKE mascot (an otter)",
     scrollHintAria: "Scroll down",
-    definition: "the tail fin of a whale, and a stroke of luck.",
+    definition: "a stroke of luck.",
   },
   about: {
     paragraphs: [

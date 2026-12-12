@@ -115,7 +115,7 @@ export interface Dictionary {
     mascotButtonAria: string;
     mascotVideoAria: string;
     scrollHintAria: string;
-    /** Dictionary-style line explaining the name next to the 3D whale tail. */
+    /** Dictionary-style line explaining the name next to the 3D logo. */
     definition: string;
   };
   about: {

@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { WhaleScene } from "@/lib/hero-whale.scene";
+import type { LogoScene } from "@/lib/hero-logo.scene";
 
 const PHONE_QUERY = "(max-width: 767px), (pointer: coarse)";
 
 /**
- * Mounts the three.js whale scene behind the hero once the server HTML has
+ * Mounts the three.js logo scene behind the hero once the server HTML has
  * painted. Until its first frame the poster underneath stays visible; if WebGL
  * is unavailable the poster simply remains.
  */
-export function HeroWhaleCanvas() {
+export function HeroLogoCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -20,7 +20,7 @@ export function HeroWhaleCanvas() {
     const hero = canvas?.closest("section");
     if (!canvas || !host || !hero) return;
 
-    let scene: WhaleScene | null = null;
+    let scene: LogoScene | null = null;
     let disposed = false;
     let visible = true;
     let idle = 0;
@@ -35,10 +35,10 @@ export function HeroWhaleCanvas() {
     };
 
     const boot = async () => {
-      const { createWhaleScene } = await import("@/lib/hero-whale.scene");
+      const { createLogoScene } = await import("@/lib/hero-logo.scene");
       if (disposed) return;
       try {
-        scene = createWhaleScene(canvas, {
+        scene = createLogoScene(canvas, {
           compact: window.matchMedia(PHONE_QUERY).matches,
           onFirstFrame: () => setReady(true),
         });

@@ -38,7 +38,7 @@ export const DICTIONARY_KO: Dictionary = {
     mascotButtonAria: "마스코트에게 인사하기",
     mascotVideoAria: "FIRST FLUKE 마스코트 (수달)",
     scrollHintAria: "아래로 스크롤",
-    definition: "고래의 꼬리지느러미, 그리고 우연한 행운.",
+    definition: "우연한 행운.",
   },
   about: {
     paragraphs: [

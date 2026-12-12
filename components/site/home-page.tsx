@@ -18,7 +18,10 @@ import type { Locale } from "@/lib/i18n/i18n.types";
 const inlineWebp = (path: string) => `data:image/webp;base64,${readFileSync(path).toString("base64")}`;
 
 /** A still of the hero scene, shown until three.js draws its first frame. */
-const HERO_POSTER = inlineWebp("public/hero-whale-poster.webp");
+const HERO_POSTER = {
+  wide: inlineWebp("public/hero-logo-poster.webp"),
+  portrait: inlineWebp("public/hero-logo-portrait.webp"),
+};
 const MASCOT_COVER = inlineWebp("public/firstfluke-mascot-cover.webp");
 
 export function HomePage({ locale = "ko" }: { locale?: Locale }) {

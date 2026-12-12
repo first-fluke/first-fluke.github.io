@@ -4,17 +4,17 @@ import Image from "next/image";
 import { useScroll, useTransform } from "motion/react";
 import * as motion from "motion/react-m";
 import type { CSSProperties } from "react";
-import { HeroWhaleCanvas } from "@/components/site/hero-whale-canvas";
+import { HeroLogoCanvas } from "@/components/site/hero-logo-canvas";
 import { SelectionBadge } from "@/components/site/selection-badge";
 import { LinkButton } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/use-i18n";
 
 /**
- * The first screen: headline and actions in the server HTML, the whale scene
+ * The first screen: headline and actions in the server HTML, the logo scene
  * behind them. The poster is a still of the same scene, inlined so the hero
  * is never empty while three.js loads.
  */
-export function Hero({ poster }: { poster: string }) {
+export function Hero({ poster }: { poster: { wide: string; portrait: string } }) {
   const { t } = useI18n();
   const { scrollY } = useScroll();
   const contentOpacity = useTransform(scrollY, [0, 520], [1, 0]);
@@ -27,24 +27,27 @@ export function Hero({ poster }: { poster: string }) {
       className="on-dark relative isolate flex min-h-[100svh] flex-col overflow-clip bg-[var(--color-abyss)] text-[var(--color-on-dark)]"
     >
       <div aria-hidden className="absolute inset-0 -z-10">
-        <Image
-          src={poster}
-          alt=""
-          fill
-          unoptimized
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-          sizes="100vw"
-          className="object-cover object-[72%_60%] lg:object-center"
-        />
-        <HeroWhaleCanvas />
+        <picture>
+          <source media="(aspect-ratio < 23/20)" srcSet={poster.portrait} />
+          <Image
+            src={poster.wide}
+            alt=""
+            fill
+            unoptimized
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            sizes="100vw"
+            className="object-cover [@media(min-aspect-ratio:23/20)]:object-[75%_center]"
+          />
+        </picture>
+        <HeroLogoCanvas />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(4_20_15/0.78)_0%,rgb(4_20_15/0.3)_42%,transparent_62%)] lg:bg-[linear-gradient(90deg,rgb(4_20_15/0.82)_0%,rgb(4_20_15/0.45)_38%,transparent_62%)]" />
       </div>
 
       <motion.div
         style={{ opacity: contentOpacity, y: contentY }}
-        className="wrap flex flex-1 flex-col justify-start pt-28 pb-16 md:pt-36 lg:justify-center lg:pt-24"
+        className="wrap flex flex-1 flex-col justify-start pt-28 pb-16 max-sm:pb-64 md:pt-36 lg:justify-center lg:pt-24"
       >
         <div className="max-w-[44rem]">
           <div className="hero-enter" style={{ "--step": 0 } as CSSProperties}>
