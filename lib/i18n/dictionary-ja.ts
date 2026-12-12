@@ -32,7 +32,7 @@ export const DICTIONARY_JA: Dictionary = {
   hero: {
     titleLine1: "最初の幸運を、",
     titleLine2: "ともにつくります",
-    subtitleLead: "自社のAIプロダクトを開発・運営するAIソリューションパートナー、",
+    subtitleLead: "自社のAIソリューションを開発・運営するAIパートナー、",
     ctaSolutions: "ソリューションを見る",
     ctaContact: "お問い合わせ",
     mascotButtonAria: "マスコットに挨拶する",
@@ -42,9 +42,9 @@ export const DICTIONARY_JA: Dictionary = {
   },
   about: {
     paragraphs: [
-      "FIRST FLUKEは、2026年3月に設立されたAIソリューションパートナーです。自分たちの名前を掲げたAI SaaSプロダクトを自ら開発・運営し、そこで培った経験をもとにお客様のウェブサイト制作も行っています。",
-      "病院の問い合わせ対応、法令リサーチ、SNSコンテンツ、ショップ運営、占いなど、さまざまな分野のAIサービスを提供しています。料金や無料で利用できる範囲は、各製品のサイトでご確認いただけます。",
-      "複雑な技術を前面に出すのではなく、誰もが理解してすぐに使える体験を設計します。アイデアの段階から実際の利用まで、実行を重視したプロダクトづくりを行います。",
+      "FIRST FLUKEは、2026年3月に設立されたAIソリューションパートナーです。自分たちで使うためにつくったAIソリューションで、ほかの創業者や経営者の皆さまがリスクを抑えて事業を運営できるよう支援してきました。その過程で培った技術ノウハウを活かし、お客様のウェブサイト制作も行っています。",
+      "病院の問い合わせ対応、法令リサーチ、SNSコンテンツ、ショップ運営、占いなど、さまざまな分野のAIサービスを提供しています。料金や無料で利用できる範囲は、各ソリューションのサイトでご確認いただけます。",
+      "複雑な技術を前面に出すのではなく、誰もが理解してすぐに使える体験を設計します。アイデアの段階から実際の利用まで、実行を重視したソリューションづくりを行います。",
       "技術そのものよりも、「なぜ必要か」「どんな体験を残すか」を先に考えます。",
     ],
   },
@@ -71,7 +71,7 @@ export const DICTIONARY_JA: Dictionary = {
       { tag: "QAレビュアー", desc: "テスト・検収" },
     ],
     closing: {
-      lead: "AIネイティブな開発ワークフローを自ら設計し、その上で自社プロダクトを開発・運営しています。",
+      lead: "AIネイティブな開発ワークフローを自ら設計し、その上で自社ソリューションを開発・運営しています。",
       body: "誰もがAIでコーディングできる時代に、AIとともに働く方法そのものを新たに定義し、検証しました。",
     },
     storyRequest: "予約システムを作って",
@@ -88,7 +88,7 @@ export const DICTIONARY_JA: Dictionary = {
         source: "「モドゥの創業」集計",
       },
       products: {
-        label: "自社で開発・運営しているAI製品",
+        label: "自社で開発・運営しているAIソリューション",
         source: "ソリューション一覧",
       },
       stars: {
@@ -101,7 +101,7 @@ export const DICTIONARY_JA: Dictionary = {
         source: "npm公開ダウンロード統計",
       },
       searchCase: {
-        label: "FIRST FLUKEと手がけたホームページで伸びたGoogle AI回答の表示",
+        label: "FIRST FLUKEが新たに開発したホームページで伸びたGoogle AI回答の表示",
         source: "Google Search Console実測",
         linkLabel: "グラフで見る",
       },
@@ -112,17 +112,17 @@ export const DICTIONARY_JA: Dictionary = {
     lead: "自社サービスを運営するやり方そのままで、お客様のAIサービスをつくります。",
     body: "Medi24、Legalize Haejo、Contents Haejo、Shopzy、Fortunebomを開発・運営しているチームが直接担当します。プランナー・フロントエンド・バックエンド・QAなど専門特化したAIエージェントとともに、アイデアを使えるサービスに仕上げます。",
     proofs: {
-      products: "自社で運営するAI製品5つ",
+      products: "自社で運営するAIソリューション5つ",
       harness: "自社開発のマルチエージェントハーネスoh-my-agent",
       selection: "「モドゥの創業」AIソリューション供給企業に選定",
       founders: "「モドゥの創業」で創業者{founders}人の選択により実証されたAIソリューション",
     },
     cta: "サービス構築を相談する",
-    orbitAria: "FIRST FLUKEが運営するAI製品",
+    orbitAria: "FIRST FLUKEが運営するAIソリューション",
   },
   searchCase: {
     title: "FIRST FLUKEが手がけたサイト導入後の検索表示の変化",
-    note: "導入後、Google AI回答での表示も、ChatGPTの収集・回答リクエストも、そろって増えました。",
+    note: "導入後、Google AI回答での表示とChatGPTの収集・回答リクエストがそろって増えました。これは新規会員の獲得と売上に直結します。",
     initial: "導入初期",
     eightWeeks: "約8週間後",
     threeWeeks: "約3週間後",
@@ -137,7 +137,7 @@ export const DICTIONARY_JA: Dictionary = {
   },
   solutions: {
     heading: "ソリューション",
-    subtitle: "FIRST FLUKEが自社で開発・運営するAIプロダクトです。",
+    subtitle: "FIRST FLUKEが自社で開発・運営するAIソリューションです。",
     openAria: "{name}のサイトを開く（外部リンク）",
     viewCta: "サイトを見る",
     carouselDotAria: "{index}番目のソリューションを表示",
@@ -216,20 +216,27 @@ export const DICTIONARY_JA: Dictionary = {
     "heading": "よくある質問",
     "items": [
       {
-        "question": "どんな製品があり、どこから始めればよいですか？",
-        "answer": "SNSコンテンツはContents Haejo、法令リサーチはLegalize Haejo、Cafe24ショップ運営はShopzy、病院の問い合わせ・予約はMedi24、AI占いはFortunebomが担います。ソリューション一覧で機能と実際の画面を確認して、すぐに始められます。",
+        "question": "どんなソリューションがあり、どこから始めればよいですか？",
+        "points": [
+          "SNSコンテンツの分析と自動投稿はContents Haejo",
+          "法令リサーチとレビュー、法律に基づく文書作成はLegalize Haejo",
+          "予備知識がなくてもCafe24ショップのデザイン修正と運営ができるShopzy",
+          "無料の病院ホームページと診療相談・予約管理はMedi24",
+          "起業・金運・共同事業運を占いで確かめたいときはFortunebom"
+        ],
+        "answer": "各ソリューションで機能を確認して、すぐに始められます。",
         "href": "#solutions",
         "linkLabel": "機能と画面を見る"
       },
       {
         "question": "料金や無料で使える範囲はどこで確認できますか？",
-        "answer": "料金プランと無料で使える範囲は製品ごとに異なり、各製品のサイトですぐに確認できます。",
+        "answer": "料金プランと無料で使える範囲はソリューションごとに異なり、各ソリューションのサイトですぐに確認できます。",
         "href": "#solutions",
-        "linkLabel": "製品サイトを探す"
+        "linkLabel": "ソリューションのサイトを探す"
       },
       {
         "question": "サービス構築や導入の相談はどうすればよいですか？",
-        "answer": "下のお問い合わせフォームで「構築のご相談」または製品を選んで送信してください。営業日24時間以内にご返信します。",
+        "answer": "下のお問い合わせフォームで「構築のご相談」またはソリューションを選んで送信してください。営業日24時間以内にご返信します。",
         "href": "#contact",
         "linkLabel": "問い合わせフォームへ"
       }
@@ -242,12 +249,12 @@ export const DICTIONARY_JA: Dictionary = {
       gahyun: {
         name: "キム・ガヒョン",
         role: "共同創業者 · CEO",
-        bio: "FIRST FLUKEを率い、プロダクトのシステムアーキテクチャとインフラを担います。複数のAI SaaSが安定して稼働する基盤を自ら設計・運用します。",
+        bio: "FIRST FLUKEを率い、ソリューションのシステムアーキテクチャとインフラを担います。複数のAI SaaSが安定して稼働する基盤を自ら設計・運用します。",
       },
       eunkwang: {
         name: "シン・ウングァン",
         role: "共同創業者 · CTO",
-        bio: "プロダクト全体の技術を統括。AIへの深い専門性をもとに、フロントエンドからAIモデリングまで技術の方向性を描き、エンジニアリングをリードします。",
+        bio: "ソリューション全体の技術を統括。AIへの深い専門性をもとに、フロントエンドからAIモデリングまで技術の方向性を描き、エンジニアリングをリードします。",
       },
     },
   },
