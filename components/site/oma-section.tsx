@@ -269,7 +269,6 @@ export function OmaSection() {
   }, [place, scrollYProgress]);
 
   const done = stage >= STEP_COUNT;
-  const focus = Math.min(stage, STEP_COUNT - 1);
   const tags = t.oma.agents.map((agent) => agent.tag);
   const narrative = [
     ...t.oma.agents.map((agent) => ({ title: agent.tag, line: agent.desc })),
@@ -310,10 +309,7 @@ export function OmaSection() {
         <div className="sticky top-0 flex h-[100svh] items-center pt-[72px] pb-4 md:pt-[88px] md:pb-8">
           <div className="wrap grid items-center gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
             <div aria-hidden className="hidden lg:block">
-              <p className="eyebrow tabular text-[var(--color-fg-muted)]">
-                {t.oma.stepLabel} {String(focus + 1).padStart(2, "0")} / {String(STEP_COUNT).padStart(2, "0")}
-              </p>
-              <div className="mt-4 grid">
+              <div className="grid">
                 {narrative.map((item, index) => (
                   <div key={item.title} data-pos={swapPosition(index, stage)} className="oma-swap">
                     <p className="text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[1.08] font-extrabold tracking-[-0.03em] text-[var(--color-primary)]">
@@ -330,9 +326,6 @@ export function OmaSection() {
               <div className="flex items-center gap-3">
                 <Image src="/oma-logo.webp" alt="" width={36} height={36} className="h-9 w-9" />
                 <p className="font-mono text-[15px] font-bold">oh-my-agent</p>
-                <p className="tabular ml-auto text-[12px] text-[var(--color-on-dark-muted)] lg:hidden">
-                  {String(focus + 1).padStart(2, "0")} / {String(STEP_COUNT).padStart(2, "0")}
-                </p>
               </div>
 
               <div className="mt-4 rounded-2xl bg-[var(--color-deep)] px-4 py-3 md:mt-7 md:px-5 md:py-4">

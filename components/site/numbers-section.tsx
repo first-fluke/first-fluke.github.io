@@ -90,14 +90,9 @@ export function NumbersSection({ locale }: { locale: Locale }) {
           ))}
         </ul>
 
-        <ul className="mt-6 flex flex-wrap gap-3 text-[14px]">
-          <li className="inline-flex min-h-11 items-center rounded-full bg-[var(--color-deep)] px-5">
-            {buildService.proofs.selection}
-          </li>
-          <li className="inline-flex min-h-11 items-center rounded-full bg-[var(--color-deep)] px-5">
-            {numbers.facts.founded}
-          </li>
-        </ul>
+        <p className="mt-6 text-[14px] leading-relaxed text-[var(--color-on-dark-muted)]">
+          {buildService.proofs.selection} · {numbers.facts.founded}
+        </p>
       </div>
     </section>
   );

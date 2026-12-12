@@ -11,14 +11,10 @@ export function ProductFaq({ locale }: { locale: Locale }) {
           <h2 id="product-guide-heading" className="display-2 text-[var(--color-primary)]">
             {faq.heading}
           </h2>
-          <p className="mt-5 text-[16px] leading-relaxed text-[var(--color-fg-muted)] md:text-lg">{faq.intro}</p>
         </div>
         <ol className="flex flex-col">
-          {faq.items.map((item, index) => (
-            <li key={item.question} className="grid gap-x-6 border-t border-[var(--color-primary)]/15 py-8 first:border-t-0 first:pt-0 md:grid-cols-[3rem_1fr] md:py-10">
-              <span aria-hidden className="font-mono text-[14px] font-semibold text-[var(--color-primary)]/60 tabular">
-                {String(index + 1).padStart(2, "0")}
-              </span>
+          {faq.items.map((item) => (
+            <li key={item.question} className="border-t border-[var(--color-primary)]/15 py-8 first:border-t-0 first:pt-0 md:py-10">
               <div>
                 <h3 className="text-xl leading-snug font-bold text-[var(--color-primary)] md:text-[22px]">{item.question}</h3>
                 <p className="mt-3 text-[16px] leading-[1.8] text-[var(--color-fg)]">{item.answer}</p>

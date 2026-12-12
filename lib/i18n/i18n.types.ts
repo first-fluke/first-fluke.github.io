@@ -143,7 +143,6 @@ export interface Dictionary {
     storyLead: string;
     /** Final state label once QA has reviewed the request. */
     doneLabel: string;
-    stepLabel: string;
   };
   numbers: {
     heading: string;
@@ -200,12 +199,10 @@ export interface Dictionary {
   };
   faq: {
     heading: string;
-    intro: string;
     items: { question: string; answer: string; href: string; linkLabel: string }[];
   };
   team: {
     heading: string;
-    subtitle: string;
     /** aria-label template; `{name}` is replaced with the member name. */
     linkedinAria: string;
     members: Record<string, TeamMemberCopy>;
