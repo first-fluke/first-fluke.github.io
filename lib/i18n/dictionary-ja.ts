@@ -76,6 +76,7 @@ export const DICTIONARY_JA: Dictionary = {
       body: "AIを借りて使うだけで終わらず、AIとともに働く仕組みからつくるチームです。",
     },
     storyRequest: "予約システムを作って",
+    storyScreens: ["日時の選択", "予約内容の確認", "予約完了", "管理カレンダー"],
     storyLead: "ひとつのリクエストが4つのエージェントを順に通り、成果物になります。",
     doneLabel: "検収まで終えた成果物",
     stepLabel: "ステップ",

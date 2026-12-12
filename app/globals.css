@@ -233,3 +233,57 @@ html.lenis body {
     transform: rotate(360deg);
   }
 }
+
+/* oh-my-agent story: layers stacked in one grid cell, so the frame keeps the
+   size of the largest layer at every step. The layer on screen fades and
+   slides in; the others wait below it or have left above it, so scrolling
+   back plays the same motion in reverse. */
+.oma-swap {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.45s var(--ease-out-expo) 0.12s,
+    transform 0.7s var(--ease-out-expo) 0.12s,
+    visibility 0s linear 0.12s;
+}
+
+.oma-swap:not([data-pos="current"]) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease-out,
+    transform 0.5s var(--ease-out-expo),
+    visibility 0s linear 0.25s;
+}
+
+.oma-swap[data-pos="past"] {
+  transform: translateY(-14px);
+}
+
+.oma-swap[data-pos="next"] {
+  transform: translateY(14px);
+}
+
+/* Rows of the layer on screen draw in one after another. */
+.oma-swap [data-row] {
+  transition:
+    opacity 0.4s var(--ease-out-expo),
+    transform 0.6s var(--ease-out-expo);
+  transition-delay: calc(0.18s + var(--i, 0) * 0.07s);
+}
+
+.oma-swap:not([data-pos="current"]) [data-row] {
+  opacity: 0;
+  transform: translateY(8px);
+  transition-delay: 0s;
+}
+
+/* QA's run bar fills once its checks have drawn in. */
+.oma-swap [data-draw] {
+  transform-origin: left;
+  transition: transform 0.9s var(--ease-out-expo) 0.5s;
+}
+
+.oma-swap:not([data-pos="current"]) [data-draw] {
+  transform: scaleX(0);
+  transition-delay: 0s;
+}
