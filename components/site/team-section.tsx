@@ -18,12 +18,9 @@ export function TeamSection() {
   return (
     <section id="team" aria-labelledby="team-heading" className="bg-[var(--color-bg-soft)] py-28 md:py-40">
       <div className="wrap">
-        <div className="grid gap-5 lg:grid-cols-[7fr_5fr] lg:items-end">
-          <h2 id="team-heading" className="display-2 text-[var(--color-primary)]">
-            {t.team.heading}
-          </h2>
-          <p className="text-[16px] leading-relaxed text-[var(--color-fg-muted)] md:text-lg">{t.team.subtitle}</p>
-        </div>
+        <h2 id="team-heading" className="display-2 text-[var(--color-primary)]">
+          {t.team.heading}
+        </h2>
 
         <ul className="mt-12 grid grid-cols-1 gap-5 md:mt-16 md:grid-cols-2">
           {TEAM.map((member) => {

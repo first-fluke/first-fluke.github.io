@@ -78,7 +78,6 @@ export const DICTIONARY_EN: Dictionary = {
     storyScreens: ["Pick a date and time", "Confirm booking", "Booking complete", "Admin calendar"],
     storyLead: "One request passes through four agents in turn and comes out as finished work.",
     doneLabel: "Reviewed and ready",
-    stepLabel: "Step",
   },
   numbers: {
     heading: "FIRST FLUKE, proven in numbers",
@@ -217,7 +216,6 @@ export const DICTIONARY_EN: Dictionary = {
   },
   faq: {
     "heading": "Choosing and using our products",
-    "intro": "Find the product that fits your work and learn how to get started.",
     "items": [
       {
         "question": "What is FIRST FLUKE?",
@@ -259,7 +257,6 @@ export const DICTIONARY_EN: Dictionary = {
   },
   team: {
     heading: "Team",
-    subtitle: "The people behind FIRST FLUKE",
     linkedinAria: "Open {name}'s LinkedIn profile",
     members: {
       gahyun: {

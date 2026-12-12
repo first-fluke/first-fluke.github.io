@@ -141,7 +141,7 @@ Operating-system fonts only; no web fonts are loaded.
   action on the right. Counts up once in view; the server HTML holds the final
   value.
 - **oh-my-agent story** (`oma-section.tsx`): 400svh track, sticky stage. Left
-  (lg): step counter, agent name, its job. Right: Abyss panel with the
+  (lg): agent name, its job. Right: Abyss panel with the
   request, a rail with four nodes, the travelling request and each agent's
   illustrative output; a result bar at the end. The section closes with a
   two-line statement on the team's AI-native development workflow (no
@@ -208,7 +208,7 @@ Operating-system fonts only; no web fonts are loaded.
 - Hero: text left and clover right on wide screens; on portrait screens the text
   sits over the sky and the clover low in the frame, clear of the buttons.
 - oh-my-agent story: the narrative column shows from 1024px; phones keep the
-  panel with its own step counter.
+  panel; the numbered rail shows the step.
 - Solutions stack: panels pin under the header; a panel taller than the screen
   pins once its foot is visible, so its link is reachable.
 - Charts: 4 columns from 1024px, 2 columns below.

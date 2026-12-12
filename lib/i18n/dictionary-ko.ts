@@ -77,7 +77,6 @@ export const DICTIONARY_KO: Dictionary = {
     storyScreens: ["날짜·시간 선택", "예약 확인", "예약 완료", "관리자 캘린더"],
     storyLead: "요청 하나가 네 에이전트를 차례로 지나 결과물이 됩니다.",
     doneLabel: "검수까지 마친 결과물",
-    stepLabel: "단계",
   },
   numbers: {
     heading: "숫자로 증명하는 퍼스트플루크",
@@ -216,7 +215,6 @@ export const DICTIONARY_KO: Dictionary = {
   },
   faq: {
     "heading": "제품 이용 안내",
-    "intro": "필요한 제품을 고르고 시작하는 데 도움이 되는 안내입니다.",
     "items": [
       {
         "question": "퍼스트플루크는 어떤 회사인가요?",
@@ -258,7 +256,6 @@ export const DICTIONARY_KO: Dictionary = {
   },
   team: {
     heading: "팀",
-    subtitle: "퍼스트플루크를 만드는 사람들",
     linkedinAria: "{name}의 LinkedIn 프로필 열기",
     members: {
       gahyun: {
