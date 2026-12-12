@@ -103,7 +103,6 @@ export interface Dictionary {
     items: NavItemsCopy;
   };
   badge: {
-    chipLabel: string;
     providerLabel: string;
     linkAria: string;
   };
