@@ -178,7 +178,9 @@ export function Mascot({ className, size = 360, sizeClassName, media, autoPlay =
             <motion.span
               key={sparkle.id}
               aria-hidden
-              className="pointer-events-none absolute top-1/2 left-1/2 select-none"
+              // Centred on its own point: anchored by its top-left corner, every
+              // clover (and so the whole burst) sat half a clover low and right.
+              className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 leading-none select-none"
               style={{ fontSize: Math.max(18, size * 0.09) }}
               initial={{
                 x: startX,
