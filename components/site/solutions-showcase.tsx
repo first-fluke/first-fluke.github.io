@@ -72,8 +72,7 @@ export function SolutionsShowcase() {
   return (
     <section id="solutions" aria-labelledby="solutions-heading" className="bg-[var(--color-bg)] pt-28 pb-16 md:pt-40 md:pb-24">
       <div className="wrap">
-        <p className="eyebrow text-[var(--color-primary)]">Solution</p>
-        <div className="mt-3 grid gap-5 lg:grid-cols-[7fr_5fr] lg:items-end">
+        <div className="grid gap-5 lg:grid-cols-[7fr_5fr] lg:items-end">
           <h2 id="solutions-heading" className="display-2 text-[var(--color-primary)]">
             {t.solutions.heading}
           </h2>
@@ -89,10 +88,8 @@ export function SolutionsShowcase() {
                   <ProductShowcasePanel
                     product={solution}
                     copy={copy}
-                    badge={t.solutions.liveBadge}
                     cta={t.solutions.viewCta}
                     ctaAria={t.solutions.openAria.replace("{name}", copy.name)}
-                    position={`${String(index + 1).padStart(2, "0")} / ${String(SOLUTIONS.length).padStart(2, "0")}`}
                   />
                   <div
                     aria-hidden

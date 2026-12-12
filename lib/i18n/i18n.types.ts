@@ -1,4 +1,4 @@
-import type { ActiveProductId, InquiryTypeId } from "@/lib/contact/products";
+import type { InquiryTypeId } from "@/lib/contact/products";
 
 export const LOCALES = ["ko", "en", "ja"] as const;
 
@@ -186,8 +186,6 @@ export interface Dictionary {
     openAria: string;
     /** CTA label linking to the product's public landing page. */
     viewCta: string;
-    /** Badge label marking a shipped, live product. */
-    liveBadge: string;
     /** Mobile carousel dot label; `{index}` is the 1-based slide number. */
     carouselDotAria: string;
     items: Record<string, SolutionCopy>;
@@ -198,8 +196,6 @@ export interface Dictionary {
     subtitle: string;
     /** CTA label linking to the contact form. */
     contactCta: string;
-    /** Badge label marking a site built for a client. */
-    badge: string;
     items: Record<string, SolutionCopy>;
   };
   faq: {

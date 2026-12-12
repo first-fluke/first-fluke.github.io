@@ -52,8 +52,7 @@ export function NumbersSection({ locale }: { locale: Locale }) {
       className="on-dark bg-[var(--color-abyss)] py-28 text-[var(--color-on-dark)] md:py-40"
     >
       <div className="wrap">
-        <p className="eyebrow text-[var(--color-glow)]">In numbers</p>
-        <h2 id="numbers-heading" className="display-2 mt-3 max-w-3xl [&:lang(ja)]:break-keep">
+        <h2 id="numbers-heading" className="display-2 max-w-3xl [&:lang(ja)]:break-keep">
           {numbers.heading}
         </h2>
         <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[var(--color-on-dark-muted)] md:text-lg">

@@ -27,7 +27,7 @@ export const DICTIONARY_JA: Dictionary = {
   },
   badge: {
     providerLabel: "AIソリューション供給企業",
-    linkAria: "「モドゥの創業」2026 選定ページを開く",
+    linkAria: "「モドゥの創業」選定ページを開く",
   },
   hero: {
     titleLine1: "最初の幸運を、",
@@ -43,7 +43,7 @@ export const DICTIONARY_JA: Dictionary = {
   about: {
     paragraphs: [
       "FIRST FLUKEは、2026年3月に設立されたAIプロダクトカンパニーです。自分たちの名前を掲げたAI SaaSプロダクトを自ら開発・運営し、そこで培った経験をもとにお客様のウェブサイト制作も行っています。",
-      "病院の問い合わせ対応、法令リサーチ、SNSコンテンツ、ショップ運営、占いなど、さまざまな分野のAIサービスを提供しています。",
+      "病院の問い合わせ対応、法令リサーチ、SNSコンテンツ、ショップ運営、占いなど、さまざまな分野のAIサービスを提供しています。料金や無料で利用できる範囲は、各製品のサイトでご確認いただけます。",
       "複雑な技術を前面に出すのではなく、誰もが理解してすぐに使える体験を設計します。アイデアの段階から実際の利用まで、実行を重視したプロダクトづくりを行います。",
       "技術そのものよりも、「なぜ必要か」「どんな体験を残すか」を先に考えます。",
     ],
@@ -85,8 +85,8 @@ export const DICTIONARY_JA: Dictionary = {
     intro: "「モドゥの創業」で創業者{founders}人に選ばれ、私たちが手がけたホームページではGoogle AI回答の表示が{increase}%伸びました。",
     items: {
       founders: {
-        label: "「モドゥの創業」2026でFIRST FLUKEのAIソリューションを選んだ創業者",
-        source: "「モドゥの創業」2026 集計",
+        label: "「モドゥの創業」でFIRST FLUKEのAIソリューションを選んだ創業者",
+        source: "「モドゥの創業」集計",
       },
       products: {
         label: "自社で開発・運営しているAI製品",
@@ -117,8 +117,8 @@ export const DICTIONARY_JA: Dictionary = {
     proofs: {
       products: "自社で運営するAI製品5つ",
       harness: "自社開発のマルチエージェントハーネスoh-my-agent",
-      selection: "「モドゥの創業」2026 AIソリューション供給企業に選定",
-      founders: "「モドゥの創業」2026、創業者{founders}人の選択で実証されたAIソリューション",
+      selection: "「モドゥの創業」AIソリューション供給企業に選定",
+      founders: "「モドゥの創業」で創業者{founders}人の選択により実証されたAIソリューション",
     },
     cta: "サービス構築を相談する",
     orbitAria: "FIRST FLUKEが運営するAI製品",
@@ -143,7 +143,6 @@ export const DICTIONARY_JA: Dictionary = {
     subtitle: "FIRST FLUKEが自社で開発・運営するAIプロダクトです。",
     openAria: "{name}のサイトを開く（外部リンク）",
     viewCta: "サイトを見る",
-    liveBadge: "運営中",
     carouselDotAria: "{index}番目のソリューションを表示",
     items: {
       "contents-haejo": {
@@ -203,7 +202,6 @@ export const DICTIONARY_JA: Dictionary = {
     lead: "検索エンジンとAIアシスタントが読み取りやすいホームページをつくります。",
     subtitle: "企画からデザイン・開発・公開まで、ビジネスに合ったウェブサイトを制作します。",
     contactCta: "制作のご相談",
-    badge: "制作実績",
     items: {
       jiinfabric: {
         name: "Jiin Fabric",

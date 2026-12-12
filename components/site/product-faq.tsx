@@ -8,8 +8,7 @@ export function ProductFaq({ locale }: { locale: Locale }) {
     <section id="product-guide" aria-labelledby="product-guide-heading" className="bg-[var(--color-bg-soft)] py-28 md:py-40">
       <div className="wrap grid gap-12 lg:grid-cols-[4fr_8fr] lg:gap-20">
         <div className="lg:sticky lg:top-32 lg:self-start">
-          <p className="eyebrow text-[var(--color-primary)]">Guide</p>
-          <h2 id="product-guide-heading" className="display-2 mt-3 text-[var(--color-primary)]">
+          <h2 id="product-guide-heading" className="display-2 text-[var(--color-primary)]">
             {faq.heading}
           </h2>
           <p className="mt-5 text-[16px] leading-relaxed text-[var(--color-fg-muted)] md:text-lg">{faq.intro}</p>

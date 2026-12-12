@@ -18,12 +18,9 @@ const ICON_FRAMES: Record<string, { container: string; image: string }> = {
 interface ProductShowcasePanelProps {
   product: Solution;
   copy: SolutionCopy;
-  badge: string;
   cta: string;
   /** Screen-reader name of the external link. */
   ctaAria: string;
-  /** "01 / 05" position in a series; omitted for a single case. */
-  position?: string;
   className?: string;
 }
 
@@ -34,10 +31,8 @@ interface ProductShowcasePanelProps {
 export function ProductShowcasePanel({
   product,
   copy,
-  badge,
   cta,
   ctaAria,
-  position,
   className,
 }: ProductShowcasePanelProps) {
   const frame = ICON_FRAMES[product.id];
@@ -51,39 +46,34 @@ export function ProductShowcasePanel({
       )}
     >
       <div className="order-2 flex flex-col p-6 md:p-10 lg:order-1 lg:p-12">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4 md:gap-5">
           {product.iconSrc ? (
             <span
               aria-hidden
               className={cn(
-                "grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full shadow-[0_2px_8px_rgba(15,23,42,0.08)] ring-1 ring-black/5",
+                "grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full shadow-[0_2px_8px_rgba(15,23,42,0.08)] ring-1 ring-black/5 md:h-14 md:w-14",
                 frame?.container ?? "bg-[var(--color-bg-soft)]",
               )}
             >
               <Image
                 src={product.iconSrc}
                 alt=""
-                width={44}
-                height={44}
+                width={56}
+                height={56}
                 unoptimized
                 className={cn("object-cover", frame?.image ?? "h-full w-full")}
               />
             </span>
           ) : null}
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-bg-soft)] px-3 py-1 text-[12px] font-semibold text-[var(--color-primary)]">
-            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary)]" />
-            {badge}
-          </span>
-          {position && (
-            <span className="ml-auto font-mono text-[13px] text-[var(--color-fg-muted)] tabular">{position}</span>
-          )}
+          <div className="min-w-0">
+            <h3 className="text-[28px] leading-tight font-extrabold tracking-[-0.02em] text-[var(--color-primary)] md:text-[40px]">
+              {copy.name}
+            </h3>
+            <p className="mt-0.5 text-[13px] font-medium text-[var(--color-fg-muted)]">{copy.category}</p>
+          </div>
         </div>
 
-        <h3 className="mt-5 text-[28px] leading-tight font-extrabold tracking-[-0.02em] text-[var(--color-primary)] md:mt-7 md:text-[40px]">
-          {copy.name}
-        </h3>
-        <p className="mt-1 text-[13px] font-medium text-[var(--color-fg-muted)]">{copy.category}</p>
-        <p className="mt-3 text-[16px] leading-relaxed text-[var(--color-fg)] md:mt-5 md:text-lg">{copy.tagline}</p>
+        <p className="mt-4 text-[16px] leading-relaxed text-[var(--color-fg)] md:mt-6 md:text-lg">{copy.tagline}</p>
 
         {copy.features.length > 0 && (
           <ul className="mt-4 flex flex-col gap-2 md:mt-6 md:gap-2.5">

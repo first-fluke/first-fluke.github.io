@@ -48,8 +48,7 @@ export function CompanyIntro() {
       <div className="wrap relative">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(220px,1fr)_minmax(560px,2.6fr)] lg:gap-20">
           <div className="lg:sticky lg:top-32 lg:self-start">
-            <p className="eyebrow text-[var(--color-primary)]">About Us</p>
-            <h2 className="display-2 mt-3 text-[var(--color-primary)]">FIRST FLUKE</h2>
+            <h2 className="display-2 text-[var(--color-primary)]">FIRST FLUKE</h2>
           </div>
 
           <div className="min-w-0 space-y-8 break-keep text-[19px] leading-[1.75] text-[var(--color-fg)] md:space-y-10 md:text-[22px] md:leading-[1.7] lg:text-[26px] lg:leading-[1.65] [&:lang(ja)]:break-normal">

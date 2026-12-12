@@ -279,8 +279,7 @@ export function OmaSection() {
   return (
     <section id="oma" className="relative bg-[var(--color-bg-soft)]">
       <div className="wrap pt-28 md:pt-40">
-        <p className="eyebrow text-[var(--color-primary)]">Engineering</p>
-        <div className="mt-3 grid gap-8 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16">
+        <div className="grid gap-8 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16">
           <h2 className="display-2 text-[var(--color-primary)]">
             {t.oma.heading}
             <br />

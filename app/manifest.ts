@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: SITE.name,
     short_name: SITE.name,
     description:
-      "AI와 기술로 더 나은 일상을 만드는 팀, FIRST FLUKE. 모두의 창업 2026 AI 솔루션 공급기업 선정.",
+      "AI와 기술로 더 나은 일상을 만드는 팀, FIRST FLUKE. 모두의 창업 AI 솔루션 공급기업 선정.",
     start_url: "/",
     scope: "/",
     display: "standalone",

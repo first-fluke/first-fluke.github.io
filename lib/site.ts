@@ -5,5 +5,5 @@ export const SITE = {
   threadsHandle: "mega_fluke",
   contactEmail: "hello@firstfluke.com",
   selectionPageUrl: "https://www.modoo.or.kr/ai-solution/organization/841",
-  selectionLabel: "모두의 창업 2026 선정",
+  selectionLabel: "모두의 창업 선정",
 } as const;

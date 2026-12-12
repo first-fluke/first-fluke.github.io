@@ -27,7 +27,7 @@ export const DICTIONARY_EN: Dictionary = {
   },
   badge: {
     providerLabel: "AI Solution Provider",
-    linkAria: "Open the Modoo Startup 2026 selection page",
+    linkAria: "Open the Modoo Startup selection page",
   },
   hero: {
     titleLine1: "Crafting your first",
@@ -43,7 +43,7 @@ export const DICTIONARY_EN: Dictionary = {
   about: {
     paragraphs: [
       "FIRST FLUKE is an AI product company founded in March 2026. We design, build, and operate our own AI SaaS products under our own name, and we use that experience to build websites for clients.",
-      "Our AI products cover clinic inquiries, legal research, social content, online-store operations, and fortune readings.",
+      "Our AI products cover clinic inquiries, legal research, social content, online-store operations, and fortune readings. Each product website provides its own pricing and free-use details.",
       "Instead of putting complex technology front and center, we design experiences anyone can understand and use immediately — execution-driven products that carry an idea all the way to daily use.",
       "Before the technology itself, we ask why it is needed — and what kind of experience it leaves behind.",
     ],
@@ -85,8 +85,8 @@ export const DICTIONARY_EN: Dictionary = {
     intro: "{founders} founders chose us in Modoo Startup, and a website we built grew its Google AI answer appearances by {increase}%.",
     items: {
       founders: {
-        label: "Founders who chose FIRST FLUKE's AI solutions in Modoo Startup 2026",
-        source: "Modoo Startup 2026 count",
+        label: "Founders who chose FIRST FLUKE's AI solutions in Modoo Startup",
+        source: "Modoo Startup count",
       },
       products: {
         label: "AI products we build and run ourselves",
@@ -117,8 +117,8 @@ export const DICTIONARY_EN: Dictionary = {
     proofs: {
       products: "5 AI products we run ourselves",
       harness: "oh-my-agent, our multi-agent harness",
-      selection: "Selected as an AI solution provider for Modoo Startup 2026",
-      founders: "Modoo Startup 2026: AI solutions proven by the choice of {founders} founders",
+      selection: "Selected as an AI solution provider for Modoo Startup",
+      founders: "AI solutions proven by the choice of {founders} founders in Modoo Startup",
     },
     cta: "Ask about a service build",
     orbitAria: "AI products FIRST FLUKE runs",
@@ -143,7 +143,6 @@ export const DICTIONARY_EN: Dictionary = {
     subtitle: "AI products built and operated by FIRST FLUKE.",
     openAria: "Visit the {name} website (external link)",
     viewCta: "Visit site",
-    liveBadge: "Live",
     carouselDotAria: "Show solution {index}",
     items: {
       "contents-haejo": {
@@ -203,7 +202,6 @@ export const DICTIONARY_EN: Dictionary = {
     lead: "We build websites that search engines and AI assistants read well.",
     subtitle: "From planning and design to development and launch, we build websites that fit your business.",
     contactCta: "Ask about a website",
-    badge: "Client work",
     items: {
       jiinfabric: {
         name: "Jiin Fabric",

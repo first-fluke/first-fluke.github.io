@@ -16,7 +16,7 @@ const ORBIT_FRAMES: Record<string, string> = {
 /**
  * 서비스 구축: building AI services for customers, backed only by what the
  * company demonstrably runs (its products, oh-my-agent, the founders who chose
- * it in 모두의 창업 2026).
+ * it in 모두의 창업).
  */
 export function BuildServiceSection() {
   const { t } = useI18n();
@@ -40,8 +40,7 @@ export function BuildServiceSection() {
     >
       <div className="wrap grid items-center gap-14 lg:grid-cols-[6fr_5fr] lg:gap-20">
         <div>
-          <p className="eyebrow text-[var(--color-primary)]">Build · 01</p>
-          <h2 id="build-service-heading" className="display-2 mt-3 text-[var(--color-primary)]">
+          <h2 id="build-service-heading" className="display-2 text-[var(--color-primary)]">
             {t.buildService.heading}
           </h2>
           <p className="mt-6 text-[22px] leading-snug font-bold tracking-[-0.01em] text-[var(--color-fg)] md:text-[28px]">
