@@ -20,5 +20,5 @@ export interface Env {
 
   // Rate limit bindings
   RATE_LIMIT_BURST: RateLimit;
-  RATE_LIMIT_DAILY: RateLimit;
+  CONTACT_LIMITS: DurableObjectNamespace;
 }

@@ -20,6 +20,7 @@
 import type { Env } from "./env";
 import { ContactFormSchema } from "./schema";
 import { verifyTurnstile } from "./turnstile";
+export { ContactLimits } from "./ratelimit";
 import { checkRateLimit } from "./ratelimit";
 import { postInquiry } from "./api-sink";
 import { PRODUCT_LABELS } from "../../lib/contact/products";
@@ -246,8 +247,8 @@ async function processDeadLetters(
     }
 
     // Permanent client error (e.g. 422 unknown product) — drop instead of
-    // retrying forever; transient/5xx/429/network keep re-queueing.
-    if (result.status >= 400 && result.status < 500 && result.status !== 429) {
+    // retrying forever; transient/5xx/network keep re-queueing.
+    if (result.status >= 400 && result.status < 500) {
       await env.DEAD_LETTER.delete(key);
       console.error("[cron] dead-letter entry dropped (permanent error)", {
         entryId: entry.id,
@@ -392,8 +393,7 @@ export default {
     }
 
     // ── 7. Rate-limit check ─────────────────────────────────────────────────
-    const rlResult = await checkRateLimit(env, { ip, product });
-    if (!rlResult.ok) {
+    if (!(await checkRateLimit(env, ipHash))) {
       return json({ ok: false, error: "rate_limit" }, 429, cors);
     }
 
@@ -439,8 +439,8 @@ export default {
         break;
       }
 
-      // 4xx (except 429) is a permanent client error — retrying won't help.
-      if (result.status >= 400 && result.status < 500 && result.status !== 429) {
+      // 4xx is a permanent client error — retrying won't help.
+      if (result.status >= 400 && result.status < 500) {
         console.error("[contact] ingest rejected (permanent)", {
           requestId,
           product,
@@ -451,8 +451,8 @@ export default {
         if (result.status === 422) {
           return json({ ok: false, error: "unknown_product" }, 422, cors);
         }
-        lastError = `HTTP ${result.status}: ${result.error.slice(0, 120)}`;
-        break;
+        const error = result.status === 429 ? "rate_limit" : "ingest_rejected";
+        return json({ ok: false, error }, result.status, cors);
       }
 
       lastError = `HTTP ${result.status}: ${result.error.slice(0, 120)}`;
