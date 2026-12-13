@@ -18,6 +18,7 @@ export const DICTIONARY_JA: Dictionary = {
     items: {
       about: "会社紹介",
       engineering: "エンジニアリング",
+      architecture: "アーキテクチャ",
       solutions: "ソリューション",
       buildService: "サービス構築",
       buildWebsite: "ホームページ制作",
@@ -78,6 +79,100 @@ export const DICTIONARY_JA: Dictionary = {
     storyScreens: ["日時の選択", "予約内容の確認", "予約完了", "管理カレンダー"],
     storyLead: "ひとつのリクエストが4つのエージェントを順に通り、成果物になります。",
     doneLabel: "検収まで終えた成果物",
+  },
+  architecture: {
+    heading: "堅牢に拡張するアーキテクチャ",
+    introLead: "FIRST FLUKEがオープンソースで公開している ",
+    introStrong: "fullstack-starter",
+    introTail:
+      " は、Web・モバイル・API・バックグラウンド処理を、検証済みのひとつの設計図の上で分けて構成します。AIネイティブな開発ワークフローにより、最初のリリースは速く、拡張も安定して進められます。",
+    ctaRepo: "fullstack-starterを見る",
+    pavilion: {
+      stageAria: "fullstack-starterの4つのフロア構成を示す3D断面モデル",
+      listAria: "アーキテクチャの階層を選択",
+      layers: {
+        clients: {
+          title: "Web・モバイル",
+          summary: "お客様が触れる画面です。Webとアプリが同じAPIを使います。",
+        },
+        api: {
+          title: "API",
+          summary: "ログインと権限、主要な機能をひとつの場所で処理します。",
+        },
+        worker: {
+          title: "バックグラウンド処理",
+          summary: "時間のかかるAI処理や定期ジョブを別で動かし、画面を止めません。",
+        },
+        data: {
+          title: "データ",
+          summary: "データベース、キャッシュ、ファイルストレージがサービスの状態を保管します。",
+        },
+      },
+    },
+    multicloud: {
+      heading: "マルチクラウド無停止デプロイと最小コスト設計",
+      body: "特定のクラウドに縛られません。保有クレジットや予算、規制要件に合わせて選べば、同じ設計図でそのままデプロイできます。",
+      stageAria: "ゲートウェイと2棟のサーバー棟で、無停止デプロイとコスト調整を示す3Dモデル",
+      cloudListAria: "デプロイ先のクラウドを選択",
+      modeListAria: "デプロイ方式の表示を選択",
+      clouds: {
+        aws: "AWSクレジットや既存のアカウントがあれば、そのまま載せられます。",
+        gcp: "トラフィックが少ない時間はサーバー数を最小まで絞り、費用もそれに合わせて下がります。",
+        azure: "Azureクレジットと社内のアカウント体系をそのまま活用できます。",
+        private: "無料枠の大きいOCIやサーバー1台で、固定費を最小に抑えて運用します。",
+      },
+      modes: {
+        rollout: {
+          label: "無停止デプロイ",
+          detail: "新しいバージョンがヘルスチェックを通過してから、トラフィックを切り替えます。異常があれば、すぐに前のバージョンへ戻します。",
+          action: "前のバージョンに戻す",
+        },
+        elastic: {
+          label: "最小コスト設計",
+          detail: "リリース初期はアイドル時のコストをほぼゼロに抑え、実際のトラフィックが増えたときだけ拡張します。",
+          action: "トラフィックを増やしてみる",
+        },
+      },
+    },
+    security: {
+      heading: "正門から自宅の玄関まで守る、6層のセキュリティ",
+      lead: "マンションに入るときのように、リクエストは6つの関門を順に通って、はじめてデータに届きます。",
+      stageAria: "マンション敷地の進入路から自宅の玄関、管理事務所まで順に進む3Dセキュリティモデル",
+      listAria: "セキュリティの関門を選択",
+      pillars: {
+        https: {
+          title: "HTTPS",
+          place: "専用の暗号化通路",
+          detail: "やり取りするすべてのデータを暗号化し、外からは中身が見えません。",
+        },
+        waf: {
+          title: "WAF",
+          place: "正門の警備室",
+          detail: "不審なリクエストや自動化された攻撃は、正門で引き返させます。",
+        },
+        firewall: {
+          title: "ファイアウォール",
+          place: "敷地の外壁",
+          detail: "決められた門以外に入口はなく、内部の設備は外部から切り離します。",
+        },
+        access: {
+          title: "アクセス制御",
+          place: "共用エントランス",
+          detail: "本人確認を済ませたユーザーだけが、サービスの中に入れます。",
+        },
+        authorization: {
+          title: "権限制御",
+          place: "エレベーター・自宅の玄関",
+          detail: "中に入った後も、開くのは自分の階と自宅のドアだけ。他人のデータには届きません。",
+        },
+        observability: {
+          title: "監視",
+          place: "管理事務所",
+          detail: "24時間すべての出入りを見守り、異常があればすぐに知らせます。",
+        },
+      },
+    },
+    closingCta: "アーキテクチャ・セキュリティ構築を相談する",
   },
   numbers: {
     heading: "数字で証明する FIRST FLUKE",

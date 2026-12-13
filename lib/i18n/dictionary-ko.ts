@@ -18,6 +18,7 @@ export const DICTIONARY_KO: Dictionary = {
     items: {
       about: "소개",
       engineering: "엔지니어링",
+      architecture: "아키텍처",
       solutions: "솔루션",
       buildService: "서비스 구축",
       buildWebsite: "홈페이지 구축",
@@ -77,6 +78,100 @@ export const DICTIONARY_KO: Dictionary = {
     storyScreens: ["날짜·시간 선택", "예약 확인", "예약 완료", "관리자 캘린더"],
     storyLead: "요청 하나가 네 에이전트를 차례로 지나 결과물이 됩니다.",
     doneLabel: "검수까지 마친 결과물",
+  },
+  architecture: {
+    heading: "단단하게 확장하는 아키텍처",
+    introLead: "퍼스트플루크가 오픈소스로 공개한 ",
+    introStrong: "fullstack-starter",
+    introTail:
+      "는 웹, 모바일, API, 백그라운드 작업을 검증된 설계도 하나 위에 나눠 둡니다. AI 네이티브 개발 워크플로우로 첫 출시는 빠르게, 확장은 흔들림 없이 이어갑니다.",
+    ctaRepo: "fullstack-starter 보기",
+    pavilion: {
+      stageAria: "fullstack-starter의 네 층 구조를 보여 주는 3D 단면 모형",
+      listAria: "아키텍처 층 선택",
+      layers: {
+        clients: {
+          title: "웹 · 모바일",
+          summary: "고객이 만나는 화면입니다. 웹과 앱이 같은 API를 씁니다.",
+        },
+        api: {
+          title: "API",
+          summary: "로그인과 권한, 핵심 기능을 한곳에서 처리합니다.",
+        },
+        worker: {
+          title: "백그라운드 작업",
+          summary: "오래 걸리는 AI 처리와 예약 작업을 따로 돌려, 화면이 멈추지 않습니다.",
+        },
+        data: {
+          title: "데이터",
+          summary: "데이터베이스와 캐시, 파일 저장소가 서비스의 상태를 보관합니다.",
+        },
+      },
+    },
+    multicloud: {
+      heading: "멀티클라우드 무중단 배포와 최소비용 설계",
+      body: "어느 클라우드에도 묶이지 않습니다. 보유 크레딧과 예산, 규제 요건에 맞춰 고르면 같은 설계도로 배포합니다.",
+      stageAria: "게이트웨이와 서버 동 두 곳으로 무중단 배포와 비용 조절을 보여 주는 3D 모형",
+      cloudListAria: "배포할 클라우드 선택",
+      modeListAria: "배포 방식 보기 선택",
+      clouds: {
+        aws: "AWS 크레딧이나 쓰던 계정이 있다면 그 위에 그대로 올립니다.",
+        gcp: "트래픽이 없을 때는 서버 수를 최소로 줄여, 비용도 함께 내려갑니다.",
+        azure: "Azure 크레딧과 회사 계정 체계를 그대로 활용합니다.",
+        private: "무료 구간이 넉넉한 OCI나 서버 한 대로, 고정비를 최소로 운영합니다.",
+      },
+      modes: {
+        rollout: {
+          label: "무중단 배포",
+          detail: "새 버전이 점검을 통과한 뒤에만 트래픽을 넘깁니다. 이상이 보이면 즉시 이전 버전으로 되돌립니다.",
+          action: "이전 버전으로 되돌리기",
+        },
+        elastic: {
+          label: "최소비용 설계",
+          detail: "출시 초기에는 유휴 비용을 0에 가깝게 두고, 실제 트래픽이 늘 때만 넓힙니다.",
+          action: "트래픽 늘려 보기",
+        },
+      },
+    },
+    security: {
+      heading: "정문부터 내 집 현관까지 지키는 여섯 겹 보안",
+      lead: "아파트에 들어갈 때처럼, 요청은 여섯 곳을 차례로 통과해야 데이터에 닿습니다.",
+      stageAria: "아파트 단지 진입로부터 내 집 현관, 관리사무실까지 차례로 들어가는 3D 보안 모형",
+      listAria: "보안 단계 선택",
+      pillars: {
+        https: {
+          title: "HTTPS",
+          place: "전용 암호화 통로",
+          detail: "오가는 모든 데이터를 암호화해, 밖에서는 내용을 들여다볼 수 없습니다.",
+        },
+        waf: {
+          title: "WAF",
+          place: "정문 경비실",
+          detail: "수상한 요청과 자동화 공격은 정문에서 돌려보냅니다.",
+        },
+        firewall: {
+          title: "방화벽",
+          place: "단지 외벽",
+          detail: "정해진 문 말고는 들어올 길이 없고, 내부 설비는 외부와 분리합니다.",
+        },
+        access: {
+          title: "접근제어",
+          place: "공동 현관",
+          detail: "본인 확인을 마친 사용자만 서비스 안으로 들어옵니다.",
+        },
+        authorization: {
+          title: "권한제어",
+          place: "엘리베이터 · 내 집 현관",
+          detail: "들어온 뒤에도 내 층, 내 집 문만 열립니다. 남의 데이터에는 닿지 못합니다.",
+        },
+        observability: {
+          title: "관제",
+          place: "관리사무실",
+          detail: "24시간 모든 출입을 지켜보고, 이상이 생기면 바로 알립니다.",
+        },
+      },
+    },
+    closingCta: "아키텍처·보안 구축 문의하기",
   },
   numbers: {
     heading: "숫자로 증명하는 퍼스트플루크",

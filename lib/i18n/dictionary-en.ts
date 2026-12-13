@@ -18,6 +18,7 @@ export const DICTIONARY_EN: Dictionary = {
     items: {
       about: "About",
       engineering: "Engineering",
+      architecture: "Architecture",
       solutions: "Solutions",
       buildService: "AI services",
       buildWebsite: "Websites",
@@ -78,6 +79,100 @@ export const DICTIONARY_EN: Dictionary = {
     storyScreens: ["Pick a date and time", "Confirm booking", "Booking complete", "Admin calendar"],
     storyLead: "One request passes through four agents in turn and comes out as finished work.",
     doneLabel: "Reviewed and ready",
+  },
+  architecture: {
+    heading: "Architecture built to scale",
+    introLead: "Our open-source foundation, ",
+    introStrong: "fullstack-starter",
+    introTail:
+      ", keeps web, mobile, API and background jobs separate on one proven blueprint. With an AI-native development workflow, the first launch is fast and growth stays steady.",
+    ctaRepo: "View fullstack-starter",
+    pavilion: {
+      stageAria: "3D cutaway model of the four floors of fullstack-starter",
+      listAria: "Choose an architecture layer",
+      layers: {
+        clients: {
+          title: "Web & mobile",
+          summary: "What customers see. The website and the app talk to the same API.",
+        },
+        api: {
+          title: "API",
+          summary: "Sign-in, permissions and core features, handled in one place.",
+        },
+        worker: {
+          title: "Background jobs",
+          summary: "Long AI tasks and scheduled work run separately, so screens never wait.",
+        },
+        data: {
+          title: "Data",
+          summary: "The database, cache and file storage hold the state of the service.",
+        },
+      },
+    },
+    multicloud: {
+      heading: "Multi-cloud delivery with zero downtime and minimal cost",
+      body: "You are not locked to one cloud. Choose by the credits you hold, your budget or your compliance rules, and the same blueprint deploys there.",
+      stageAria: "3D model of a gateway and two server wings, showing zero-downtime rollout and cost scaling",
+      cloudListAria: "Choose a cloud to deploy to",
+      modeListAria: "Choose a deployment view",
+      clouds: {
+        aws: "If you hold AWS credits or already run on AWS, it deploys straight onto that account.",
+        gcp: "Servers scale down to the minimum when traffic is low, and the bill falls with them.",
+        azure: "Runs on your Azure credits and the accounts your company already uses.",
+        private: "Runs on the generous free tier of OCI or on a single server, at the lowest fixed cost.",
+      },
+      modes: {
+        rollout: {
+          label: "Zero-downtime deploys",
+          detail: "Traffic moves only after the new version passes its health checks. If anything looks off, it rolls back at once.",
+          action: "Roll back to the previous version",
+        },
+        elastic: {
+          label: "Minimal-cost design",
+          detail: "Idle cost stays near zero at launch, and capacity grows only when real traffic arrives.",
+          action: "Send a traffic surge",
+        },
+      },
+    },
+    security: {
+      heading: "Six layers of security, from the main gate to your front door",
+      lead: "Like entering an apartment building, a request passes six checkpoints before it reaches your data.",
+      stageAria: "3D security model that travels from the approach of an apartment estate to your front door and the management office",
+      listAria: "Choose a security checkpoint",
+      pillars: {
+        https: {
+          title: "HTTPS",
+          place: "Private encrypted passage",
+          detail: "Everything in transit is encrypted, so no one outside can read it.",
+        },
+        waf: {
+          title: "WAF",
+          place: "Main gate security desk",
+          detail: "Suspicious requests and automated attacks are turned away at the gate.",
+        },
+        firewall: {
+          title: "Firewall",
+          place: "Perimeter wall",
+          detail: "There is no way in except the approved gate, and internal systems stay sealed off.",
+        },
+        access: {
+          title: "Access control",
+          place: "Building entrance",
+          detail: "Only users who have proven who they are get inside.",
+        },
+        authorization: {
+          title: "Authorization",
+          place: "Elevator · your front door",
+          detail: "Once inside, only your floor and your door open. Other people's data stays out of reach.",
+        },
+        observability: {
+          title: "Monitoring",
+          place: "Management office",
+          detail: "Every entry is watched around the clock, and anything unusual raises an alert at once.",
+        },
+      },
+    },
+    closingCta: "Discuss architecture & security",
   },
   numbers: {
     heading: "FIRST FLUKE, proven in numbers",

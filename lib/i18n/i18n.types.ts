@@ -1,4 +1,10 @@
 import type { ActiveProductId } from "@/lib/contact/products";
+import type {
+  ArchitectureLayerId,
+  CloudTargetId,
+  DeployViewMode,
+  SecurityPillarId,
+} from "@/lib/architecture.constants";
 
 export const LOCALES = ["ko", "en", "ja"] as const;
 
@@ -21,11 +27,63 @@ export interface AgentCopy {
 export interface NavItemsCopy {
   about: string;
   engineering: string;
+  architecture: string;
   solutions: string;
   buildService: string;
   buildWebsite: string;
   team: string;
   contact: string;
+}
+
+export interface ArchitectureLayerCopy {
+  title: string;
+  summary: string;
+}
+
+export interface DeployModeCopy {
+  label: string;
+  detail: string;
+  /** Button that replays the mode's moment in the 3D scene. */
+  action: string;
+}
+
+export interface SecurityPillarCopy {
+  /** The security term: HTTPS, WAF, firewall and so on. */
+  title: string;
+  /** The place in the apartment estate that stands for it. */
+  place: string;
+  detail: string;
+}
+
+export interface ArchitectureCopy {
+  heading: string;
+  introLead: string;
+  introStrong: string;
+  introTail: string;
+  ctaRepo: string;
+  pavilion: {
+    stageAria: string;
+    listAria: string;
+    layers: Record<ArchitectureLayerId, ArchitectureLayerCopy>;
+  };
+  multicloud: {
+    heading: string;
+    body: string;
+    stageAria: string;
+    cloudListAria: string;
+    modeListAria: string;
+    /** One sentence on when each deployment target fits. */
+    clouds: Record<CloudTargetId, string>;
+    modes: Record<DeployViewMode, DeployModeCopy>;
+  };
+  security: {
+    heading: string;
+    lead: string;
+    stageAria: string;
+    listAria: string;
+    pillars: Record<SecurityPillarId, SecurityPillarCopy>;
+  };
+  closingCta: string;
 }
 
 export type FigureId = "founders" | "products" | "stars" | "downloads" | "searchCase";
@@ -146,6 +204,7 @@ export interface Dictionary {
     /** Final state label once QA has reviewed the request. */
     doneLabel: string;
   };
+  architecture: ArchitectureCopy;
   numbers: {
     heading: string;
     intro: string;

@@ -40,16 +40,18 @@ Japanese `/ja/`, privacy pages). Written with the oma-design skill during the
      `홈페이지 구축` are two entries in their own group (`함께 구축` in the
      phone menu), each with its own section. The owner's draft labels are
      used as written.
-  3. Ordering: hero, brand ticker, about, numbers, engineering story, products,
-     product guide, service build, website build (with the search charts),
-     team, contact.
+  3. Ordering: hero, brand ticker, about, numbers, engineering story,
+     architecture (the fullstack-starter pavilion, the multi-cloud campus and
+     the pinned security walkthrough, three 3D maquettes), products, product
+     guide, service build, website build (with the search charts), team,
+     contact.
 
 ## 1. Visual Theme & Atmosphere
 
 A night sea in the brand's greens. Deep-water sections (hero, numbers, the
-oh-my-agent panel, contact, footer) alternate with paper-light reading sections
-(about, products, guide, builds, team) so the page has a rhythm of dark
-moments and calm reading. Motion explains things: the clover turns and sinks,
+oh-my-agent panel, architecture, contact, footer) alternate with paper-light
+reading sections (about, products, guide, builds, team) so the page has a rhythm
+of dark moments and calm reading. Motion explains things: the clover turns and sinks,
 a request travels through the agents, one product at a time comes into focus,
 numbers count up, bars rise. Everything readable is HTML; the canvas only
 draws the scene.
@@ -83,6 +85,11 @@ with search-visibility charts.
 No translucent white table grids: cards on dark are solid `Deep`, chart
 baselines are solid Forest.
 
+The 3D maquettes add two colours that exist only inside the canvas: lamp
+light `#ffd9a0` for the lobby and the visitor's own front door (the one warm
+note, so "home" reads at a glance), and `#ff7a3d` for a request that is turned
+away. Neither is used for text or interface.
+
 ## 3. Typography Rules
 
 Operating-system fonts only; no web fonts are loaded.
@@ -111,9 +118,9 @@ Operating-system fonts only; no web fonts are loaded.
 
 - **Header** (`site-header.tsx`): fixed, 64px (72px from md). Transparent over
   the hero, Abyss at 92% with blur after 24px of scroll. From 1280px: inline
-  menu in four groups separated by 1px rules: 소개 · 엔지니어링 | 솔루션 |
-  서비스 구축 · 홈페이지 구축 | 팀, then language and `문의하기` (inverse
-  button). Below 1280px: a 44px menu button opens a full-screen dialog
+  menu in four groups separated by 1px rules: 소개 · 엔지니어링 · 아키텍처 |
+  솔루션 | 서비스 구축 · 홈페이지 구축 | 팀, then language and `문의하기`
+  (inverse button). Below 1280px: a 44px menu button opens a full-screen dialog
   (`role="dialog"`, `aria-modal`, focus moves to close, Tab trapped, Escape
   closes and returns focus, Lenis paused) with group headings 직접 운영 and
   함께 구축. The current section gets `aria-current="location"`. A skip link
@@ -146,6 +153,51 @@ Operating-system fonts only; no web fonts are loaded.
   illustrative output; a result bar at the end. The section closes with a
   two-line statement on the team's AI-native development workflow (no
   feature cards).
+- **Architecture, multi-cloud & security** (`architecture-section.tsx` with
+  `architecture-pavilion-band.tsx`, `multicloud-campus-band.tsx` and
+  `security-walkthrough.tsx`; scenes in `lib/architecture-pavilion.scene.ts`,
+  `lib/multicloud-campus.scene.ts`, `lib/security-walkthrough.scene.ts` with
+  its model in `lib/security-estate.geometry.ts`). Abyss ground, solid Deep
+  containers, Deep line dividers. The three scenes are night-time
+  architectural maquettes that explain the structure, so the copy beside them
+  stays at one title and one or two plain sentences: no stack names, version
+  numbers or service lists.
+  - **The maquette kit** (`lib/maquette.stage.ts`, `.geometry.ts`,
+    `.materials.ts`): one filmic renderer (ACES), a studio reflection
+    environment made in code (PMREM), multisampled scene pass, bloom on lamps
+    only, fog into Abyss, one shadow map. Forms are chamfered slabs, extruded
+    profiles, arches, lathe-turned pieces, mullions and louvres, never bare
+    boxes or planes. Materials: cast stone with joints drawn in world space,
+    anodised metal, glass that keeps its reflections, lit lines brighter than
+    white. Light that travels (requests, sightlines) is a shader on a tube.
+  - **Off the page's thread** (`webgl-stage-canvas.tsx`,
+    `lib/connect-maquette-scene.ts`, `lib/maquette.worker.ts`,
+    `lib/load-maquette-scene.ts`): one Web Worker builds and draws all three
+    maquettes on canvases handed over with `transferControlToOffscreen`, so
+    scrolling never waits on a scene. A scene is built in an idle moment
+    1400px before it shows, its shaders are compiled in the background and it
+    is brought up a few meshes a frame on the still-hidden canvas. Where a
+    browser cannot draw WebGL 2 in a worker, or the worker fails, the page
+    draws the same scene itself. Rendering pauses off screen.
+  - **Pavilion** (fullstack-starter): a four-floor cutaway on one plinth, web
+    and mobile, API, background jobs, data, joined by a spine of light, with
+    the outline of a next floor above it. The list beside it lights one floor
+    and brings the camera to it.
+  - **Campus** (multi-cloud): an edge gateway ring, two wings of server halls
+    and a bridge of light to each. `무중단 배포` plays a rollout (start up,
+    health check, hand traffic over, stand down) and can be rolled back;
+    `최소비용 설계` folds halls into the deck as traffic falls. The four tabs
+    (AWS, GCP, Azure, OCI · VM) change the hall count, bridge height and tint.
+  - **Security walkthrough**: a 560svh track with a pinned stage. Scrolling
+    carries the camera along one spline from outside an apartment estate to
+    the visitor's own front door, then up to the management office:
+    HTTPS (the glass-vaulted approach), WAF (main gate, guard house, barrier),
+    firewall (perimeter wall, sealed plant compound), access control (lobby
+    doors and card reader), authorization (lift to one floor, one front door)
+    and monitoring (control room and its sightlines). The list of six stops
+    names the term and its place, opens the current one to show its sentence,
+    and jumps to any stop on click. `lib/security-journey.constants.ts` holds
+    the scroll timing both the list and the camera read.
 - **Product panel** (`product-showcase-panel.tsx`): white, radius 28px; icon
   beside the name and category (no status badge, no position counter),
   tagline, three features, the external
@@ -175,13 +227,18 @@ Operating-system fonts only; no web fonts are loaded.
 - `--shadow-card` for light cards, `--shadow-panel` for the large panels and
   the contact form.
 - Fixed layers: header z-50, phone menu z-60, skip link z-70, back-to-top z-40.
-- Sticky layers: the oh-my-agent stage and the Solutions stack, inside their
-  own sections only.
+- Sticky layers: the oh-my-agent stage, the security walkthrough stage and
+  the Solutions stack, inside their own sections only.
 
 ## 7. Do's and Don'ts
 
-- Do keep every heading, product description and number in the HTML. The
-  canvas draws only the sea, sky and clover.
+- Do keep every heading, product description and number in the HTML. A
+  canvas draws only its scene (the hero's sea, sky and clover; the three
+  architecture maquettes), never words.
+- Don't list technologies under an architecture, cloud or security item
+  (owner: "기술을 장황하게 적어낸것도 이상하고"). Say what it does for the
+  customer in one or two short sentences and let the model show the rest.
+- Do write `개발 워크플로우`, never `개발 흐름`.
 - Do give every figure its source and period. Only publicly checkable values
   (`lib/site-figures.constants.ts`, `lib/medi24-search-case.constants.ts`).
 - Do title the search charts as the owner wrote them ("퍼스트플루크가 만든
@@ -193,7 +250,10 @@ Operating-system fonts only; no web fonts are loaded.
 - Do describe 서비스 구축 with what the company demonstrably runs (its five
   products, oh-my-agent, the founders who chose it in 모두의 창업); never invent customer cases.
 - Don't add a reduced-motion switch, a static fallback or a lite page; tune
-  cost instead (phones: pixel ratio 1.5, 13.7k sea points, no MSAA).
+  cost instead (hero on phones: pixel ratio 1.5, 13.7k sea points, no MSAA;
+  maquettes: built and drawn in a worker, pixel ratio capped at 2 and stepped
+  down if frames run slow, lighter anti-aliasing and shadow maps on phones,
+  paused off screen).
 - Keep the four leaf outlines intact. As the mark sinks, it darkens and
   fades across a moving waterline.
 - Don't put inline `opacity:0` on server-rendered content in `main`;
@@ -209,6 +269,11 @@ Operating-system fonts only; no web fonts are loaded.
   sits over the sky and the clover low in the frame, clear of the buttons.
 - oh-my-agent story: the narrative column shows from 1024px; phones keep the
   panel; the numbered rail shows the step.
+- Security walkthrough: from 1024px the scene fills the right two thirds of
+  the pinned screen and fades into the list of six stops on the left; below
+  that the scene takes the top of the screen, with a six-part progress bar and
+  the current stop's caption under it. The scene keeps the same width of view
+  on a phone as on a desktop.
 - Solutions stack: panels pin under the header; a panel taller than the screen
   pins once its foot is visible, so its link is reachable.
 - Charts: 4 columns from 1024px, 2 columns below.
