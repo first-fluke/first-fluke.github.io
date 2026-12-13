@@ -36,6 +36,7 @@ function makeEnv(overrides: Record<string, unknown> = {}) {
       SUPPORT_INGEST_SECRET: "test-ingest-secret",
       RESEND_API_KEY: "re_fake",
       TURNSTILE_SECRET_KEY: undefined, // grace skip
+      HONEYPOT_TARPIT_MAX_MS: "0",
       DEAD_LETTER,
       RATE_LIMIT_BURST: { limit: vi.fn(async () => ({ success: true })) } as unknown as RateLimit,
       CONTACT_LIMITS: { getByName: () => ({ fetch: async () => new Response(null) }) },
@@ -100,13 +101,19 @@ describe("Worker integration — fetch handler", () => {
     expect((await worker.fetch(req, makeEnv().env, mockCtx)).status).toBe(200);
   });
 
-  it.each([undefined, "bad-token"])("blocks a missing or rejected Turnstile token (%s)", async (turnstileToken) => {
+  // Honeypot: a failed challenge gets the normal success body (fake accept)
+  // and is never forwarded — the only outbound call is siteverify itself.
+  it.each([undefined, "bad-token"])("fake-accepts a missing or rejected Turnstile token (%s)", async (turnstileToken) => {
     const verify = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ success: false }));
     const { env, DEAD_LETTER } = makeEnv({ TURNSTILE_SECRET_KEY: "test" });
     const req = makeRequest({ ...validBody, turnstileToken });
-    expect((await worker.fetch(req, env, mockCtx)).status).toBe(401);
+    const res = await worker.fetch(req, env, mockCtx);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
     expect(verify).toHaveBeenCalledTimes(turnstileToken ? 1 : 0);
-    expect(env.RATE_LIMIT_BURST.limit).not.toHaveBeenCalled();
+    // Only the honeypot's own "hp:" limiter keys — the contact limit never runs.
+    const keys = vi.mocked(env.RATE_LIMIT_BURST.limit).mock.calls.map(([arg]) => (arg as { key: string }).key);
+    expect(keys.every((key) => key.startsWith("hp:"))).toBe(true);
     expect(DEAD_LETTER.put).not.toHaveBeenCalled();
   });
 

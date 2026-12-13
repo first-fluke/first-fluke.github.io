@@ -7,6 +7,40 @@ compatibility_date = "2025-05-01"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
+# Honeypot decoys on the public site (keep in step with DECOYS in
+# src/honeypot/decoys.ts). Only these scanner paths reach this Worker; every
+# other firstfluke.com request still goes straight to GitHub Pages, and the
+# Worker passes through anything else that arrives on these hosts.
+# workers_dev stays true: the contact form posts to workers.dev.
+routes = [
+  { pattern = "firstfluke.com/.env*", zone_name = "firstfluke.com" },
+  { pattern = "firstfluke.com/.git/*", zone_name = "firstfluke.com" },
+  { pattern = "firstfluke.com/wp-login.php*", zone_name = "firstfluke.com" },
+  { pattern = "firstfluke.com/wp-admin*", zone_name = "firstfluke.com" },
+  { pattern = "firstfluke.com/xmlrpc.php*", zone_name = "firstfluke.com" },
+  { pattern = "firstfluke.com/backup.zip*", zone_name = "firstfluke.com" },
+  { pattern = "firstfluke.com/db.sql*", zone_name = "firstfluke.com" },
+  { pattern = "firstfluke.com/config.json*", zone_name = "firstfluke.com" },
+  { pattern = "firstfluke.com/openapi.json*", zone_name = "firstfluke.com" },
+  { pattern = "firstfluke.com/docs*", zone_name = "firstfluke.com" },
+  { pattern = "firstfluke.com/api*", zone_name = "firstfluke.com" },
+  { pattern = "firstfluke.com/admin*", zone_name = "firstfluke.com" },
+  { pattern = "firstfluke.com/phpmyadmin*", zone_name = "firstfluke.com" },
+  { pattern = "www.firstfluke.com/.env*", zone_name = "firstfluke.com" },
+  { pattern = "www.firstfluke.com/.git/*", zone_name = "firstfluke.com" },
+  { pattern = "www.firstfluke.com/wp-login.php*", zone_name = "firstfluke.com" },
+  { pattern = "www.firstfluke.com/wp-admin*", zone_name = "firstfluke.com" },
+  { pattern = "www.firstfluke.com/xmlrpc.php*", zone_name = "firstfluke.com" },
+  { pattern = "www.firstfluke.com/backup.zip*", zone_name = "firstfluke.com" },
+  { pattern = "www.firstfluke.com/db.sql*", zone_name = "firstfluke.com" },
+  { pattern = "www.firstfluke.com/config.json*", zone_name = "firstfluke.com" },
+  { pattern = "www.firstfluke.com/openapi.json*", zone_name = "firstfluke.com" },
+  { pattern = "www.firstfluke.com/docs*", zone_name = "firstfluke.com" },
+  { pattern = "www.firstfluke.com/api*", zone_name = "firstfluke.com" },
+  { pattern = "www.firstfluke.com/admin*", zone_name = "firstfluke.com" },
+  { pattern = "www.firstfluke.com/phpmyadmin*", zone_name = "firstfluke.com" },
+]
+
 [observability.logs]
 enabled = true
 invocation_logs = false
@@ -16,9 +50,14 @@ ALLOWED_ORIGINS = "https://firstfluke.com,https://www.firstfluke.com"
 RESEND_FROM = "FIRST FLUKE <contact@mail.firstfluke.com>"
 # design 013 Phase 4 — dahaejo platform ingest sink (authoritative row + issue).
 INGEST_API_URL = "https://haejo-api.firstfluke.com/v1/support/inquiries"
+# Upper bound (ms) of the honeypot tarpit on decoy paths.
+HONEYPOT_TARPIT_MAX_MS = "8000"
 # Set via `wrangler secret put` (PII / not committed):
 #   OPS_ALERT_TO           — operator inbox for 24h dead-letter alerts
 #   SUPPORT_INGEST_SECRET  — X-Internal-Secret for the ingest API (Phase 4)
+#   SECURITY_ALERTS_DISCORD_WEBHOOK_URL — honeypot cards to #security-alerts
+#   HONEYPOT_ALLOW_IPS     — (optional) exempt IPs, comma separated
+#   HONEYPOT_SIGNING_KEY   — (optional) canary/PoW key; else derived from SUPPORT_INGEST_SECRET
 
 [[kv_namespaces]]
 binding = "DEAD_LETTER"

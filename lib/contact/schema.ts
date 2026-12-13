@@ -4,6 +4,7 @@ import {
   literal,
   maxLength,
   minLength,
+  number,
   object,
   optional,
   refine,
@@ -45,6 +46,9 @@ export function createContactFormSchema(messages: ContactFormMessages) {
     // Honeypot: accept any value at schema layer; the route handler silently drops
     // submissions where this is non-empty so bots can't tell they were caught.
     _hp: optional(string()),
+    // Milliseconds the form was on screen before submit; the Worker treats a
+    // near-instant submit as a bot.
+    _t: optional(number()),
   });
 }
 

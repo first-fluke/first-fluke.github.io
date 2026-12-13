@@ -2,12 +2,18 @@
  * firstfluke-contact Worker — T-12 Integration Tier
  *
  * Pipeline (in order):
+ *   0. Decoy paths (/.env, /.git/…, /wp-login.php, /admin …) → honeypot
+ *      (src/honeypot): canary-laden fakes, PoW wall, tarpit, temporary block,
+ *      Discord #security-alerts. On firstfluke.com only these paths are routed
+ *      here; every other site request stays on GitHub Pages.
  *   1. CORS preflight
  *   2. Method guard (POST only)
  *   3. JSON parse
- *   4. Zod schema validation
- *   5. Honeypot drop
- *   6. Turnstile verification
+ *   4. Bot screen (hidden field, too-fast submit, probe address, attacker
+ *      markers, canary, blocked/repeat IP or payload, Turnstile failure) →
+ *      the normal success response, never forwarded (fake accept)
+ *   5. Zod schema validation
+ *   6. Turnstile verification result (siteverify outage → 401)
  *   7. Rate-limit check
  *   8. POST to the dahaejo ingest API (3 attempts, exp backoff) + KV
  *      dead-letter fallback (design 013 Phase 4 — the API owns the
@@ -19,12 +25,17 @@
 
 import type { Env } from "./env";
 import { ContactFormSchema } from "./schema";
-import { verifyTurnstile } from "./turnstile";
 export { ContactLimits } from "./ratelimit";
 import { checkRateLimit } from "./ratelimit";
 import { postInquiry } from "./api-sink";
 import { PRODUCT_LABELS } from "../../lib/contact/products";
 import type { ProductId } from "../../lib/contact/products";
+import { matchDecoy } from "./honeypot/decoys";
+import { handleDecoy } from "./honeypot/handler";
+import { fakeAccept, screenContact } from "./honeypot/contact";
+
+// Hosts whose zone routes send only decoy paths to this Worker.
+const SITE_HOSTS = new Set(["firstfluke.com", "www.firstfluke.com"]);
 
 // ─── CORS ─────────────────────────────────────────────────────────────────────
 
@@ -312,8 +323,20 @@ export default {
   async fetch(
     request: Request,
     env: Env,
-    _ctx: ExecutionContext,
+    ctx: ExecutionContext,
   ): Promise<Response> {
+    // ── 0. Honeypot decoys ──────────────────────────────────────────────────
+    const url = new URL(request.url);
+    const decoy = matchDecoy(url.pathname);
+    if (decoy) {
+      return handleDecoy(request, env, ctx, decoy, url);
+    }
+    // Zone routes only cover decoy paths; anything else on the site host goes
+    // straight back to the origin (GitHub Pages) untouched.
+    if (SITE_HOSTS.has(url.hostname)) {
+      return fetch(request);
+    }
+
     const origin = request.headers.get("Origin");
     const allowList = (env.ALLOWED_ORIGINS ?? "")
       .split(",")
@@ -345,14 +368,26 @@ export default {
     }
 
     // ── 3. JSON parse ───────────────────────────────────────────────────────
+    let bodyText: string;
     let raw: unknown;
     try {
-      raw = await request.json();
+      bodyText = await request.text();
+      raw = JSON.parse(bodyText);
     } catch {
       return json({ ok: false, error: "validation", fields: {} }, 400, cors);
     }
 
-    // ── 4. Zod schema validation ────────────────────────────────────────────
+    const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+
+    // ── 4. Bot screen → fake accept (same 200 as a real submission) ─────────
+    const screen = await screenContact(env, request, raw, bodyText, ip);
+    if (screen.bot) {
+      return fakeAccept(env, ctx, request, url, raw, screen, requestId, () =>
+        json({ ok: true }, 200, cors),
+      );
+    }
+
+    // ── 5. Zod schema validation ────────────────────────────────────────────
     const parsed = ContactFormSchema.safeParse(raw);
     if (!parsed.success) {
       return json(
@@ -366,14 +401,7 @@ export default {
       );
     }
 
-    const { email, message, product, turnstileToken, _hp } = parsed.data;
-
-    // ── 5. Honeypot drop ────────────────────────────────────────────────────
-    if (_hp && _hp.length > 0) {
-      return json({ ok: true }, 200, cors);
-    }
-
-    const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+    const { email, message, product } = parsed.data;
 
     const [emailHash, ipHash] = await Promise.all([
       sha256Hex(email).then((h) => h.slice(0, 12)),
@@ -389,9 +417,9 @@ export default {
       ipHash,
     });
 
-    // ── 6. Turnstile verification ───────────────────────────────────────────
-    const tsResult = await verifyTurnstile(env, turnstileToken, ip);
-    if (!tsResult.ok) {
+    // ── 6. Turnstile verification (verified in the screen; only a siteverify
+    //       outage reaches here, and the visitor can retry) ──────────────────
+    if (!screen.turnstile.ok) {
       return json({ ok: false, error: "turnstile_failed" }, 401, cors);
     }
 

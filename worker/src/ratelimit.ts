@@ -1,4 +1,5 @@
 import type { Env } from "./env";
+import { handleLedgerRequest, pruneLedger, type LedgerStorage } from "./honeypot/ledger";
 
 type Hit = { ipHash: string; at: number };
 const minute = 60_000;
@@ -11,6 +12,12 @@ export class ContactLimits {
   constructor(private readonly state: DurableObjectState) {}
 
   async fetch(request: Request): Promise<Response> {
+    // Honeypot ledger objects share this class (named "hp:*"), so the
+    // honeypot needs no new class or migration.
+    const { pathname } = new URL(request.url);
+    if (pathname.startsWith("/hp/")) {
+      return handleLedgerRequest(this.state.storage as unknown as LedgerStorage, pathname, request);
+    }
     const ipHash = await request.text();
     const storage = this.state.storage;
     const allowed = await storage.transaction(async (txn) => {
@@ -38,6 +45,7 @@ export class ContactLimits {
       const latest = hits?.at(-1);
       if (latest && latest.at + day <= Date.now()) await txn.delete("hits");
     });
+    await pruneLedger(storage as unknown as LedgerStorage);
   }
 }
 

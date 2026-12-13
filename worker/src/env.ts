@@ -14,6 +14,13 @@ export interface Env {
   SUPPORT_INGEST_SECRET: string;
   RESEND_API_KEY: string;
   TURNSTILE_SECRET_KEY?: string;
+  // Honeypot (see SECRETS.md): #security-alerts webhook, optional dedicated
+  // canary/PoW signing key, and exempt IPs (office) — all secrets.
+  SECURITY_ALERTS_DISCORD_WEBHOOK_URL?: string;
+  HONEYPOT_SIGNING_KEY?: string;
+  HONEYPOT_ALLOW_IPS?: string;
+  // [vars] upper bound of the decoy tarpit delay in ms (default 8000).
+  HONEYPOT_TARPIT_MAX_MS?: string;
 
   // KV namespaces
   DEAD_LETTER: KVNamespace;

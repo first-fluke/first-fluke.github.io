@@ -26,6 +26,9 @@
 | `OPS_ALERT_TO` | **필수** | dead-letter 24h 임계 알람을 받을 운영자 이메일 (PII이므로 vars가 아닌 secret) |
 | `RESEND_API_KEY` | **필수** | Resend API Key (`re_...`). `firstfluke-ops-alert` 전용 키, Sending access만 부여. 미설정 시 dead-letter 알람만 스킵되고 본 파이프라인은 정상 동작 |
 | `TURNSTILE_SECRET_KEY` | 선택 | Cloudflare Turnstile site secret. 미설정 시 검증을 grace skip하고 `console.warn` 1회 출력 (개발·스테이징 환경용) |
+| `SECURITY_ALERTS_DISCORD_WEBHOOK_URL` | 허니팟 필수 | dahaejo와 같은 Discord #security-alerts 웹훅. 미설정 시 허니팟은 동작하고 카드만 보내지 않는다 |
+| `HONEYPOT_ALLOW_IPS` | 선택 | 점수·차단에서 빼는 IP(사무실 등), 쉼표 구분. 카드는 `[허용 IP]`로 계속 온다 |
+| `HONEYPOT_SIGNING_KEY` | 선택 | 카나리·PoW 서명 키. 미설정 시 `SUPPORT_INGEST_SECRET`에서 도메인 분리로 파생한다 |
 
 ---
 
@@ -51,6 +54,25 @@ id = "<DEAD_LETTER_KV_ID>"
 - `CONTACT_LIMITS`는 전 지역과 제품이 공유하는 SQLite Durable Object다. 배포 시 `contact-limits-v1` 마이그레이션을 포함한다. 최근 1분과 24시간 동안 IP당 각각 3건, 10건을 허용하고 전체 합계는 최근 1분에 10건, 1시간에 40건으로 제한한다.
 - IP는 `CF-Connecting-IP`만 읽는다. 기존 API와 같은 SHA-256 앞 12자리와 시각을 저장하고 24시간이 지난 기록은 다음 요청 또는 유휴 알람에서 지운다. 기존 KV의 평문 IP 카운터는 기존 TTL에 따라 만료된다.
 - Workers Logs의 `[contact] POST`에서 국가와 ASN을 확인하고 `requestId`로 처리 기록과 연결한다.
+
+---
+
+## 4.5 허니팟 (`src/honeypot/`)
+
+- **미끼 경로**: `/.env*`, `/.git/*`, `/wp-login.php`, `/wp-admin`, `/xmlrpc.php`, `/backup.zip`, `/db.sql`, `/config.json`, `/openapi.json`, `/docs`, `/api`, `/admin`, `/phpmyadmin`. workers.dev에서는 모든 경로가, firstfluke.com·www에서는 `wrangler.toml`의 `routes`에 적힌 이 경로만 Worker로 온다. 나머지 사이트 요청은 GitHub Pages로 바로 간다.
+- **가짜 응답과 카나리**: `.env`·`.git/config`·`db.sql`·`config.json`·`/docs`·`backup.zip`에 요청 IP 전용 카나리(`ffk_live_…`, `cn_…`)를 심는다. 카나리가 헤더(Basic 포함)·URL·본문·문의 폼에 다시 나타나면 발급 IP와 함께 즉시 카드를 보낸다.
+- **PoW**: `/admin`·`/docs`·`/backup.zip`·`/phpmyadmin`은 브라우저가 SHA-256 16비트 퍼즐(약 6.5만 회)을 풀어야 열린다. 풀이 시간·해시율·webdriver 등 텔레메트리를 카드에 싣는다.
+- **점수·지연·차단**: IP별 기록은 `CONTACT_LIMITS` 클래스의 `hp:<키드 IP 태그>` 객체에 둔다(새 클래스·마이그레이션 없음, 7일 보관). 민감 미끼 30점, 정찰 10~20점, 카나리 재사용 100점이고 시간당 10점씩 줄어든다. 100점이면 2시간 차단(재차단마다 2배, 최대 24시간)되고 차단 중 미끼는 403, 문의는 가짜 접수가 된다. 미끼 응답은 점수에 비례해 최대 `HONEYPOT_TARPIT_MAX_MS`(기본 8초) 지연된다. 기록 쓰기는 `RATE_LIMIT_BURST`의 `hp:ip:*` 키로 IP당 분당 5회로 제한한다.
+- **문의 폼 봇 판정**: 숨은 칸(`_hp`), 2.5초 미만 제출(`_t`), 사이트 폼이 막는 탐색용 주소, 공격자 표식(`qa-probe`, `qm12345`, 이메일 끝 유닉스 시각), 카나리, 차단·반복 IP, 다른 IP에서 걸린 같은 문구, Turnstile 실패. 하나라도 걸리면 정상과 같은 `200 {"ok":true}`를 주고 dahaejo로 넘기지 않는다. siteverify 장애는 봇으로 보지 않고 기존처럼 401이다.
+- **Discord 카드**: 처음 보는 IP, 미끼 적중, 가짜 접수, 차단, 카나리 재사용, PoW 풀이, 자격증명 시도. 같은 IP의 일반 카드는 5분에 1장으로 묶고 생략 건수를 적는다. 일반 카드는 엣지당 분당 5장(`hp:discord`)까지만 보낸다.
+
+### 차단 해제
+
+1. 즉시: `HONEYPOT_ALLOW_IPS`에 IP를 넣는다. 다음 요청부터 점수·차단에서 빠지고 기존 차단도 풀린다.
+   ```bash
+   printf '%s' "203.0.113.10" | env -u CLOUDFLARE_API_TOKEN npx wrangler secret put HONEYPOT_ALLOW_IPS
+   ```
+2. 기다리기: 차단은 2시간 뒤 저절로 풀리고, 점수는 시간당 10점씩 줄어든다.
 
 ---
 
@@ -91,6 +113,8 @@ wrangler secret put OPS_ALERT_TO
 wrangler secret put RESEND_API_KEY
 # Pages에 NEXT_PUBLIC_TURNSTILE_SITE_KEY를 반영한 후에만 실행
 wrangler secret put TURNSTILE_SECRET_KEY
+# 허니팟 카드 웹훅 (dahaejo-api의 security-alerts-discord-webhook-url과 같은 값)
+wrangler secret put SECURITY_ALERTS_DISCORD_WEBHOOK_URL
 
 # 3. wrangler.toml에 vars 기입 (평문 — 시크릿 아님)
 #    ALLOWED_ORIGINS, RESEND_FROM, INGEST_API_URL
@@ -131,3 +155,14 @@ product 목록의 SSOT는 두 곳이며 **site가 API의 부분집합이어야 �
 7. GitHub Actions 저장소 변수 `NEXT_PUBLIC_CONTACT_API_URL`에 해당 URL을 설정하고 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`에 공식 도메인용 공개 키를 설정해 Pages를 배포한다.
 8. 폼에 위젯이 표시된 후 같은 위젯의 비밀 키를 `wrangler secret put TURNSTILE_SECRET_KEY`로 등록한다. 키를 먼저 등록하면 위젯이 없는 폼은 401로 거부된다.
 9. Worker 디렉터리에서 `bun run test`로 모의 요청을 검증한다. 운영 수신은 Workers Logs와 어드민 콘솔에서 확인한다.
+
+---
+
+## 10. 롤백
+
+허니팟은 Durable Object 마이그레이션을 추가하지 않으므로 `wrangler rollback`으로 이전 버전에 돌아갈 수 있다. 다만 `routes`는 버전에 묶이지 않아 롤백 뒤에도 남는다. 이전 코드는 미끼 경로 GET에 405를 주므로, 완전히 되돌리려면 대시보드 Workers → firstfluke-contact → Settings → Domains & Routes에서 firstfluke.com 경로 26개를 지운다.
+
+```bash
+env -u CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID=55871c9e7f56e9d62be4bf4186c55a14 \
+  npx wrangler rollback <이전 버전 ID> --message "rollback honeypot"
+```
