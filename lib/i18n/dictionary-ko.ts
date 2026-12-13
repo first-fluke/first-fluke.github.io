@@ -13,6 +13,7 @@ export const DICTIONARY_KO: Dictionary = {
     skipToContent: "본문으로 건너뛰기",
     menuOpen: "메뉴 열기",
     menuClose: "메뉴 닫기",
+    mobileContact: "문의",
     groupRun: "직접 운영",
     groupBuild: "함께 구축",
     items: {
@@ -109,14 +110,14 @@ export const DICTIONARY_KO: Dictionary = {
       },
     },
     multicloud: {
-      heading: "멀티클라우드 무중단 배포와 최소비용 설계",
+      headingLines: ["멀티클라우드", "무중단 배포와 최소비용 설계"],
       body: "어느 클라우드에도 묶이지 않습니다. 보유 크레딧과 예산, 규제 요건에 맞춰 고르면 같은 설계도로 배포합니다.",
       stageAria: "게이트웨이와 서버 동 두 곳으로 무중단 배포와 비용 조절을 보여 주는 3D 모형",
       cloudListAria: "배포할 클라우드 선택",
       modeListAria: "배포 방식 보기 선택",
       clouds: {
         aws: "AWS 크레딧이나 쓰던 계정이 있다면 그 위에 그대로 올립니다.",
-        gcp: "트래픽이 없을 때는 서버 수를 최소로 줄여, 비용도 함께 내려갑니다.",
+        gcp: "GCP 크레딧으로 가볍게 시작하고, 실제 트래픽만큼만 서버를 돌려 운영비를 아낍니다.",
         azure: "Azure 크레딧과 회사 계정 체계를 그대로 활용합니다.",
         private: "무료 구간이 넉넉한 OCI나 서버 한 대로, 고정비를 최소로 운영합니다.",
       },
@@ -134,7 +135,7 @@ export const DICTIONARY_KO: Dictionary = {
       },
     },
     security: {
-      heading: "정문부터 내 집 현관까지 지키는 여섯 겹 보안",
+      heading: "정문부터 내 집 현관까지 지키는 여섯 단계의 보안",
       lead: "아파트에 들어갈 때처럼, 요청은 여섯 곳을 차례로 통과해야 데이터에 닿습니다.",
       stageAria: "아파트 단지 진입로부터 내 집 현관, 관리사무실까지 차례로 들어가는 3D 보안 모형",
       listAria: "보안 단계 선택",

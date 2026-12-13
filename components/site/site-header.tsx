@@ -148,8 +148,8 @@ export function SiteHeader() {
             : "bg-transparent",
         )}
       >
-        <div className="wrap flex h-16 items-center justify-between gap-6 md:h-[72px]">
-          <Wordmark tone="light" />
+        <div className="wrap flex h-16 items-center justify-between gap-3 md:h-[72px] md:gap-6">
+          <Wordmark tone="light" className="shrink-0" />
 
           <nav aria-label={t.nav.sectionsAria} className="hidden xl:block">
             <ul className="flex items-center gap-1">
@@ -180,11 +180,37 @@ export function SiteHeader() {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center">
             <LanguageSwitcher tone="dark" size="sm" className="hidden sm:inline-flex" />
-            <LinkButton href="#contact" variant="inverse" size="sm" className="hidden h-11 px-5 md:inline-flex">
+            <LinkButton href="#contact" variant="inverse" size="sm" className="ml-2 hidden h-11 px-5 md:inline-flex">
               {label("contact")}
             </LinkButton>
+            <div
+              className={cn(
+                "grid transition-[grid-template-columns,opacity] duration-250 ease-out md:hidden",
+                scrolled
+                  ? "grid-cols-[1fr] opacity-100 sm:ml-2"
+                  : "pointer-events-none ml-0 grid-cols-[0fr] opacity-0",
+              )}
+            >
+              <div
+                className={cn(
+                  "min-w-0 overflow-hidden transition-[padding,margin] duration-250",
+                  scrolled ? "-m-1 p-1" : "m-0 p-0",
+                )}
+              >
+                <LinkButton
+                  href="#contact"
+                  variant="inverse"
+                  size="sm"
+                  aria-hidden={!scrolled}
+                  tabIndex={scrolled ? undefined : -1}
+                  className="h-11 whitespace-nowrap px-3.5 font-semibold"
+                >
+                  {t.nav.mobileContact}
+                </LinkButton>
+              </div>
+            </div>
             <button
               ref={menuButtonRef}
               type="button"
@@ -192,7 +218,7 @@ export function SiteHeader() {
               aria-controls="site-menu"
               aria-label={open ? t.nav.menuClose : t.nav.menuOpen}
               onClick={() => setOpen(true)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-on-dark)] ring-1 ring-white/20 transition-colors hover:bg-white/10 xl:hidden"
+              className="ml-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-on-dark)] ring-1 ring-white/20 transition-colors hover:bg-white/10 xl:hidden"
             >
               <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
                 <path d="M4 7h16M4 12h16M4 17h10" />

@@ -13,6 +13,7 @@ export const DICTIONARY_EN: Dictionary = {
     skipToContent: "Skip to content",
     menuOpen: "Open menu",
     menuClose: "Close menu",
+    mobileContact: "Contact",
     groupRun: "We run",
     groupBuild: "We build",
     items: {
@@ -110,14 +111,14 @@ export const DICTIONARY_EN: Dictionary = {
       },
     },
     multicloud: {
-      heading: "Multi-cloud delivery with zero downtime and minimal cost",
+      headingLines: ["Multi-cloud delivery with zero downtime and minimal cost"],
       body: "You are not locked to one cloud. Choose by the credits you hold, your budget or your compliance rules, and the same blueprint deploys there.",
       stageAria: "3D model of a gateway and two server wings, showing zero-downtime rollout and cost scaling",
       cloudListAria: "Choose a cloud to deploy to",
       modeListAria: "Choose a deployment view",
       clouds: {
         aws: "If you hold AWS credits or already run on AWS, it deploys straight onto that account.",
-        gcp: "Servers scale down to the minimum when traffic is low, and the bill falls with them.",
+        gcp: "Start light with GCP credits and keep operating costs low by scaling servers only for real traffic.",
         azure: "Runs on your Azure credits and the accounts your company already uses.",
         private: "Runs on the generous free tier of OCI or on a single server, at the lowest fixed cost.",
       },

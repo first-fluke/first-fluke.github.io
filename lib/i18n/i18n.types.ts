@@ -67,7 +67,7 @@ export interface ArchitectureCopy {
     layers: Record<ArchitectureLayerId, ArchitectureLayerCopy>;
   };
   multicloud: {
-    heading: string;
+    headingLines: readonly string[];
     body: string;
     stageAria: string;
     cloudListAria: string;
@@ -156,6 +156,8 @@ export interface Dictionary {
     skipToContent: string;
     menuOpen: string;
     menuClose: string;
+    /** Compact contact label shown beside the mobile menu trigger once scrolled. */
+    mobileContact: string;
     /** Group label for what FIRST FLUKE runs itself. */
     groupRun: string;
     /** Group label for what FIRST FLUKE builds for customers. */

@@ -13,6 +13,7 @@ export const DICTIONARY_JA: Dictionary = {
     skipToContent: "本文へスキップ",
     menuOpen: "メニューを開く",
     menuClose: "メニューを閉じる",
+    mobileContact: "お問い合わせ",
     groupRun: "自社で運営",
     groupBuild: "お客様と構築",
     items: {
@@ -110,14 +111,14 @@ export const DICTIONARY_JA: Dictionary = {
       },
     },
     multicloud: {
-      heading: "マルチクラウド無停止デプロイと最小コスト設計",
+      headingLines: ["マルチクラウド", "無停止デプロイと最小コスト設計"],
       body: "特定のクラウドに縛られません。保有クレジットや予算、規制要件に合わせて選べば、同じ設計図でそのままデプロイできます。",
       stageAria: "ゲートウェイと2棟のサーバー棟で、無停止デプロイとコスト調整を示す3Dモデル",
       cloudListAria: "デプロイ先のクラウドを選択",
       modeListAria: "デプロイ方式の表示を選択",
       clouds: {
         aws: "AWSクレジットや既存のアカウントがあれば、そのまま載せられます。",
-        gcp: "トラフィックが少ない時間はサーバー数を最小まで絞り、費用もそれに合わせて下がります。",
+        gcp: "GCPクレジットで軽やかに始め、実際のトラフィック分だけサーバーを動かして運用費を抑えます。",
         azure: "Azureクレジットと社内のアカウント体系をそのまま活用できます。",
         private: "無料枠の大きいOCIやサーバー1台で、固定費を最小に抑えて運用します。",
       },

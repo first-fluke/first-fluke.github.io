@@ -114,8 +114,13 @@ export function MulticloudCampusBand() {
   return (
     <div className="border-t border-[var(--color-deep-line)] pt-20 md:pt-24">
       <div className="grid gap-6 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16">
-        <h3 className="text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.16] font-extrabold tracking-[-0.03em] text-[var(--color-on-dark)]">
-          {copy.heading}
+        <h3 className="text-[clamp(1.625rem,3.4vw,2.75rem)] leading-[1.16] font-extrabold tracking-[-0.03em] text-[var(--color-on-dark)]">
+          {copy.headingLines.map((line, index) => (
+            <span key={line} className="block [text-wrap:balance]">
+              {index > 0 && <span className="sr-only"> </span>}
+              {line}
+            </span>
+          ))}
         </h3>
         <p className="text-[16px] leading-[1.85] text-[var(--color-on-dark-muted)] md:text-[17px]">{copy.body}</p>
       </div>
