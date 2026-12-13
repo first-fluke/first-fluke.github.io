@@ -38,7 +38,7 @@ function makeEnv(overrides: Record<string, unknown> = {}) {
       TURNSTILE_SECRET_KEY: undefined, // grace skip
       DEAD_LETTER,
       RATE_LIMIT_BURST: { limit: vi.fn(async () => ({ success: true })) } as unknown as RateLimit,
-      RATE_LIMIT_DAILY: { limit: vi.fn(async () => ({ success: true })) } as unknown as RateLimit,
+      CONTACT_LIMITS: { getByName: () => ({ fetch: async () => new Response(null) }) },
       ...overrides,
     } as unknown as Parameters<typeof worker.fetch>[1],
     DEAD_LETTER,
@@ -144,6 +144,27 @@ describe("Worker integration — fetch handler", () => {
     });
     const res = await worker.fetch(makeRequest(validBody), env, mockCtx);
     expect(res.status).toBe(429);
+  });
+
+  it.each([400, 403, 429])("does not retry or enqueue ingest %i", async (status) => {
+    const sink = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status }));
+    const { env, DEAD_LETTER } = makeEnv();
+    expect((await worker.fetch(makeRequest(validBody), env, mockCtx)).status).toBe(status);
+    expect(sink).toHaveBeenCalledOnce();
+    expect(DEAD_LETTER.put).not.toHaveBeenCalled();
+  });
+
+  it("ignores forwarded IPs and product changes for burst limits", async () => {
+    const limit = vi.fn(async () => ({ success: false }));
+    const { env } = makeEnv({ RATE_LIMIT_BURST: { limit } });
+    for (const product of ["etc", "shopzy"]) {
+      const req = makeRequest({ ...validBody, product });
+      req.headers.set("CF-Connecting-IP", "192.0.2.1");
+      req.headers.set("X-Forwarded-For", product === "etc" ? "192.0.2.2" : "192.0.2.3");
+      expect((await worker.fetch(req, env, mockCtx)).status).toBe(429);
+    }
+    expect(limit.mock.calls[0]).toEqual([{ key: "37fcff24bf62" }]);
+    expect(limit.mock.calls[1]).toEqual(limit.mock.calls[0]);
   });
 
   // A slug the form still offers but `support_products` no longer accepts

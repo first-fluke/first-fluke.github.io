@@ -17,7 +17,7 @@ function makeEnv(overrides?: Partial<Env>): Env {
     TURNSTILE_SECRET_KEY: undefined,
     DEAD_LETTER: {} as KVNamespace,
     RATE_LIMIT_BURST: {} as RateLimit,
-    RATE_LIMIT_DAILY: {} as RateLimit,
+    CONTACT_LIMITS: {} as DurableObjectNamespace,
     ...overrides,
   };
 }
