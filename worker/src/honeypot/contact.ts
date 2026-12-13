@@ -10,7 +10,7 @@ import { buildSecurityCard, clientContext, sendCard } from "./alerts";
 import { credentialText, findCanaries, type FoundCanary } from "./canary";
 import { ipTag, sha256Hex } from "./crypto";
 import { ledgerAllowed, ledgerPeek, ledgerRecord, payloadSeen } from "./ledger";
-import { isAllowlisted, maskValue, sleep, tarpitMax } from "./shared";
+import { hold, isAllowlisted, maskValue, tarpitMax } from "./shared";
 
 // Scanner markers seen against dahaejo on 2026-12-13 (qa-probe-*, qm90210 …).
 const MARKER_RE = /(?:^|[._\-\s/])(?:qa[-_](?:probe|test|scan)|qm\d{4,}|qz\d{4,})/i;
@@ -198,6 +198,6 @@ export async function fakeAccept(
   });
 
   // Roughly the latency of a real ingest round trip.
-  await sleep(Math.min(tarpitMax(env), 300 + Math.floor(Math.random() * 600)));
+  await hold(Math.min(tarpitMax(env), 300 + Math.floor(Math.random() * 600)));
   return respond();
 }

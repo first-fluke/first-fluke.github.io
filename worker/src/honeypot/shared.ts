@@ -24,6 +24,27 @@ export function sleep(ms: number): Promise<void> {
   return ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
 }
 
+// Holding a connection open is the only server-side waiting we do, so it is
+// capped per isolate: past MAX_HELD concurrent holds the response goes out at
+// once. Long waits are the client's job (PoW and Retry-After polling).
+export const MAX_HELD = 24;
+let held = 0;
+
+export async function hold(ms: number): Promise<boolean> {
+  if (ms <= 0 || held >= MAX_HELD) return false;
+  held += 1;
+  try {
+    await sleep(ms);
+  } finally {
+    held -= 1;
+  }
+  return true;
+}
+
+export function heldNow(): number {
+  return held;
+}
+
 // Exempt addresses (office, monitoring) set as a Worker secret, never in git.
 export function isAllowlisted(env: TarpitEnv, ip: string): boolean {
   return (env.HONEYPOT_ALLOW_IPS ?? "")

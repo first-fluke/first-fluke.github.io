@@ -10,7 +10,7 @@ import {
   challengeBody, displaySteps, jobOrigin, meetsDifficulty, mintJob, mintToken, parseJobPath, partialResult,
   POW_PARAM, powConfig, progressFor, stepName, ttlFor, verifySolve,
 } from "../src/honeypot/pow";
-import { summarizeBody, tarpitMs } from "../src/honeypot/shared";
+import { heldNow, hold, MAX_HELD, summarizeBody, tarpitMs } from "../src/honeypot/shared";
 import { solve } from "./support";
 
 const env = { SUPPORT_INGEST_SECRET: "unit-secret" };
@@ -186,6 +186,14 @@ describe("shared helpers", () => {
   it("masks secret-looking fields in decoy form posts", () => {
     expect(summarizeBody("log=admin&pwd=hunter2", "application/x-www-form-urlencoded"))
       .toEqual(["log=admin", "pwd=****(7자)"]);
+  });
+
+  it("holds at most MAX_HELD connections at once and releases the rest immediately", async () => {
+    const holds = Array.from({ length: MAX_HELD + 6 }, () => hold(30));
+    expect(heldNow()).toBe(MAX_HELD);
+    const results = await Promise.all(holds);
+    expect(results.filter(Boolean)).toHaveLength(MAX_HELD);
+    expect(heldNow()).toBe(0);
   });
 
   it("disables the tarpit when the max is 0", () => {

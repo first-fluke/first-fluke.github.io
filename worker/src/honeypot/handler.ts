@@ -8,7 +8,7 @@ import { ipTag } from "./crypto";
 import { decoyResponse, type Canaries, type DecoyKind, type DecoyRule } from "./decoys";
 import { ledgerAllowed, ledgerPeek, ledgerRecord, type HpCategory } from "./ledger";
 import { handleLadder } from "./ladder";
-import { isAllowlisted, readBoundedText, sleep, summarizeBody, tarpitMs } from "./shared";
+import { hold, isAllowlisted, readBoundedText, summarizeBody, tarpitMs } from "./shared";
 
 const MAX_BODY = 16_384;
 const CREDENTIAL_KINDS = new Set<DecoyKind>(["wp_login", "admin", "phpmyadmin", "xmlrpc"]);
@@ -139,6 +139,6 @@ export async function handleDecoy(
         credentialAttempt,
         canaryPresented: presented.length > 0,
       });
-  await sleep(tarpitMs(env, blocked ? null : (decision?.score ?? null)));
+  await hold(tarpitMs(env, blocked ? null : (decision?.score ?? null)));
   return response;
 }
