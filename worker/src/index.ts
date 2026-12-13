@@ -2,6 +2,10 @@
  * firstfluke-contact Worker — T-12 Integration Tier
  *
  * Pipeline (in order):
+ *   0. Decoy paths (/.env, /.git/…, /wp-login.php, /admin …) → honeypot
+ *      (src/honeypot): canary-laden fakes, PoW wall, tarpit, temporary block,
+ *      Discord #security-alerts. On firstfluke.com only these paths are routed
+ *      here; every other site request stays on GitHub Pages.
  *   1. CORS preflight
  *   2. Method guard (POST only)
  *   3. JSON parse
@@ -25,6 +29,11 @@ import { checkRateLimit } from "./ratelimit";
 import { postInquiry } from "./api-sink";
 import { PRODUCT_LABELS } from "../../lib/contact/products";
 import type { ProductId } from "../../lib/contact/products";
+import { matchDecoy } from "./honeypot/decoys";
+import { handleDecoy } from "./honeypot/handler";
+
+// Hosts whose zone routes send only decoy paths to this Worker.
+const SITE_HOSTS = new Set(["firstfluke.com", "www.firstfluke.com"]);
 
 // ─── CORS ─────────────────────────────────────────────────────────────────────
 
@@ -312,8 +321,20 @@ export default {
   async fetch(
     request: Request,
     env: Env,
-    _ctx: ExecutionContext,
+    ctx: ExecutionContext,
   ): Promise<Response> {
+    // ── 0. Honeypot decoys ──────────────────────────────────────────────────
+    const url = new URL(request.url);
+    const decoy = matchDecoy(url.pathname);
+    if (decoy) {
+      return handleDecoy(request, env, ctx, decoy, url);
+    }
+    // Zone routes only cover decoy paths; anything else on the site host goes
+    // straight back to the origin (GitHub Pages) untouched.
+    if (SITE_HOSTS.has(url.hostname)) {
+      return fetch(request);
+    }
+
     const origin = request.headers.get("Origin");
     const allowList = (env.ALLOWED_ORIGINS ?? "")
       .split(",")
