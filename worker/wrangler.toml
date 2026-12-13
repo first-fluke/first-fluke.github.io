@@ -7,6 +7,10 @@ compatibility_date = "2025-05-01"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
+[observability.logs]
+enabled = true
+invocation_logs = false
+
 [vars]
 ALLOWED_ORIGINS = "https://firstfluke.com,https://www.firstfluke.com"
 RESEND_FROM = "FIRST FLUKE <contact@mail.firstfluke.com>"
