@@ -267,7 +267,7 @@ export const DICTIONARY_KO: Dictionary = {
           "모든 수정은 자동 백업되어 언제든 롤백",
         ],
       },
-      medisupporter: {
+      medi24: {
         name: "메디24",
         tagline: "병원 상담·예약·AI 답변을 한곳에서 관리하는 서비스",
         category: "의료 · 상담",
@@ -364,7 +364,7 @@ export const DICTIONARY_KO: Dictionary = {
       "contents-haejo": "콘텐츠해줘",
       "legalize-kr": "법률검토해줘",
       shopzy: "샵지",
-      medisupporter: "메디24",
+      medi24: "메디24",
       fortunebom: "운세봄",
       etc: "기타",
     },

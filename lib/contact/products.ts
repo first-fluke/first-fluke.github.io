@@ -8,7 +8,7 @@
 
 export const PRODUCT_IDS = [
   "build",
-  "medisupporter",
+  "medi24",
   "deploy-haejo",
   "legalize-kr",
   "shopzy",
@@ -20,8 +20,8 @@ export const PRODUCT_IDS = [
 
 export type ProductId = (typeof PRODUCT_IDS)[number];
 
-// Retain registered transport IDs for existing inquiries; only active products
-// appear in the public form. Medi24 still uses the registered medisupporter ID.
+// Retain registered transport IDs for retired products; only active products
+// appear in the public form.
 export type ActiveProductId = Exclude<ProductId, "deploy-haejo" | "place-haejo">;
 export const ACTIVE_PRODUCT_IDS = PRODUCT_IDS.filter(
   (id): id is ActiveProductId => id !== "deploy-haejo" && id !== "place-haejo",
@@ -30,7 +30,7 @@ export const ACTIVE_PRODUCT_IDS = PRODUCT_IDS.filter(
 // Current Korean brand labels, independent of the API transport IDs.
 export const PRODUCT_LABELS: Record<ProductId, string> = {
   build: "구축 문의",
-  medisupporter: "메디24",
+  medi24: "메디24",
   "deploy-haejo": "배포해줘",
   "legalize-kr": "법률검토해줘",
   shopzy: "샵지",

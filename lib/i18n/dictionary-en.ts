@@ -268,7 +268,7 @@ export const DICTIONARY_EN: Dictionary = {
           "Every change is auto-backed-up and rollback-ready",
         ],
       },
-      medisupporter: {
+      medi24: {
         name: "Medi24",
         tagline: "Manage clinic inquiries, appointments, and AI-assisted replies in one place",
         category: "Healthcare · Support",
@@ -365,7 +365,7 @@ export const DICTIONARY_EN: Dictionary = {
       "contents-haejo": "Contents Haejo",
       "legalize-kr": "Legalize Haejo",
       shopzy: "Shopzy",
-      medisupporter: "Medi24",
+      medi24: "Medi24",
       fortunebom: "Fortunebom",
       etc: "Other",
     },
