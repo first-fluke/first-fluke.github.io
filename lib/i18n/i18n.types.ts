@@ -2,6 +2,7 @@ import type { ActiveProductId } from "@/lib/contact/products";
 import type {
   ArchitectureLayerId,
   CloudTargetId,
+  DeployViewMode,
   SecurityPillarId,
 } from "@/lib/architecture.constants";
 
@@ -39,8 +40,18 @@ export interface ArchitectureLayerCopy {
   summary: string;
 }
 
+export interface DeployModeCopy {
+  label: string;
+  detail: string;
+  /** Button that replays the mode's moment in the 3D scene. */
+  action: string;
+}
+
 export interface SecurityPillarCopy {
+  /** The security term: HTTPS, WAF, firewall and so on. */
   title: string;
+  /** The place in the apartment estate that stands for it. */
+  place: string;
   detail: string;
 }
 
@@ -50,9 +61,9 @@ export interface ArchitectureCopy {
   introStrong: string;
   introTail: string;
   ctaRepo: string;
-  topology: {
+  pavilion: {
     stageAria: string;
-    tabListAria: string;
+    listAria: string;
     layers: Record<ArchitectureLayerId, ArchitectureLayerCopy>;
   };
   multicloud: {
@@ -60,22 +71,14 @@ export interface ArchitectureCopy {
     body: string;
     stageAria: string;
     cloudListAria: string;
-    modeGroupAria: string;
-    modeRollout: string;
-    modeElastic: string;
-    replayRollout: string;
-    modeCaptionRollout: string;
-    modeCaptionElastic: string;
-    specLabels: {
-      compute: string;
-      dataQueue: string;
-      edgeSecurity: string;
-      cicd: string;
-    };
+    modeListAria: string;
+    /** One sentence on when each deployment target fits. */
     clouds: Record<CloudTargetId, string>;
+    modes: Record<DeployViewMode, DeployModeCopy>;
   };
   security: {
     heading: string;
+    lead: string;
     stageAria: string;
     listAria: string;
     pillars: Record<SecurityPillarId, SecurityPillarCopy>;

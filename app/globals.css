@@ -103,6 +103,12 @@ html:lang(ja) :is(h1, h2, h3, .display-2) {
   outline-color: var(--color-glow);
 }
 
+/* A row inside a clipped, rounded list keeps its focus ring inside the row. */
+.focus-inset:focus-visible {
+  outline-offset: -5px;
+  border-radius: 20px;
+}
+
 /* Lenis (smooth scrolling), from lenis/dist/lenis.css */
 html.lenis,
 html.lenis body {
@@ -293,4 +299,65 @@ html body[data-scroll-locked] {
 .oma-swap:not([data-pos="current"]) [data-draw] {
   transform: scaleX(0);
   transition-delay: 0s;
+}
+
+/* Security walkthrough: the 3D stage fades into the Abyss ground wherever it
+   meets the page, so the estate reads as part of the section, not as a framed
+   picture. Phones fade its foot into the caption; wide screens fade its left
+   edge into the list of stops, and its top and bottom into the neighbours. */
+.security-stage {
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent);
+  mask-image: linear-gradient(to bottom, #000 74%, transparent);
+}
+
+@media (min-width: 1024px) {
+  .security-stage {
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 22%),
+      linear-gradient(to bottom, transparent 4%, #000 16%, #000 88%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent, #000 22%),
+      linear-gradient(to bottom, transparent 4%, #000 16%, #000 88%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+/* The six stops. On phones every caption sits in one place under the progress
+   bar and only the current one shows. On wide screens the whole list stays on
+   view and the current stop opens to show its sentence. */
+.security-stop-detail {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  padding-top: 0.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition:
+    opacity 0.25s ease-out,
+    transform 0.5s var(--ease-out-expo);
+}
+
+.security-stops > [data-active="true"] .security-stop-detail {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.1s;
+}
+
+@media (min-width: 1024px) {
+  .security-stop-detail {
+    position: static;
+    display: grid;
+    grid-template-rows: 0fr;
+    padding-top: 0;
+    transform: none;
+    transition:
+      grid-template-rows 0.55s var(--ease-out-expo),
+      opacity 0.35s ease-out;
+  }
+
+  .security-stops > [data-active="true"] .security-stop-detail {
+    grid-template-rows: 1fr;
+  }
 }

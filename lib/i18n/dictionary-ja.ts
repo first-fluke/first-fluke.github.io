@@ -82,103 +82,93 @@ export const DICTIONARY_JA: Dictionary = {
   },
   architecture: {
     heading: "堅牢に拡張するアーキテクチャ",
-    introLead: "FIRST FLUKEがオープンソースで公開するプロダクション基盤 ",
+    introLead: "FIRST FLUKEがオープンソースで公開している ",
     introStrong: "fullstack-starter",
     introTail:
-      " の上で、Web・モバイル・API・非同期ワーカー・データ層を分離して設計します。TypeScriptとmsgspec、自動生成クライアント、Terraform IaCをつなぐAIネイティブな開発ワークフローにより、素早い立ち上げと揺るがない拡張を両立します。",
+      " は、Web・モバイル・API・バックグラウンド処理を、検証済みのひとつの設計図の上で分けて構成します。AIネイティブな開発ワークフローにより、最初のリリースは速く、拡張も安定して進められます。",
     ctaRepo: "fullstack-starterを見る",
-    topology: {
-      stageAria: "fullstack-starterの5層3Dアーキテクチャトポロジー",
-      tabListAria: "アーキテクチャ層を選択",
+    pavilion: {
+      stageAria: "fullstack-starterの4つのフロア構成を示す3D断面モデル",
+      listAria: "アーキテクチャの階層を選択",
       layers: {
-        edge: {
-          title: "エッジ・セキュリティ境界",
-          summary:
-            "HTTPS暗号化、WAF、レート制限、ファイアウォールがAPIの前段で不正なトラフィックやボットを遮断します。",
-        },
         clients: {
-          title: "Web・モバイルクライアント",
-          summary:
-            "Next.js 16・React 19のWebとFlutterアプリが、Orvalとswagger_parserで自動生成された型安全なクライアントでAPIと連携します。",
+          title: "Web・モバイル",
+          summary: "お客様が触れる画面です。Webとアプリが同じAPIを使います。",
         },
         api: {
-          title: "API・認証・権限レイヤー",
-          summary:
-            "Litestarとmsgspecによる非同期APIが、OAuth PKCE、パスキー、署名付きセッション、RBAC権限境界を一貫して検証します。",
+          title: "API",
+          summary: "ログインと権限、主要な機能をひとつの場所で処理します。",
+        },
+        worker: {
+          title: "バックグラウンド処理",
+          summary: "時間のかかるAI処理や定期ジョブを別で動かし、画面を止めません。",
         },
         data: {
-          title: "非同期ワーカー・データ層",
-          summary:
-            "負荷の高いAI処理や定期ジョブを専用ワーカーキューへ分離し、PostgreSQL 16・Redis 7・オブジェクトストレージが状態を安定して保持します。",
-        },
-        iac: {
-          title: "Terraform IaC・監視基盤",
-          summary:
-            "インフラコードとキーレスOIDCデプロイ、リアルタイムのエラー・セキュリティ・デプロイ監視が全環境を同じ基準で保ちます。",
+          title: "データ",
+          summary: "データベース、キャッシュ、ファイルストレージがサービスの状態を保管します。",
         },
       },
     },
     multicloud: {
       heading: "マルチクラウド無停止デプロイと最小コスト設計",
-      body: "ひとつのTerraform IaCコードから、AWS・GCP・Azure・OCI、単一VMやFreemium構成まで希望のクラウドへデプロイできます。保有クレジットや規制要件に合わせて基盤を選び、初期コストを抑えながら無停止で拡張します。",
-      stageAria: "マルチクラウド無停止デプロイと最小コスト弾力スケールの3Dシミュレーション",
-      cloudListAria: "クラウドインフラを選択",
-      modeGroupAria: "デプロイとコスト設計の表示切替",
-      modeRollout: "無停止リビジョン切替",
-      modeElastic: "最小コスト弾力スケール",
-      replayRollout: "トラフィック切替を再生",
-      modeCaptionRollout:
-        "新リビジョンがヘルスチェックを通過した後にのみトラフィックを無停止で切り替え、異常時は前のリビジョンへ即座にロールバックします。",
-      modeCaptionElastic:
-        "コアAPIは最小インスタンスを維持してコールドスタートを防ぎ、ワーカーと負荷処理層はアイドル時にゼロ近傍まで縮小して負荷に応じて自動拡張します。",
-      specLabels: {
-        compute: "コンピュート・デプロイ",
-        dataQueue: "データ・キュー",
-        edgeSecurity: "エッジ・WAF・TLS",
-        cicd: "キーレスCI/CD",
-      },
+      body: "特定のクラウドに縛られません。保有クレジットや予算、規制要件に合わせて選べば、同じ設計図でそのままデプロイできます。",
+      stageAria: "ゲートウェイと2棟のサーバー棟で、無停止デプロイとコスト調整を示す3Dモデル",
+      cloudListAria: "デプロイ先のクラウドを選択",
+      modeListAria: "デプロイ方式の表示を選択",
       clouds: {
-        aws: "AWSクレジットや既存のAWS環境を活かし、コンテナ基盤とマネージドDBを標準化したい場合に適しています。",
-        gcp: "トラフィックがない時間帯にリソースをゼロ近傍まで縮小するサーバーレス構成で、初期コストを抑えながら拡張できます。",
-        azure: "AzureクレジットやEntra ID環境で、KEDAによる自動スケールとFront Doorセキュリティを統合したい場合に適しています。",
-        oci: "固定費を抑えたいサービスで、OCIの無料枠やコスト効率の高いコンテナ・ストレージ単価を活かしたい場合に適しています。",
-        minimal: "初期検証や小規模プロダクションを、単一VM（Docker Compose）またはVercel・Supabase・Backblaze B2で最小固定費から始められます。",
+        aws: "AWSクレジットや既存のアカウントがあれば、そのまま載せられます。",
+        gcp: "トラフィックが少ない時間はサーバー数を最小まで絞り、費用もそれに合わせて下がります。",
+        azure: "Azureクレジットと社内のアカウント体系をそのまま活用できます。",
+        private: "無料枠の大きいOCIやサーバー1台で、固定費を最小に抑えて運用します。",
+      },
+      modes: {
+        rollout: {
+          label: "無停止デプロイ",
+          detail: "新しいバージョンがヘルスチェックを通過してから、トラフィックを切り替えます。異常があれば、すぐに前のバージョンへ戻します。",
+          action: "前のバージョンに戻す",
+        },
+        elastic: {
+          label: "最小コスト設計",
+          detail: "リリース初期はアイドル時のコストをほぼゼロに抑え、実際のトラフィックが増えたときだけ拡張します。",
+          action: "トラフィックを増やしてみる",
+        },
       },
     },
     security: {
-      heading: "6層で守るプロダクションセキュリティと監視",
-      stageAria: "6層多層防御の3Dセキュリティシールド",
-      listAria: "セキュリティ層を選択",
+      heading: "正門から自宅の玄関まで守る、6層のセキュリティ",
+      lead: "マンションに入るときのように、リクエストは6つの関門を順に通って、はじめてデータに届きます。",
+      stageAria: "マンション敷地の進入路から自宅の玄関、管理事務所まで順に進む3Dセキュリティモデル",
+      listAria: "セキュリティの関門を選択",
       pillars: {
         https: {
           title: "HTTPS",
-          detail:
-            "全区間のTLS暗号化、HSTS適用、マネージド証明書の自動更新でクライアントとサーバー間の通信経路を常時保護します。",
+          place: "専用の暗号化通路",
+          detail: "やり取りするすべてのデータを暗号化し、外からは中身が見えません。",
         },
         waf: {
           title: "WAF",
-          detail:
-            "エッジWAF、Cloudflare Turnstileによるボット防御、多層レート制限で悪性リクエストや自動攻撃を前段で遮断します。",
+          place: "正門の警備室",
+          detail: "不審なリクエストや自動化された攻撃は、正門で引き返させます。",
         },
         firewall: {
           title: "ファイアウォール",
-          detail:
-            "プライベートネットワーク隔離、内部専用のワーカーインバウンド、厳格なオリジン・IPルールで不要な外部公開を排除します。",
+          place: "敷地の外壁",
+          detail: "決められた門以外に入口はなく、内部の設備は外部から切り離します。",
         },
         access: {
           title: "アクセス制御",
-          detail:
-            "OAuth PKCE、WebAuthnパスキー、署名付きセッション、検証失敗時に即時遮断する内部OIDC・キーガードで呼び出し元を検証します。",
+          place: "共用エントランス",
+          detail: "本人確認を済ませたユーザーだけが、サービスの中に入れます。",
         },
         authorization: {
           title: "権限制御",
-          detail:
-            "マルチテナント分離、ロールベースアクセス制御（RBAC）、Infisicalによる最小権限シークレット注入でデータ境界を守ります。",
+          place: "エレベーター・自宅の玄関",
+          detail: "中に入った後も、開くのは自分の階と自宅のドアだけ。他人のデータには届きません。",
         },
         observability: {
-          title: "監視・運用",
-          detail:
-            "リアルタイムのエラー追跡、セキュリティ異常検知、デプロイ状態のテレメトリと即時アラートで運用の異常を見逃しません。",
+          title: "監視",
+          place: "管理事務所",
+          detail: "24時間すべての出入りを見守り、異常があればすぐに知らせます。",
         },
       },
     },

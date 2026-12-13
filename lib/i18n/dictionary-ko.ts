@@ -81,103 +81,93 @@ export const DICTIONARY_KO: Dictionary = {
   },
   architecture: {
     heading: "단단하게 확장하는 아키텍처",
-    introLead: "퍼스트플루크가 오픈소스로 공개한 프로덕션 기반 ",
+    introLead: "퍼스트플루크가 오픈소스로 공개한 ",
     introStrong: "fullstack-starter",
     introTail:
-      " 위에서 웹, 모바일, API, 비동기 워커와 데이터 계층을 분리해 설계합니다. TypeScript와 msgspec, 자동 생성 클라이언트, Terraform IaC로 이어지는 AI 네이티브 개발 워크플로우 덕분에 초기 구축은 빠르고 운영 확장은 흔들리지 않습니다.",
+      "는 웹, 모바일, API, 백그라운드 작업을 검증된 설계도 하나 위에 나눠 둡니다. AI 네이티브 개발 워크플로우로 첫 출시는 빠르게, 확장은 흔들림 없이 이어갑니다.",
     ctaRepo: "fullstack-starter 보기",
-    topology: {
-      stageAria: "fullstack-starter 5계층 3D 아키텍처 토폴로지",
-      tabListAria: "아키텍처 계층 선택",
+    pavilion: {
+      stageAria: "fullstack-starter의 네 층 구조를 보여 주는 3D 단면 모형",
+      listAria: "아키텍처 층 선택",
       layers: {
-        edge: {
-          title: "엣지 · 보안 경계",
-          summary:
-            "HTTPS 암호화와 WAF, 속도 제한, 방화벽이 API 앞단에서 비정상 트래픽과 봇 요청을 먼저 차단합니다.",
-        },
         clients: {
-          title: "웹 · 모바일 클라이언트",
-          summary:
-            "Next.js 16, React 19 웹과 Flutter 앱이 Orval과 swagger_parser로 자동 생성된 타입 안전 클라이언트로 API와 연결됩니다.",
+          title: "웹 · 모바일",
+          summary: "고객이 만나는 화면입니다. 웹과 앱이 같은 API를 씁니다.",
         },
         api: {
-          title: "API · 인증 · 권한 계층",
-          summary:
-            "Litestar와 msgspec 기반 비동기 API가 OAuth PKCE, 패스키, 서명된 세션과 RBAC 권한 경계를 일관되게 검증합니다.",
+          title: "API",
+          summary: "로그인과 권한, 핵심 기능을 한곳에서 처리합니다.",
+        },
+        worker: {
+          title: "백그라운드 작업",
+          summary: "오래 걸리는 AI 처리와 예약 작업을 따로 돌려, 화면이 멈추지 않습니다.",
         },
         data: {
-          title: "비동기 워커 · 데이터 계층",
-          summary:
-            "무거운 AI 처리와 예약 작업은 전용 워커 큐로 분리하고, PostgreSQL 16, Redis 7, 오브젝트 스토리지가 상태를 안정적으로 보관합니다.",
-        },
-        iac: {
-          title: "Terraform IaC · 관제 기반",
-          summary:
-            "인프라 코드와 키리스 OIDC 배포 파이프라인, 실시간 오류·보안·배포 관제가 모든 환경을 같은 기준으로 유지합니다.",
+          title: "데이터",
+          summary: "데이터베이스와 캐시, 파일 저장소가 서비스의 상태를 보관합니다.",
         },
       },
     },
     multicloud: {
       heading: "멀티클라우드 무중단 배포와 최소비용 설계",
-      body: "하나의 Terraform IaC 코드로 AWS, GCP, Azure, OCI부터 단일 VM·Freemium까지 원하는 클라우드에 배포합니다. 보유 크레딧과 규제 요건에 맞춰 인프라를 고르고, 초기 비용은 낮추면서 트래픽 증가에 맞춰 무중단으로 확장합니다.",
-      stageAria: "멀티클라우드 무중단 배포 및 탄력 확장 3D 시뮬레이션",
-      cloudListAria: "클라우드 인프라 선택",
-      modeGroupAria: "배포 및 비용 설계 보기 전환",
-      modeRollout: "무중단 리비전 전환",
-      modeElastic: "최소비용 탄력 확장",
-      replayRollout: "트래픽 전환 다시 보기",
-      modeCaptionRollout:
-        "새 리비전이 헬스체크를 통과한 뒤에만 트래픽을 무중단으로 전환하며, 이상 감지 시 이전 리비전으로 즉시 롤백합니다.",
-      modeCaptionElastic:
-        "핵심 API는 최소 인스턴스를 유지해 콜드 스타트를 막고, 워커와 부하 처리 계층은 유휴 시 0까지 축소했다가 트래픽에 맞춰 자동 확장합니다.",
-      specLabels: {
-        compute: "컴퓨트 · 배포",
-        dataQueue: "데이터 · 큐",
-        edgeSecurity: "엣지 · WAF · TLS",
-        cicd: "키리스 CI/CD",
-      },
+      body: "어느 클라우드에도 묶이지 않습니다. 보유 크레딧과 예산, 규제 요건에 맞춰 고르면 같은 설계도로 배포합니다.",
+      stageAria: "게이트웨이와 서버 동 두 곳으로 무중단 배포와 비용 조절을 보여 주는 3D 모형",
+      cloudListAria: "배포할 클라우드 선택",
+      modeListAria: "배포 방식 보기 선택",
       clouds: {
-        aws: "AWS 크레딧이나 기존 AWS 계정 환경에서 컨테이너 기반 프로덕션과 관리형 데이터베이스를 표준화할 때 적합합니다.",
-        gcp: "트래픽이 없을 때 리소스를 0까지 줄이는 서버리스 탄력 구조로 초기 인프라 비용을 낮추면서 빠르게 확장합니다.",
-        azure: "Azure 크레딧이나 Entra ID 환경에서 KEDA 자동 확장과 Front Door 엣지 보안을 함께 운영할 때 적합합니다.",
-        oci: "고정 비용에 민감한 서비스에서 OCI 무료 티어와 효율적인 컨테이너·스토리지 단가를 활용할 때 적합합니다.",
-        minimal: "초기 검증과 소규모 프로덕션에서 단일 VM(Docker Compose) 또는 Vercel·Supabase·Backblaze B2로 최소 고정비 운영을 시작합니다.",
+        aws: "AWS 크레딧이나 쓰던 계정이 있다면 그 위에 그대로 올립니다.",
+        gcp: "트래픽이 없을 때는 서버 수를 최소로 줄여, 비용도 함께 내려갑니다.",
+        azure: "Azure 크레딧과 회사 계정 체계를 그대로 활용합니다.",
+        private: "무료 구간이 넉넉한 OCI나 서버 한 대로, 고정비를 최소로 운영합니다.",
+      },
+      modes: {
+        rollout: {
+          label: "무중단 배포",
+          detail: "새 버전이 점검을 통과한 뒤에만 트래픽을 넘깁니다. 이상이 보이면 즉시 이전 버전으로 되돌립니다.",
+          action: "이전 버전으로 되돌리기",
+        },
+        elastic: {
+          label: "최소비용 설계",
+          detail: "출시 초기에는 유휴 비용을 0에 가깝게 두고, 실제 트래픽이 늘 때만 넓힙니다.",
+          action: "트래픽 늘려 보기",
+        },
       },
     },
     security: {
-      heading: "여섯 겹으로 설계하는 보안과 관제",
-      stageAria: "6계층 심층 방어 3D 보안 다이어그램",
-      listAria: "보안 계층 선택",
+      heading: "정문부터 내 집 현관까지 지키는 여섯 겹 보안",
+      lead: "아파트에 들어갈 때처럼, 요청은 여섯 곳을 차례로 통과해야 데이터에 닿습니다.",
+      stageAria: "아파트 단지 진입로부터 내 집 현관, 관리사무실까지 차례로 들어가는 3D 보안 모형",
+      listAria: "보안 단계 선택",
       pillars: {
         https: {
           title: "HTTPS",
-          detail:
-            "전 구간 TLS 암호화와 HSTS, 관리형 인증서 자동 갱신으로 클라이언트와 서버 사이의 모든 전송을 보호합니다.",
+          place: "전용 암호화 통로",
+          detail: "오가는 모든 데이터를 암호화해, 밖에서는 내용을 들여다볼 수 없습니다.",
         },
         waf: {
           title: "WAF",
-          detail:
-            "클라우드 엣지 WAF, Cloudflare Turnstile 봇 차단, IP·공유 속도 제한으로 악성 요청과 자동화 공격을 앞단에서 걸러냅니다.",
+          place: "정문 경비실",
+          detail: "수상한 요청과 자동화 공격은 정문에서 돌려보냅니다.",
         },
         firewall: {
           title: "방화벽",
-          detail:
-            "사설 네트워크 격리와 내부 전용 워커 인그레스, 엄격한 출처·IP 경계 규칙으로 불필요한 외부 노출을 원천 차단합니다.",
+          place: "단지 외벽",
+          detail: "정해진 문 말고는 들어올 길이 없고, 내부 설비는 외부와 분리합니다.",
         },
         access: {
           title: "접근제어",
-          detail:
-            "OAuth PKCE와 WebAuthn 패스키, 서명된 세션, 검증 실패 시 즉시 차단하는 내부 OIDC·키 가드로 호출 주체를 검증합니다.",
+          place: "공동 현관",
+          detail: "본인 확인을 마친 사용자만 서비스 안으로 들어옵니다.",
         },
         authorization: {
           title: "권한제어",
-          detail:
-            "멀티테넌트 데이터 격리와 역할 기반 접근제어(RBAC), Infisical 기반 최소 권한 시크릿 주입으로 데이터 경계를 지킵니다.",
+          place: "엘리베이터 · 내 집 현관",
+          detail: "들어온 뒤에도 내 층, 내 집 문만 열립니다. 남의 데이터에는 닿지 못합니다.",
         },
         observability: {
           title: "관제",
-          detail:
-            "실시간 오류 추적, 보안 이상 징후 감지, 배포 상태 텔레메트리와 즉각적인 알림 체계로 운영 문제를 놓치지 않습니다.",
+          place: "관리사무실",
+          detail: "24시간 모든 출입을 지켜보고, 이상이 생기면 바로 알립니다.",
         },
       },
     },

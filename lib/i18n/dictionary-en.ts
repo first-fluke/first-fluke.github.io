@@ -81,104 +81,94 @@ export const DICTIONARY_EN: Dictionary = {
     doneLabel: "Reviewed and ready",
   },
   architecture: {
-    heading: "Architecture built to scale cleanly",
-    introLead: "On our open-source production foundation ",
+    heading: "Architecture built to scale",
+    introLead: "Our open-source foundation, ",
     introStrong: "fullstack-starter",
     introTail:
-      ", we separate Web, Mobile, API, async Worker, and data tiers from day one. With TypeScript, msgspec, auto-generated typed clients, and Terraform IaC integrated into our AI-native development workflow, launches stay fast and scaling stays predictable.",
+      ", keeps web, mobile, API and background jobs separate on one proven blueprint. With an AI-native development workflow, the first launch is fast and growth stays steady.",
     ctaRepo: "View fullstack-starter",
-    topology: {
-      stageAria: "3D five-layer architecture topology of fullstack-starter",
-      tabListAria: "Select architecture layer",
+    pavilion: {
+      stageAria: "3D cutaway model of the four floors of fullstack-starter",
+      listAria: "Choose an architecture layer",
       layers: {
-        edge: {
-          title: "Edge & perimeter",
-          summary:
-            "HTTPS encryption, WAF rulesets, rate limiting, and firewall policies filter abusive traffic before it reaches the API.",
-        },
         clients: {
-          title: "Web & mobile clients",
-          summary:
-            "Next.js 16 and React 19 web apps alongside Flutter mobile apps consume typed API clients generated with Orval and swagger_parser.",
+          title: "Web & mobile",
+          summary: "What customers see. The website and the app talk to the same API.",
         },
         api: {
-          title: "API, auth & RBAC layer",
-          summary:
-            "An async Litestar and msgspec API enforces OAuth PKCE, WebAuthn passkeys, signed sessions, and RBAC boundaries on every route.",
+          title: "API",
+          summary: "Sign-in, permissions and core features, handled in one place.",
+        },
+        worker: {
+          title: "Background jobs",
+          summary: "Long AI tasks and scheduled work run separately, so screens never wait.",
         },
         data: {
-          title: "Async worker & data tier",
-          summary:
-            "Long-running AI jobs and scheduled tasks run in dedicated worker queues while PostgreSQL 16, Redis 7, and object storage hold state cleanly.",
-        },
-        iac: {
-          title: "Terraform IaC & telemetry",
-          summary:
-            "Infrastructure as Code, keyless OIDC deployment pipelines, and real-time telemetry keep every environment reproducible.",
+          title: "Data",
+          summary: "The database, cache and file storage hold the state of the service.",
         },
       },
     },
     multicloud: {
-      heading: "Multi-cloud zero-downtime delivery and minimal-cost scaling",
-      body: "One Terraform IaC codebase deploys to AWS, GCP, Azure, OCI, single-VM, or Freemium stacks with zero vendor lock-in. Match your cloud credits or compliance requirements, keep early-stage spend low, and scale cleanly under load.",
-      stageAria: "3D multi-cloud zero-downtime rollout and cost-elastic scaling simulation",
-      cloudListAria: "Select cloud target",
-      modeGroupAria: "Switch deployment and cost-scaling view",
-      modeRollout: "Zero-downtime rollout",
-      modeElastic: "Cost-elastic scaling",
-      replayRollout: "Replay traffic switch",
-      modeCaptionRollout:
-        "Traffic shifts to the new revision only after health checks pass, while keeping an instant rollback path to the prior revision.",
-      modeCaptionElastic:
-        "Core API stays warm with a minimal baseline to avoid cold starts while worker and burst tiers scale toward zero when idle and expand under load.",
-      specLabels: {
-        compute: "Compute & rollout",
-        dataQueue: "Data & queues",
-        edgeSecurity: "Edge, WAF & TLS",
-        cicd: "Keyless CI/CD",
-      },
+      heading: "Multi-cloud delivery with zero downtime and minimal cost",
+      body: "You are not locked to one cloud. Choose by the credits you hold, your budget or your compliance rules, and the same blueprint deploys there.",
+      stageAria: "3D model of a gateway and two server wings, showing zero-downtime rollout and cost scaling",
+      cloudListAria: "Choose a cloud to deploy to",
+      modeListAria: "Choose a deployment view",
       clouds: {
-        aws: "Fits teams with AWS credits or existing AWS accounts running container-first production workloads and managed PostgreSQL.",
-        gcp: "Fits serverless-first workloads that keep early infrastructure spend minimal with scale-to-zero elasticity.",
-        azure: "Fits Azure credit programs and Entra ID organizations pairing KEDA autoscaling with Front Door security.",
-        oci: "Fits cost-sensitive deployments leveraging OCI free-tier allocations and lean container and storage pricing.",
-        minimal: "Starts early launches and compact services at the lowest fixed cost on a single Docker Compose VM or Vercel, Supabase, and Backblaze B2.",
+        aws: "If you hold AWS credits or already run on AWS, it deploys straight onto that account.",
+        gcp: "Servers scale down to the minimum when traffic is low, and the bill falls with them.",
+        azure: "Runs on your Azure credits and the accounts your company already uses.",
+        private: "Runs on the generous free tier of OCI or on a single server, at the lowest fixed cost.",
+      },
+      modes: {
+        rollout: {
+          label: "Zero-downtime deploys",
+          detail: "Traffic moves only after the new version passes its health checks. If anything looks off, it rolls back at once.",
+          action: "Roll back to the previous version",
+        },
+        elastic: {
+          label: "Minimal-cost design",
+          detail: "Idle cost stays near zero at launch, and capacity grows only when real traffic arrives.",
+          action: "Send a traffic surge",
+        },
       },
     },
     security: {
-      heading: "Six layers of production security and observability",
-      stageAria: "3D six-layer defense-in-depth security shield",
-      listAria: "Select security layer",
+      heading: "Six layers of security, from the main gate to your front door",
+      lead: "Like entering an apartment building, a request passes six checkpoints before it reaches your data.",
+      stageAria: "3D security model that travels from the approach of an apartment estate to your front door and the management office",
+      listAria: "Choose a security checkpoint",
       pillars: {
         https: {
           title: "HTTPS",
-          detail:
-            "End-to-end TLS encryption, HSTS enforcement, and automated managed certificates protect every request in transit.",
+          place: "Private encrypted passage",
+          detail: "Everything in transit is encrypted, so no one outside can read it.",
         },
         waf: {
           title: "WAF",
-          detail:
-            "Edge WAF rulesets, Cloudflare Turnstile bot defense, and layered rate limits block automated abuse at the perimeter.",
+          place: "Main gate security desk",
+          detail: "Suspicious requests and automated attacks are turned away at the gate.",
         },
         firewall: {
           title: "Firewall",
-          detail:
-            "Private network isolation, internal-only worker ingress, and strict origin and IP perimeter rules eliminate unnecessary exposure.",
+          place: "Perimeter wall",
+          detail: "There is no way in except the approved gate, and internal systems stay sealed off.",
         },
         access: {
           title: "Access control",
-          detail:
-            "OAuth PKCE, WebAuthn passkeys, signed sessions, and fail-closed internal OIDC and key guards verify every caller.",
+          place: "Building entrance",
+          detail: "Only users who have proven who they are get inside.",
         },
         authorization: {
           title: "Authorization",
-          detail:
-            "Multi-tenant isolation, role-based access control (RBAC), and least-privilege secret injection via Infisical enforce strict data boundaries.",
+          place: "Elevator · your front door",
+          detail: "Once inside, only your floor and your door open. Other people's data stays out of reach.",
         },
         observability: {
-          title: "Observability",
-          detail:
-            "Real-time error tracking, security anomaly telemetry, and deployment health alerts surface operational issues immediately.",
+          title: "Monitoring",
+          place: "Management office",
+          detail: "Every entry is watched around the clock, and anything unusual raises an alert at once.",
         },
       },
     },

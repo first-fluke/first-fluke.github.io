@@ -2,37 +2,46 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import type { WebGLStageController, WebGLStageOptions } from "@/lib/webgl-stage.types";
+import { connectMaquetteScene } from "@/lib/connect-maquette-scene";
+import { loadMaquetteScene, type MaquetteSceneId, type MaquetteScenes } from "@/lib/load-maquette-scene";
 
 const PHONE_QUERY = "(max-width: 767px), (pointer: coarse)";
 
-interface WebGLStageCanvasProps<T extends WebGLStageController> {
-  /** Dynamically imports and constructs the Three.js scene when near viewport. */
-  loadScene: (canvas: HTMLCanvasElement, options: WebGLStageOptions) => Promise<T>;
-  /** Synchronizes React UI selection state into the active Three.js scene. */
-  onSync?: (controller: T) => void;
+interface WebGLStageCanvasProps<Id extends MaquetteSceneId> {
+  /** Which maquette to draw. */
+  scene: Id;
+  /** Pushes the current selection into the scene; called again whenever it changes. */
+  onSync?: (controller: MaquetteScenes[Id]) => void;
+  /** Hands the scene to its owner once it exists, and `null` when it is torn down. */
+  onReady?: (controller: MaquetteScenes[Id] | null) => void;
   className?: string;
 }
 
 /**
- * Shared lazy-loading Three.js canvas host for interactive 3D architecture scenes.
- * Keeps `three` out of the initial JS bundle via viewport-triggered dynamic import,
- * pauses rendering off-screen, and runs the full 3D scene on mobile and desktop alike.
+ * Canvas host of the architecture maquettes. The scene is built in a quiet
+ * moment before it scrolls into view and is drawn in a worker, so neither
+ * building nor rendering it holds up the page; a browser that cannot render
+ * in a worker draws the same scene on the page instead. Rendering pauses
+ * while the canvas is off screen. Phones and desktops get the same live scene.
  */
-export function WebGLStageCanvas<T extends WebGLStageController>({
-  loadScene,
+export function WebGLStageCanvas<Id extends MaquetteSceneId>({
+  scene,
   onSync,
+  onReady,
   className,
-}: WebGLStageCanvasProps<T>) {
+}: WebGLStageCanvasProps<Id>) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const controllerRef = useRef<T | null>(null);
-  const loadSceneRef = useRef(loadScene);
+  const controllerRef = useRef<MaquetteScenes[Id] | null>(null);
   const onSyncRef = useRef(onSync);
+  const onReadyRef = useRef(onReady);
   const [ready, setReady] = useState(false);
+  // Set when the worker could not draw the scene: a canvas handed to a worker
+  // cannot be taken back, so the page starts again on a fresh one.
+  const [onPage, setOnPage] = useState(false);
 
   useEffect(() => {
-    loadSceneRef.current = loadScene;
-  }, [loadScene]);
+    onReadyRef.current = onReady;
+  }, [onReady]);
 
   useEffect(() => {
     onSyncRef.current = onSync;
@@ -61,52 +70,59 @@ export function WebGLStageCanvas<T extends WebGLStageController>({
       if (booted || disposed) return;
       booted = true;
 
-      let scene: T;
-      try {
-        scene = await loadSceneRef.current(canvas, {
-          compact: window.matchMedia(PHONE_QUERY).matches,
-          onFirstFrame: () => setReady(true),
+      const options = {
+        compact: window.matchMedia(PHONE_QUERY).matches,
+        pixelRatio: window.devicePixelRatio || 1,
+      };
+      let controller: MaquetteScenes[Id] | null = null;
+      if (!onPage) {
+        controller = connectMaquetteScene(scene, canvas, options, (event) => {
+          if (disposed) return;
+          if (event === "ready") setReady(true);
+          else if (event === "lost") setReady(false);
+          else setOnPage(true);
         });
-      } catch {
-        return;
       }
-
+      if (!controller) {
+        try {
+          controller = await loadMaquetteScene(scene, canvas, { ...options, onFirstFrame: () => setReady(true) });
+        } catch {
+          return;
+        }
+        const drawn = controller;
+        const onContextLost = () => {
+          drawn.stop();
+          setReady(false);
+        };
+        canvas.addEventListener("webglcontextlost", onContextLost);
+        cleanups.push(() => canvas.removeEventListener("webglcontextlost", onContextLost));
+      }
+      const stage = controller;
       if (disposed) {
-        scene.dispose();
+        stage.dispose();
         return;
       }
 
-      controllerRef.current = scene;
-      onSyncRef.current?.(scene);
+      controllerRef.current = stage;
+      onSyncRef.current?.(stage);
+      onReadyRef.current?.(stage);
 
-      const resize = () => scene.resize(host.clientWidth, host.clientHeight);
+      const resize = () => stage.resize(host.clientWidth, host.clientHeight);
       resize();
       const resizeObserver = new ResizeObserver(resize);
       resizeObserver.observe(host);
       cleanups.push(() => resizeObserver.disconnect());
 
-      const updateScroll = () => {
-        const rect = host.getBoundingClientRect();
-        const vh = window.innerHeight || 1;
-        const progress = (vh - rect.top) / Math.max(1, vh + rect.height);
-        scene.setScroll(progress);
-      };
-      updateScroll();
-      window.addEventListener("scroll", updateScroll, { passive: true });
-      cleanups.push(() => window.removeEventListener("scroll", updateScroll));
-
       const onPointerMove = (event: PointerEvent) => {
         if (!visible) return;
         const [x, y] = pointerFromEvent(event);
-        scene.setPointer(x, y);
+        stage.setPointer(x, y);
       };
-      const onPointerLeave = () => {
-        scene.setPointer(0, 0);
-      };
+      const onPointerLeave = () => stage.setPointer(0, 0);
       const onPointerDown = (event: PointerEvent) => {
         if (!visible) return;
         const [x, y] = pointerFromEvent(event);
-        scene.pulse(x, y);
+        stage.pulse(x, y);
       };
       host.addEventListener("pointermove", onPointerMove, { passive: true });
       host.addEventListener("pointerleave", onPointerLeave, { passive: true });
@@ -117,33 +133,36 @@ export function WebGLStageCanvas<T extends WebGLStageController>({
         host.removeEventListener("pointerdown", onPointerDown);
       });
 
-      const onContextLost = () => {
-        scene.stop();
-        setReady(false);
-      };
-      canvas.addEventListener("webglcontextlost", onContextLost);
-      cleanups.push(() => canvas.removeEventListener("webglcontextlost", onContextLost));
-
       const renderObserver = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
-        if (visible) scene.start();
-        else scene.stop();
+        if (visible) stage.start();
+        else stage.stop();
       });
       renderObserver.observe(host);
       cleanups.push(() => renderObserver.disconnect());
     };
 
+    // Build the scene in a quiet moment, well before it scrolls into view.
+    const bootWhenIdle = () => {
+      if ("requestIdleCallback" in window) {
+        const handle = window.requestIdleCallback(() => void boot(), { timeout: 1200 });
+        cleanups.push(() => window.cancelIdleCallback(handle));
+      } else {
+        void boot();
+      }
+    };
+
     if (!("IntersectionObserver" in window)) {
-      void boot();
+      bootWhenIdle();
     } else {
       const preloadObserver = new IntersectionObserver(
         (entries) => {
           if (entries.some((entry) => entry.isIntersecting)) {
             preloadObserver.disconnect();
-            void boot();
+            bootWhenIdle();
           }
         },
-        { rootMargin: "360px 0px" },
+        { rootMargin: "1400px 0px" },
       );
       preloadObserver.observe(host);
       cleanups.push(() => preloadObserver.disconnect());
@@ -152,20 +171,20 @@ export function WebGLStageCanvas<T extends WebGLStageController>({
     return () => {
       disposed = true;
       cleanups.forEach((cleanup) => cleanup());
+      onReadyRef.current?.(null);
       controllerRef.current?.dispose();
       controllerRef.current = null;
+      setReady(false);
     };
-  }, []);
+  }, [scene, onPage]);
 
   return (
     <canvas
+      key={onPage ? "page" : "worker"}
       ref={canvasRef}
       aria-hidden
       data-ready={ready ? "true" : "false"}
-      className={cn(
-        "hero-canvas block h-full w-full touch-pan-y",
-        className,
-      )}
+      className={cn("hero-canvas block h-full w-full touch-pan-y", className)}
     />
   );
 }
