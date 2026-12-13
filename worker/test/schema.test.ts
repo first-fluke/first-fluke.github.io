@@ -8,7 +8,7 @@ import { PRODUCT_IDS } from '../../lib/contact/products';
 
 describe('ContactFormSchema', () => {
   const valid = {
-    email: 'test@example.com',
+    email: 'test@firstfluke.com',
     message: 'Hello, I have a question.',
     agree: true as const,
     product: 'shopzy' as const,
@@ -20,6 +20,18 @@ describe('ContactFormSchema', () => {
     const result = ContactFormSchema.safeParse(valid);
     expect(result.success).toBe(true);
   });
+
+  it.each(["example.com", "EXAMPLE.JP", "sub.mailinator.com", "yopmail.com", "example.org"])(
+    "rejects probe domain %s", (domain) => {
+      expect(ContactFormSchema.safeParse({ ...valid, email: "user@" + domain }).success).toBe(false);
+    },
+  );
+
+  it.each(["http://169.254.169.254/latest/", "127.0.0.1", "http://[::1]", "192.168.0.1", "x".repeat(5000)])(
+    "rejects probe message %#", (message) => {
+      expect(ContactFormSchema.safeParse({ ...valid, message }).success).toBe(false);
+    },
+  );
 
   it('rejects missing email', () => {
     const result = ContactFormSchema.safeParse({ ...valid, email: '' });
@@ -36,8 +48,8 @@ describe('ContactFormSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rejects message exceeding 5000 chars', () => {
-    const result = ContactFormSchema.safeParse({ ...valid, message: 'a'.repeat(5001) });
+  it('rejects message exceeding 3000 chars', () => {
+    const result = ContactFormSchema.safeParse({ ...valid, message: 'a'.repeat(3001) });
     expect(result.success).toBe(false);
   });
 
@@ -76,10 +88,10 @@ describe('ContactFormSchema', () => {
   });
 
   it('trims whitespace from email', () => {
-    const result = ContactFormSchema.safeParse({ ...valid, email: '  test@example.com  ' });
+    const result = ContactFormSchema.safeParse({ ...valid, email: '  test@firstfluke.com  ' });
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.email).toBe('test@example.com');
+      expect(result.data.email).toBe('test@firstfluke.com');
     }
   });
 });

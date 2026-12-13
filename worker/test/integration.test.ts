@@ -46,7 +46,7 @@ function makeEnv(overrides: Record<string, unknown> = {}) {
 }
 
 const validBody = {
-  email: "user@example.com",
+  email: "user@firstfluke.com",
   message: "Hello",
   agree: true,
   product: "shopzy",

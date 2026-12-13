@@ -6,11 +6,13 @@ import {
   minLength,
   object,
   optional,
+  refine,
   string,
   trim,
   type infer as Infer,
 } from "zod/mini";
 import { PRODUCT_IDS } from "@/lib/contact/products";
+import { allowedContactEmail, CONTACT_MESSAGE_LIMIT } from "./policy";
 
 export interface ContactFormMessages {
   emailRequired: string;
@@ -26,12 +28,14 @@ export function createContactFormSchema(messages: ContactFormMessages) {
     email: string().check(
       trim(),
       minLength(1, messages.emailRequired),
+      maxLength(254, messages.emailInvalid),
       email(messages.emailInvalid),
+      refine(allowedContactEmail, messages.emailInvalid),
     ),
     message: string().check(
       trim(),
       minLength(1, messages.messageRequired),
-      maxLength(5000, messages.messageTooLong),
+      maxLength(CONTACT_MESSAGE_LIMIT, messages.messageTooLong),
     ),
     agree: literal(true, {
       error: messages.agreeRequired,
