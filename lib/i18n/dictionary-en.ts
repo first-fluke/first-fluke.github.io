@@ -173,7 +173,6 @@ export const DICTIONARY_EN: Dictionary = {
         },
       },
     },
-    closingCta: "Discuss architecture & security",
   },
   numbers: {
     heading: "FIRST FLUKE, proven in numbers",

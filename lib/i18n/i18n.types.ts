@@ -83,7 +83,6 @@ export interface ArchitectureCopy {
     listAria: string;
     pillars: Record<SecurityPillarId, SecurityPillarCopy>;
   };
-  closingCta: string;
 }
 
 export type FigureId = "founders" | "products" | "stars" | "downloads" | "searchCase";

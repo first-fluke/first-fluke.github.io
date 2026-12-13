@@ -172,7 +172,6 @@ export const DICTIONARY_KO: Dictionary = {
         },
       },
     },
-    closingCta: "아키텍처·보안 구축 문의하기",
   },
   numbers: {
     heading: "숫자로 증명하는 퍼스트플루크",
