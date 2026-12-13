@@ -5,6 +5,8 @@
 // The record keeps the raw IP because the #security-alerts card needs it for
 // canary origin lookups; it is deleted 7 days after the last event.
 
+import { applyEffort, effortLive, type EffortDelta, type EffortResult, type EffortStats } from "./effort";
+
 const minute = 60_000;
 const hour = 60 * minute;
 
@@ -29,6 +31,7 @@ export interface HpEvent {
   ua: string;
   immediate: boolean;
   exempt: boolean;
+  effort?: EffortDelta;
 }
 
 export interface HpDecision {
@@ -43,6 +46,7 @@ export interface HpDecision {
   recentPaths: string[];
   uaCount: number;
   fakeSubmits: number;
+  effort: EffortResult | null;
 }
 
 export interface HpPeek {
@@ -52,6 +56,7 @@ export interface HpPeek {
   blockedUntil: number;
   score: number;
   fakeSubmits: number;
+  effortMax: number;
 }
 
 interface HpRecord {
@@ -68,6 +73,7 @@ interface HpRecord {
   uas: string[];
   alerts: Record<string, number>;
   suppressed: Record<string, number>;
+  effort?: EffortStats;
 }
 
 interface Txn {
@@ -125,6 +131,15 @@ export async function recordEvent(
     }
     if (ev.exempt) rec.blockedUntil = 0;
 
+    let effort: EffortResult | null = null;
+    if (ev.effort) {
+      // A blocked IP still gets puzzles on PoW decoys, at the top step.
+      const delta = { ...ev.effort, forceTop: ev.effort.forceTop || rec.blockedUntil > now };
+      const applied = applyEffort(rec.effort, delta, now);
+      rec.effort = applied.stats;
+      effort = applied.result;
+    }
+
     // Routine events from one IP share a single 5-minute slot so a scanner
     // sweeping 200 paths becomes one card carrying the skipped count.
     // First sight, blocks, PoW solves and canary reuse go out right away.
@@ -159,6 +174,7 @@ export async function recordEvent(
       recentPaths: rec.paths.slice(-5),
       uaCount: rec.uas.length,
       fakeSubmits: rec.fakeSubmits,
+      effort,
     };
   });
 }
@@ -167,7 +183,7 @@ export async function peekRecord(storage: LedgerStorage, now = Date.now()): Prom
   return storage.transaction(async (txn) => {
     const rec = await txn.get<HpRecord>("hp");
     if (!live(rec, now)) {
-      return { exists: false, ip: null, blocked: false, blockedUntil: 0, score: 0, fakeSubmits: 0 };
+      return { exists: false, ip: null, blocked: false, blockedUntil: 0, score: 0, fakeSubmits: 0, effortMax: 0 };
     }
     return {
       exists: true,
@@ -176,6 +192,7 @@ export async function peekRecord(storage: LedgerStorage, now = Date.now()): Prom
       blockedUntil: rec.blockedUntil,
       score: decayed(rec, now),
       fakeSubmits: rec.fakeSubmits,
+      effortMax: effortLive(rec.effort, now) ? (rec.effort as EffortStats).max : 0,
     };
   });
 }
@@ -204,8 +221,25 @@ export async function checkPayload(
   });
 }
 
+// Effort for one header fingerprint (object "hp:f:<hfp>"), shared by every IP
+// the same tool rotates through.
+export async function recordEffort(
+  storage: LedgerStorage,
+  delta: EffortDelta,
+  now = Date.now(),
+): Promise<EffortResult> {
+  return storage.transaction(async (txn) => {
+    const applied = applyEffort(await txn.get<EffortStats>("effort"), delta, now);
+    await txn.put("effort", applied.stats);
+    await txn.setAlarm(now + RETENTION_MS);
+    return applied.result;
+  });
+}
+
 export async function pruneLedger(storage: LedgerStorage, now = Date.now()): Promise<void> {
   await storage.transaction(async (txn) => {
+    const effort = await txn.get<EffortStats>("effort");
+    if (effort && !effortLive(effort, now)) await txn.delete("effort");
     const rec = await txn.get<HpRecord>("hp");
     if (rec && !live(rec, now)) await txn.delete("hp");
     const all = await txn.get<Record<string, number>>("payloads");
@@ -230,6 +264,9 @@ export async function handleLedgerRequest(
   }
   if (pathname === "/hp/peek") {
     return Response.json(await peekRecord(storage));
+  }
+  if (pathname === "/hp/effort") {
+    return Response.json(await recordEffort(storage, body as unknown as EffortDelta));
   }
   if (pathname === "/hp/payload" && typeof body.hash === "string") {
     return Response.json({ seen: await checkPayload(storage, body.hash, body.flag === true) });
@@ -278,6 +315,10 @@ export function ledgerRecord(env: LedgerEnv, tag: string, ev: HpEvent): Promise<
 
 export function ledgerPeek(env: LedgerEnv, tag: string): Promise<HpPeek | null> {
   return call<HpPeek>(env, `hp:${tag}`, "/hp/peek", {});
+}
+
+export function ledgerEffort(env: LedgerEnv, hfp: string, delta: EffortDelta): Promise<EffortResult | null> {
+  return call<EffortResult>(env, `hp:f:${hfp}`, "/hp/effort", delta);
 }
 
 export async function payloadSeen(env: LedgerEnv, hash: string, flag: boolean): Promise<boolean> {
