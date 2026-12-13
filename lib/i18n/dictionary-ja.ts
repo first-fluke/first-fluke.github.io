@@ -173,7 +173,6 @@ export const DICTIONARY_JA: Dictionary = {
         },
       },
     },
-    closingCta: "アーキテクチャ・セキュリティ構築を相談する",
   },
   numbers: {
     heading: "数字で証明する FIRST FLUKE",
