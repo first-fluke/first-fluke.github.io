@@ -90,6 +90,12 @@ export function ContactForm() {
     null,
   );
 
+  // When the form became usable; submit sends the elapsed time (bot screen).
+  const shownAt = React.useRef(0);
+  React.useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
+
   const [token, setToken] = React.useState("");
   const [challenge, setChallenge] = React.useState(0);
   const challengeFailed = React.useCallback(() => {
@@ -148,6 +154,7 @@ export function ContactForm() {
     setErrors({});
     setServerError(null);
     setStatus("idle");
+    shownAt.current = Date.now();
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -162,6 +169,7 @@ export function ContactForm() {
       product,
       turnstileToken: token || undefined,
       _hp: hp,
+      _t: shownAt.current ? Date.now() - shownAt.current : undefined,
     });
 
     if (!parsed.success) {
