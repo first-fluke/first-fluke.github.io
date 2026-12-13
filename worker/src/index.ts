@@ -27,15 +27,13 @@ import type { ProductId } from "../../lib/contact/products";
 
 // ─── CORS ─────────────────────────────────────────────────────────────────────
 
-function corsHeaders(origin: string | null, allowList: string[]): HeadersInit {
+function corsHeaders(origin: string | null): HeadersInit {
   // ALLOWED_ORIGINS 미설정 시 wildcard로 떨어지지 않게 — Origin 헤더 미설정으로 브라우저가 차단
-  if (allowList.length === 0) {
+  if (!origin) {
     return { Vary: "Origin" };
   }
-  const allowed =
-    origin && allowList.includes(origin) ? origin : allowList[0];
   return {
-    "Access-Control-Allow-Origin": allowed,
+    "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400",
@@ -323,7 +321,8 @@ export default {
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
-    const cors = corsHeaders(origin, allowList);
+    const allowed = origin && origin !== "null" && allowList.includes(origin);
+    const cors = corsHeaders(allowed ? origin : null);
 
     // ── 1. CORS preflight ───────────────────────────────────────────────────
     if (request.method === "OPTIONS") {
@@ -333,6 +332,10 @@ export default {
     // ── 2. Method guard ─────────────────────────────────────────────────────
     if (request.method !== "POST") {
       return json({ ok: false, error: "method_not_allowed" }, 405, cors);
+    }
+
+    if (!allowed) {
+      return json({ ok: false, error: "forbidden_origin" }, 403, cors);
     }
 
     // ── 3. JSON parse ───────────────────────────────────────────────────────
