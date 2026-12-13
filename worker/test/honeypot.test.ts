@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { crc32 as zlibCrc32 } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { buildSecurityCard, escapeMd, type ClientContext } from "../src/honeypot/alerts";
+import { buildSecurityCard, clientContext, escapeMd, type ClientContext } from "../src/honeypot/alerts";
 import { credentialText, findCanaries, mintCanary } from "../src/honeypot/canary";
 import { ipTag } from "../src/honeypot/crypto";
 import { buildZip, crc32, DECOYS, matchDecoy } from "../src/honeypot/decoys";
@@ -122,6 +122,16 @@ describe("security card", () => {
     }
     expect(text).not.toContain("`@everyone`");
     expect(card.allowed_mentions).toEqual({ parse: [] });
+  });
+
+  it("reports only forwarded addresses the client added, not the one Cloudflare appends", () => {
+    const url = new URL("https://firstfluke.com/.env");
+    const plain = new Request(url, { headers: { "CF-Connecting-IP": "203.0.113.7", "X-Forwarded-For": "203.0.113.7" } });
+    expect(clientContext(plain, url).claimedForward).toBeNull();
+    const spoofed = new Request(url, {
+      headers: { "CF-Connecting-IP": "203.0.113.7", "X-Forwarded-For": "10.0.0.1, 203.0.113.7" },
+    });
+    expect(clientContext(spoofed, url).claimedForward).toBe("10.0.0.1");
   });
 
   it("escapes Discord markdown in attacker-controlled text", () => {

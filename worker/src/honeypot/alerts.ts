@@ -56,9 +56,16 @@ export function clientContext(request: Request, url: URL): ClientContext {
   ]
     .filter(([, v]) => v)
     .map(([k, v]) => `${k}: ${String(v).slice(0, 120)}`);
-  const forwarded = h.get("x-forwarded-for") ?? h.get("x-real-ip");
+  const ip = h.get("CF-Connecting-IP") ?? "unknown";
+  // Cloudflare itself appends the client IP to X-Forwarded-For on zone
+  // routes; only addresses other than that one were claimed by the client.
+  const forwarded = [h.get("x-forwarded-for"), h.get("x-real-ip")]
+    .flatMap((v) => (v ?? "").split(","))
+    .map((v) => v.trim())
+    .filter((v) => v && v !== ip)
+    .join(", ");
   return {
-    ip: h.get("CF-Connecting-IP") ?? "unknown",
+    ip,
     method: request.method,
     path: `${url.pathname}${url.search}`.slice(0, 200),
     ua: (h.get("user-agent") ?? "").slice(0, 200),
