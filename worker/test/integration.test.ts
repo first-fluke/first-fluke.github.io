@@ -29,7 +29,7 @@ function makeEnv(overrides: Record<string, unknown> = {}) {
   const DEAD_LETTER = makeKV();
   return {
     env: {
-      ALLOWED_ORIGINS: "https://firstfluke.com,http://localhost:3000",
+      ALLOWED_ORIGINS: "https://firstfluke.com,https://www.firstfluke.com",
       RESEND_FROM: "FIRST FLUKE <contact@mail.firstfluke.com>",
       OPS_ALERT_TO: "ops@example.com",
       INGEST_API_URL: INGEST_URL,
@@ -66,6 +66,25 @@ const mockCtx = { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as unkno
 describe("Worker integration — fetch handler", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it.each([null, "null", "https://firstfluke.com.evil.test", "http://localhost:3000"])(
+    "blocks origin %s before parsing or forwarding", async (origin) => {
+      const { env } = makeEnv();
+      const req = makeRequest(validBody);
+      if (origin) req.headers.set("Origin", origin);
+      else req.headers.delete("Origin");
+      const res = await worker.fetch(req, env, mockCtx);
+      expect(res.status).toBe(403);
+      expect(res.headers.has("Access-Control-Allow-Origin")).toBe(false);
+      expect(req.bodyUsed).toBe(false);
+    },
+  );
+
+  it("accepts the www origin", async () => {
+    const req = makeRequest({ ...validBody, _hp: "bot" });
+    req.headers.set("Origin", "https://www.firstfluke.com");
+    expect((await worker.fetch(req, makeEnv().env, mockCtx)).status).toBe(200);
   });
 
   it("happy path: POST valid body → 200 + POSTs to ingest API", async () => {
