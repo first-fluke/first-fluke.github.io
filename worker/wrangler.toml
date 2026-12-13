@@ -57,6 +57,13 @@ HONEYPOT_TARPIT_MAX_MS = "8000"
 # keeps asking at the top difficulty.
 HONEYPOT_POW_LADDER = "20,22,24,26,28"
 HONEYPOT_POW_WAITS = "5,15,30,60,120,180,300"
+# Difficulty per step = round(log2(measured hash rate x target seconds)),
+# floored by the ladder above, capped at HONEYPOT_POW_MAX_BITS. A fast_native
+# client (non-browser UA or > 2 MH/s fingerprint) with no measurement yet is
+# assumed to run at HONEYPOT_POW_NATIVE_HPS (the 2026-12-14 attacker: 42 MH/s).
+HONEYPOT_POW_TARGETS = "60,300,1200,3600,10800"
+HONEYPOT_POW_MAX_BITS = "40"
+HONEYPOT_POW_NATIVE_HPS = "42000000"
 # Set via `wrangler secret put` (PII / not committed):
 #   OPS_ALERT_TO           — operator inbox for 24h dead-letter alerts
 #   SUPPORT_INGEST_SECRET  — X-Internal-Secret for the ingest API (Phase 4)
