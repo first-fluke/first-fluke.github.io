@@ -100,6 +100,16 @@ describe("Worker integration — fetch handler", () => {
     expect((await worker.fetch(req, makeEnv().env, mockCtx)).status).toBe(200);
   });
 
+  it.each([undefined, "bad-token"])("blocks a missing or rejected Turnstile token (%s)", async (turnstileToken) => {
+    const verify = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ success: false }));
+    const { env, DEAD_LETTER } = makeEnv({ TURNSTILE_SECRET_KEY: "test" });
+    const req = makeRequest({ ...validBody, turnstileToken });
+    expect((await worker.fetch(req, env, mockCtx)).status).toBe(401);
+    expect(verify).toHaveBeenCalledTimes(turnstileToken ? 1 : 0);
+    expect(env.RATE_LIMIT_BURST.limit).not.toHaveBeenCalled();
+    expect(DEAD_LETTER.put).not.toHaveBeenCalled();
+  });
+
   it("happy path: POST valid body → 200 + POSTs to ingest API", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = typeof input === "string" ? input : (input as Request).url;
@@ -246,6 +256,17 @@ describe("Worker integration — scheduled handler", () => {
     await worker.scheduled!({} as ScheduledController, env, mockCtx);
 
     expect(DEAD_LETTER.delete).toHaveBeenCalledWith("dlq:abc");
+  });
+
+  it("removes existing dead letters rejected with 429", async () => {
+    const { env, DEAD_LETTER } = makeEnv();
+    DEAD_LETTER.store.set("dlq:old", JSON.stringify({
+      id: "old", payload: validBody, firstFailedAt: new Date().toISOString(), attempts: 3,
+    }));
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 429 }));
+    await worker.scheduled({} as ScheduledController, env, mockCtx);
+    expect(DEAD_LETTER.delete).toHaveBeenCalledWith("dlq:old");
+    expect(DEAD_LETTER.put).not.toHaveBeenCalled();
   });
 
   it("24h+ stale entry triggers Resend ops-alert exactly once", async () => {
