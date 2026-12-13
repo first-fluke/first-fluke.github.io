@@ -11,7 +11,7 @@ const PANEL_IMAGE_SIZES =
 const ICON_FRAMES: Record<string, { container: string; image: string }> = {
   "contents-haejo": { container: "bg-[#1373f4]", image: "h-9 w-9" },
   shopzy: { container: "bg-white", image: "h-8 w-8" },
-  medisupporter: { container: "bg-white", image: "h-9 w-9" },
+  medi24: { container: "bg-white", image: "h-9 w-9" },
   fortunebom: { container: "bg-white", image: "h-9 w-9" },
 };
 

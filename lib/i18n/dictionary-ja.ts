@@ -267,7 +267,7 @@ export const DICTIONARY_JA: Dictionary = {
           "すべての修正は自動バックアップされ、いつでもロールバック可能",
         ],
       },
-      medisupporter: {
+      medi24: {
         name: "Medi24",
         tagline: "病院の問い合わせ・予約・AIによる返信作成を一元管理",
         category: "医療 · カスタマーサポート",
@@ -364,7 +364,7 @@ export const DICTIONARY_JA: Dictionary = {
       "contents-haejo": "Contents Haejo",
       "legalize-kr": "Legalize Haejo",
       shopzy: "Shopzy",
-      medisupporter: "Medi24",
+      medi24: "Medi24",
       fortunebom: "Fortunebom",
       etc: "その他",
     },

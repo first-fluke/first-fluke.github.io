@@ -11,7 +11,7 @@ export interface Solution {
 
 export const SOLUTIONS: Solution[] = [
   {
-    id: "medisupporter",
+    id: "medi24",
     name: "메디24",
     tagline: "병원 상담·예약·AI 답변을 한곳에서 관리하는 서비스",
     category: "의료 · 상담",
