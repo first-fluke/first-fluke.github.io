@@ -6,7 +6,10 @@ import { credentialText, findCanaries, mintCanary } from "../src/honeypot/canary
 import { ipTag } from "../src/honeypot/crypto";
 import { buildZip, crc32, DECOYS, matchDecoy } from "../src/honeypot/decoys";
 import type { HpDecision } from "../src/honeypot/ledger";
-import { mintChallenge, POW_PARAM, verifyPow } from "../src/honeypot/pow";
+import {
+  challengeBody, displaySteps, jobOrigin, meetsDifficulty, mintJob, mintToken, parseJobPath, partialResult,
+  POW_PARAM, powConfig, progressFor, stepName, ttlFor, verifySolve,
+} from "../src/honeypot/pow";
 import { summarizeBody, tarpitMs } from "../src/honeypot/shared";
 import { solve } from "./support";
 
@@ -61,23 +64,63 @@ describe("canaries", () => {
   });
 });
 
-describe("proof of work", () => {
-  it("accepts a solved challenge only for the same path and IP before expiry", async () => {
+describe("proof-of-work ladder", () => {
+  const cfg = powConfig({});
+
+  it("defaults to 20 → 28 bits, reads overrides, and ignores junk", () => {
+    expect(cfg.ladder).toEqual([20, 22, 24, 26, 28]);
+    expect(cfg.waits[0]).toBe(5);
+    expect(powConfig({ HONEYPOT_POW_LADDER: "18, 21,x,40", HONEYPOT_POW_WAITS: "2,4" }))
+      .toEqual({ ladder: [18, 21], waits: [2, 4] });
+  });
+
+  it("checks difficulty at bit level", () => {
+    expect(meetsDifficulty(Uint8Array.from([0, 0, 0x0f, 0xff]), 20)).toBe(true);
+    expect(meetsDifficulty(Uint8Array.from([0, 0, 0x1f, 0xff]), 20)).toBe(false);
+    expect(meetsDifficulty(Uint8Array.from([0, 0, 0, 0x7f]), 25)).toBe(true);
+  });
+
+  it("never finishes: progress parks at 99% and one more step is always left", () => {
+    expect(progressFor(cfg, 0)).toBeLessThan(progressFor(cfg, 4));
+    expect(progressFor(cfg, 4)).toBeLessThan(99);
+    expect(progressFor(cfg, 5)).toBe(99);
+    expect(progressFor(cfg, 40)).toBe(99);
+    expect(displaySteps(cfg, 40)).toBe(42);
+    expect(stepName(cfg, 1)).toBe("export");
+    expect(stepName(cfg, 6)).toBe("integrity-check-2");
+    const body = challengeBody(cfg, { job: "job_x", step: 9, diff: 28, token: "t", submitPath: "/admin/_job/job_x/z", expiresAt: 0 });
+    expect(body).toMatchObject({ progress: 99, remaining_steps: 2, difficulty_bits: 28 });
+    expect(String(body.message)).toContain("integrity verification");
+    expect(ttlFor(28)).toBe(160 * 60_000);
+  });
+
+  it("verifies a solve with one hash, bound to path, IP, expiry and difficulty", async () => {
     const tag = await ipTag(env, "198.51.100.1");
     const now = Date.UTC(2026, 11, 14);
-    const challenge = await mintChallenge(env, "/admin", tag, now);
-    const nonce = solve(challenge);
-    const url = (path: string, n = nonce) =>
-      new URL(`https://firstfluke.com${path}?${POW_PARAM}=${challenge}~${n}~850`);
+    const job = await mintJob(env, tag);
+    const path = `/admin/_job/${job}/verify`;
+    const token = await mintToken(env, { y: "c", p: path, t: tag, j: job, k: 0, d: 10, i: now, e: now + 60_000, o: [0, 0, 1] });
+    const nonce = solve(token, 10);
+    const url = (p: string, n = nonce) => new URL(`https://firstfluke.com${p}?${POW_PARAM}=${token}~${n}~850`);
 
-    expect(await verifyPow(env, url("/admin"), tag, now + 1000)).toEqual({ status: "ok", nonce, ms: 850 });
-    expect(await verifyPow(env, url("/docs"), tag, now)).toEqual({ status: "invalid", reason: "path" });
-    expect(await verifyPow(env, url("/admin"), "0".repeat(16), now)).toEqual({ status: "invalid", reason: "ip" });
-    expect(await verifyPow(env, url("/admin"), tag, now + 11 * 60_000)).toEqual({ status: "invalid", reason: "expired" });
-    const wrong = nonce === 0 ? 1 : 0;
-    const bad = await verifyPow(env, url("/admin", wrong), tag, now);
-    expect(bad.status === "ok" ? "lucky" : bad).toMatchObject({ status: "invalid", reason: "work" });
-    expect(await verifyPow(env, new URL("https://firstfluke.com/admin"), tag, now)).toEqual({ status: "absent" });
+    expect(await verifySolve(env, url(path), tag, now + 4_000))
+      .toMatchObject({ status: "ok", nonce, clientMs: 850, elapsedMs: 4_000 });
+    expect(await verifySolve(env, url("/admin/_job/x/verify"), tag, now)).toMatchObject({ reason: "path" });
+    expect(await verifySolve(env, url(path), "0".repeat(16), now)).toMatchObject({ reason: "ip" });
+    expect(await verifySolve(env, url(path), tag, now + 61_000)).toMatchObject({ reason: "expired" });
+    const forged = token.replace(/.$/, (c) => (c === "0" ? "1" : "0"));
+    const bad = await verifySolve(env, new URL(`https://firstfluke.com${path}?${POW_PARAM}=${forged}~${nonce}~1`), tag, now);
+    expect(bad).toMatchObject({ status: "invalid", reason: "signature" });
+    expect(parseJobPath("/admin", path)).toEqual({ job, leaf: "verify" });
+    expect(await jobOrigin(env, job)).toBe(tag);
+  });
+
+  it("derives fake partial output from the job seed (no real data)", () => {
+    const a = partialResult("job_0123abcd" + "0".repeat(16) + "_" + "0".repeat(12), 2, 40);
+    const b = partialResult("job_0123abcd" + "0".repeat(16) + "_" + "0".repeat(12), 2, 40);
+    expect(a).toEqual(b);
+    expect((a.preview as unknown[]).length).toBe(3);
+    expect(Number(a.records_ready)).toBeLessThan(Number(a.records_total));
   });
 });
 
