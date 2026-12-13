@@ -12,7 +12,7 @@
 
 | 변수 | 타입 | 예시 | 설명 |
 |---|---|---|---|
-| `ALLOWED_ORIGINS` | `string` (콤마 구분) | `https://firstfluke.com,https://www.firstfluke.com,http://localhost:3000` | Worker가 허용하는 CORS origin 목록. 미설정 시 wildcard로 떨어지지 않고 `Access-Control-Allow-Origin` 자체를 생략하여 브라우저가 차단 |
+| `ALLOWED_ORIGINS` | `string` (콤마 구분) | `https://firstfluke.com,https://www.firstfluke.com` | POST 허용 출처. 누락, null 또는 목록 밖의 Origin은 Worker가 403으로 거부 |
 | `RESEND_FROM` | `string` | `FIRST FLUKE <contact@mail.firstfluke.com>` | 운영자 알람 메일의 발신자 (Resend verified 도메인) |
 | `INGEST_API_URL` | `string` | `https://haejo-api.firstfluke.com/v1/support/inquiries` | dahaejo ingest API 엔드포인트. 미설정 시 요청이 502 `queue_unavailable`로 fail-fast |
 
@@ -33,7 +33,7 @@
 
 | binding 이름 | 용도 | TTL 정책 |
 |---|---|---|
-| `DEAD_LETTER` | ingest API POST 3회 실패 시 페이로드 영구 적재 | TTL 없음 (영구 보존) — Cron이 폴링·재시도 후 성공 시 `kv.delete` |
+| `DEAD_LETTER` | ingest API의 일시적 오류로 POST 3회 실패 시 페이로드 영구 적재 | TTL 없음 (영구 보존) — Cron이 폴링·재시도 후 성공 시 `kv.delete` |
 
 `wrangler.toml` 기입 예시:
 
@@ -45,28 +45,12 @@ id = "<DEAD_LETTER_KV_ID>"
 
 ---
 
-## 4. Rate Limiting Bindings (`[[ratelimits]]`)
+## 4. 속도 제한과 추적
 
-| binding 이름 | 제한 | period | key 패턴 | 설명 |
-|---|---|---|---|---|
-| `RATE_LIMIT_BURST` | 5 req | 60s | `${ip}:${product}` | 동일 IP·product 짧은 버스트 차단 |
-| `RATE_LIMIT_DAILY` | 30 req | 60s | `${ip}:${product}` | 보조 분당 가드. **진짜 30req/day 상한은 Worker 코드의 KV 카운터가 강제** (wrangler `simple.period`는 10 또는 60만 허용) |
-
-`wrangler.toml` 기입 예시:
-
-```toml
-[[ratelimits]]
-name = "RATE_LIMIT_BURST"
-namespace_id = "1001"
-simple = { limit = 5, period = 60 }
-
-[[ratelimits]]
-name = "RATE_LIMIT_DAILY"
-namespace_id = "1002"
-simple = { limit = 30, period = 60 }
-```
-
-> wrangler >= 4.36 부터 `[[ratelimits]]`는 `binding`이 아닌 **`name`** 키를 쓴다. `namespace_id`는 계정 범위에서 유일하기만 하면 되는 임의의 정수 문자열이며 시크릿이 아니다.
+- `RATE_LIMIT_BURST`는 엣지별로 IP당 60초에 5건을 허용한다.
+- `CONTACT_LIMITS`는 전 지역과 제품이 공유하는 SQLite Durable Object다. 배포 시 `contact-limits-v1` 마이그레이션을 포함한다. 최근 1분과 24시간 동안 IP당 각각 3건, 10건을 허용하고 전체 합계는 최근 1분에 10건, 1시간에 40건으로 제한한다.
+- IP는 `CF-Connecting-IP`만 읽는다. 기존 API와 같은 SHA-256 앞 12자리와 시각을 저장하고 24시간이 지난 기록은 다음 요청 또는 유휴 알람에서 지운다. 기존 KV의 평문 IP 카운터는 기존 TTL에 따라 만료된다.
+- Workers Logs의 `[contact] POST`에서 국가와 ASN을 확인하고 `requestId`로 처리 기록과 연결한다.
 
 ---
 
@@ -79,7 +63,7 @@ crons = ["*/5 * * * *"]
 
 5분마다 `scheduled` handler가 실행되어 `DEAD_LETTER` KV를 폴링·재시도하고, `firstFailedAt` 기준 24h 초과 항목에 운영자 알람을 발송한다. 재시도는 엔트리 `id`를 `source_ref`로 재사용하므로 API가 멱등 처리한다 — 중복 삽입이 발생하지 않는다.
 
-4xx(429 제외) 응답은 영구 오류로 간주하여 엔트리를 드롭한다. 5xx / 429 / 네트워크 오류만 계속 재큐잉된다.
+4xx(429 포함) 응답은 영구 오류로 간주하여 엔트리를 드롭한다. 5xx / 네트워크 오류만 계속 재큐잉된다.
 
 ---
 
@@ -105,7 +89,8 @@ wrangler kv namespace create DEAD_LETTER
 wrangler secret put SUPPORT_INGEST_SECRET   # API의 동일 시크릿과 일치해야 함
 wrangler secret put OPS_ALERT_TO
 wrangler secret put RESEND_API_KEY
-wrangler secret put TURNSTILE_SECRET_KEY    # 선택 — 스킵하려면 Enter → empty
+# Pages에 NEXT_PUBLIC_TURNSTILE_SITE_KEY를 반영한 후에만 실행
+wrangler secret put TURNSTILE_SECRET_KEY
 
 # 3. wrangler.toml에 vars 기입 (평문 — 시크릿 아님)
 #    ALLOWED_ORIGINS, RESEND_FROM, INGEST_API_URL
@@ -139,17 +124,10 @@ product 목록의 SSOT는 두 곳이며 **site가 API의 부분집합이어야 �
 
 1. `wrangler --version` 출력이 `4.36.0` 이상인지 확인
 2. `wrangler kv namespace create DEAD_LETTER` 실행 후 출력된 id를 `wrangler.toml`에 기입
-3. `wrangler.toml`에 `compatibility_flags = ["nodejs_compat"]`, `[[ratelimits]]` 2개, `[triggers]` crons 확인
+3. `wrangler.toml`에 `compatibility_flags = ["nodejs_compat"]`, `RATE_LIMIT_BURST`, `CONTACT_LIMITS`, `[[migrations]]`, `[triggers]` crons 확인
 4. `wrangler secret put SUPPORT_INGEST_SECRET` — dahaejo API에 설정된 값과 동일하게
 5. `wrangler secret put OPS_ALERT_TO` / `RESEND_API_KEY` 등록
-6. `wrangler secret put TURNSTILE_SECRET_KEY` 등록 (개발 단계라면 스킵 가능)
-7. `wrangler deploy` 실행 후 배포 URL 확인
-8. 사이트 `.env`의 `NEXT_PUBLIC_CONTACT_API_URL`을 배포 URL로 설정
-9. 헬스체크:
-   ```bash
-   curl -X POST <worker-url> \
-     -H 'Content-Type: application/json' \
-     -d '{"email":"test@example.com","message":"hello","agree":true,"product":"etc","_hp":""}'
-   ```
-   `{"ok":true}` 또는 `turnstile_failed` 응답이면 라우팅·인증 정상. `queue_unavailable`이면 `INGEST_API_URL` / `SUPPORT_INGEST_SECRET` 미설정, `unknown_product`면 `support_products`에 해당 slug 없음.
-10. 실제 수신 확인: `wrangler tail firstfluke-contact` 로그 또는 어드민 콘솔 `https://haejo-admin.firstfluke.com/admin/inquiries`
+6. `wrangler deploy` 실행 후 배포 URL 확인
+7. GitHub Actions 저장소 변수 `NEXT_PUBLIC_CONTACT_API_URL`에 해당 URL을 설정하고 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`에 공식 도메인용 공개 키를 설정해 Pages를 배포한다.
+8. 폼에 위젯이 표시된 후 같은 위젯의 비밀 키를 `wrangler secret put TURNSTILE_SECRET_KEY`로 등록한다. 키를 먼저 등록하면 위젯이 없는 폼은 401로 거부된다.
+9. Worker 디렉터리에서 `bun run test`로 모의 요청을 검증한다. 운영 수신은 Workers Logs와 어드민 콘솔에서 확인한다.
