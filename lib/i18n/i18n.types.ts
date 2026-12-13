@@ -1,4 +1,9 @@
 import type { ActiveProductId } from "@/lib/contact/products";
+import type {
+  ArchitectureLayerId,
+  CloudTargetId,
+  SecurityPillarId,
+} from "@/lib/architecture.constants";
 
 export const LOCALES = ["ko", "en", "ja"] as const;
 
@@ -21,11 +26,61 @@ export interface AgentCopy {
 export interface NavItemsCopy {
   about: string;
   engineering: string;
+  architecture: string;
   solutions: string;
   buildService: string;
   buildWebsite: string;
   team: string;
   contact: string;
+}
+
+export interface ArchitectureLayerCopy {
+  title: string;
+  summary: string;
+}
+
+export interface SecurityPillarCopy {
+  title: string;
+  detail: string;
+}
+
+export interface ArchitectureCopy {
+  heading: string;
+  introLead: string;
+  introStrong: string;
+  introTail: string;
+  ctaRepo: string;
+  topology: {
+    stageAria: string;
+    tabListAria: string;
+    layers: Record<ArchitectureLayerId, ArchitectureLayerCopy>;
+  };
+  multicloud: {
+    heading: string;
+    body: string;
+    stageAria: string;
+    cloudListAria: string;
+    modeGroupAria: string;
+    modeRollout: string;
+    modeElastic: string;
+    replayRollout: string;
+    modeCaptionRollout: string;
+    modeCaptionElastic: string;
+    specLabels: {
+      compute: string;
+      dataQueue: string;
+      edgeSecurity: string;
+      cicd: string;
+    };
+    clouds: Record<CloudTargetId, string>;
+  };
+  security: {
+    heading: string;
+    stageAria: string;
+    listAria: string;
+    pillars: Record<SecurityPillarId, SecurityPillarCopy>;
+  };
+  closingCta: string;
 }
 
 export type FigureId = "founders" | "products" | "stars" | "downloads" | "searchCase";
@@ -146,6 +201,7 @@ export interface Dictionary {
     /** Final state label once QA has reviewed the request. */
     doneLabel: string;
   };
+  architecture: ArchitectureCopy;
   numbers: {
     heading: string;
     intro: string;

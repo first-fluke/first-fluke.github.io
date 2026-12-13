@@ -18,6 +18,7 @@ export const DICTIONARY_JA: Dictionary = {
     items: {
       about: "会社紹介",
       engineering: "エンジニアリング",
+      architecture: "アーキテクチャ",
       solutions: "ソリューション",
       buildService: "サービス構築",
       buildWebsite: "ホームページ制作",
@@ -78,6 +79,110 @@ export const DICTIONARY_JA: Dictionary = {
     storyScreens: ["日時の選択", "予約内容の確認", "予約完了", "管理カレンダー"],
     storyLead: "ひとつのリクエストが4つのエージェントを順に通り、成果物になります。",
     doneLabel: "検収まで終えた成果物",
+  },
+  architecture: {
+    heading: "堅牢に拡張するアーキテクチャ",
+    introLead: "FIRST FLUKEがオープンソースで公開するプロダクション基盤 ",
+    introStrong: "fullstack-starter",
+    introTail:
+      " の上で、Web・モバイル・API・非同期ワーカー・データ層を分離して設計します。TypeScriptとmsgspec、自動生成クライアント、Terraform IaCをつなぐAIネイティブな開発ワークフローにより、素早い立ち上げと揺るがない拡張を両立します。",
+    ctaRepo: "fullstack-starterを見る",
+    topology: {
+      stageAria: "fullstack-starterの5層3Dアーキテクチャトポロジー",
+      tabListAria: "アーキテクチャ層を選択",
+      layers: {
+        edge: {
+          title: "エッジ・セキュリティ境界",
+          summary:
+            "HTTPS暗号化、WAF、レート制限、ファイアウォールがAPIの前段で不正なトラフィックやボットを遮断します。",
+        },
+        clients: {
+          title: "Web・モバイルクライアント",
+          summary:
+            "Next.js 16・React 19のWebとFlutterアプリが、Orvalとswagger_parserで自動生成された型安全なクライアントでAPIと連携します。",
+        },
+        api: {
+          title: "API・認証・権限レイヤー",
+          summary:
+            "Litestarとmsgspecによる非同期APIが、OAuth PKCE、パスキー、署名付きセッション、RBAC権限境界を一貫して検証します。",
+        },
+        data: {
+          title: "非同期ワーカー・データ層",
+          summary:
+            "負荷の高いAI処理や定期ジョブを専用ワーカーキューへ分離し、PostgreSQL 16・Redis 7・オブジェクトストレージが状態を安定して保持します。",
+        },
+        iac: {
+          title: "Terraform IaC・監視基盤",
+          summary:
+            "インフラコードとキーレスOIDCデプロイ、リアルタイムのエラー・セキュリティ・デプロイ監視が全環境を同じ基準で保ちます。",
+        },
+      },
+    },
+    multicloud: {
+      heading: "マルチクラウド無停止デプロイと最小コスト設計",
+      body: "ひとつのTerraform IaCコードから、AWS・GCP・Azure・OCI、単一VMやFreemium構成まで希望のクラウドへデプロイできます。保有クレジットや規制要件に合わせて基盤を選び、初期コストを抑えながら無停止で拡張します。",
+      stageAria: "マルチクラウド無停止デプロイと最小コスト弾力スケールの3Dシミュレーション",
+      cloudListAria: "クラウドインフラを選択",
+      modeGroupAria: "デプロイとコスト設計の表示切替",
+      modeRollout: "無停止リビジョン切替",
+      modeElastic: "最小コスト弾力スケール",
+      replayRollout: "トラフィック切替を再生",
+      modeCaptionRollout:
+        "新リビジョンがヘルスチェックを通過した後にのみトラフィックを無停止で切り替え、異常時は前のリビジョンへ即座にロールバックします。",
+      modeCaptionElastic:
+        "コアAPIは最小インスタンスを維持してコールドスタートを防ぎ、ワーカーと負荷処理層はアイドル時にゼロ近傍まで縮小して負荷に応じて自動拡張します。",
+      specLabels: {
+        compute: "コンピュート・デプロイ",
+        dataQueue: "データ・キュー",
+        edgeSecurity: "エッジ・WAF・TLS",
+        cicd: "キーレスCI/CD",
+      },
+      clouds: {
+        aws: "AWSクレジットや既存のAWS環境を活かし、コンテナ基盤とマネージドDBを標準化したい場合に適しています。",
+        gcp: "トラフィックがない時間帯にリソースをゼロ近傍まで縮小するサーバーレス構成で、初期コストを抑えながら拡張できます。",
+        azure: "AzureクレジットやEntra ID環境で、KEDAによる自動スケールとFront Doorセキュリティを統合したい場合に適しています。",
+        oci: "固定費を抑えたいサービスで、OCIの無料枠やコスト効率の高いコンテナ・ストレージ単価を活かしたい場合に適しています。",
+        minimal: "初期検証や小規模プロダクションを、単一VM（Docker Compose）またはVercel・Supabase・Backblaze B2で最小固定費から始められます。",
+      },
+    },
+    security: {
+      heading: "6層で守るプロダクションセキュリティと監視",
+      stageAria: "6層多層防御の3Dセキュリティシールド",
+      listAria: "セキュリティ層を選択",
+      pillars: {
+        https: {
+          title: "HTTPS",
+          detail:
+            "全区間のTLS暗号化、HSTS適用、マネージド証明書の自動更新でクライアントとサーバー間の通信経路を常時保護します。",
+        },
+        waf: {
+          title: "WAF",
+          detail:
+            "エッジWAF、Cloudflare Turnstileによるボット防御、多層レート制限で悪性リクエストや自動攻撃を前段で遮断します。",
+        },
+        firewall: {
+          title: "ファイアウォール",
+          detail:
+            "プライベートネットワーク隔離、内部専用のワーカーインバウンド、厳格なオリジン・IPルールで不要な外部公開を排除します。",
+        },
+        access: {
+          title: "アクセス制御",
+          detail:
+            "OAuth PKCE、WebAuthnパスキー、署名付きセッション、検証失敗時に即時遮断する内部OIDC・キーガードで呼び出し元を検証します。",
+        },
+        authorization: {
+          title: "権限制御",
+          detail:
+            "マルチテナント分離、ロールベースアクセス制御（RBAC）、Infisicalによる最小権限シークレット注入でデータ境界を守ります。",
+        },
+        observability: {
+          title: "監視・運用",
+          detail:
+            "リアルタイムのエラー追跡、セキュリティ異常検知、デプロイ状態のテレメトリと即時アラートで運用の異常を見逃しません。",
+        },
+      },
+    },
+    closingCta: "アーキテクチャ・セキュリティ構築を相談する",
   },
   numbers: {
     heading: "数字で証明する FIRST FLUKE",

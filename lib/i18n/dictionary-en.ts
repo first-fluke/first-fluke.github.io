@@ -18,6 +18,7 @@ export const DICTIONARY_EN: Dictionary = {
     items: {
       about: "About",
       engineering: "Engineering",
+      architecture: "Architecture",
       solutions: "Solutions",
       buildService: "AI services",
       buildWebsite: "Websites",
@@ -78,6 +79,110 @@ export const DICTIONARY_EN: Dictionary = {
     storyScreens: ["Pick a date and time", "Confirm booking", "Booking complete", "Admin calendar"],
     storyLead: "One request passes through four agents in turn and comes out as finished work.",
     doneLabel: "Reviewed and ready",
+  },
+  architecture: {
+    heading: "Architecture built to scale cleanly",
+    introLead: "On our open-source production foundation ",
+    introStrong: "fullstack-starter",
+    introTail:
+      ", we separate Web, Mobile, API, async Worker, and data tiers from day one. With TypeScript, msgspec, auto-generated typed clients, and Terraform IaC integrated into our AI-native development workflow, launches stay fast and scaling stays predictable.",
+    ctaRepo: "View fullstack-starter",
+    topology: {
+      stageAria: "3D five-layer architecture topology of fullstack-starter",
+      tabListAria: "Select architecture layer",
+      layers: {
+        edge: {
+          title: "Edge & perimeter",
+          summary:
+            "HTTPS encryption, WAF rulesets, rate limiting, and firewall policies filter abusive traffic before it reaches the API.",
+        },
+        clients: {
+          title: "Web & mobile clients",
+          summary:
+            "Next.js 16 and React 19 web apps alongside Flutter mobile apps consume typed API clients generated with Orval and swagger_parser.",
+        },
+        api: {
+          title: "API, auth & RBAC layer",
+          summary:
+            "An async Litestar and msgspec API enforces OAuth PKCE, WebAuthn passkeys, signed sessions, and RBAC boundaries on every route.",
+        },
+        data: {
+          title: "Async worker & data tier",
+          summary:
+            "Long-running AI jobs and scheduled tasks run in dedicated worker queues while PostgreSQL 16, Redis 7, and object storage hold state cleanly.",
+        },
+        iac: {
+          title: "Terraform IaC & telemetry",
+          summary:
+            "Infrastructure as Code, keyless OIDC deployment pipelines, and real-time telemetry keep every environment reproducible.",
+        },
+      },
+    },
+    multicloud: {
+      heading: "Multi-cloud zero-downtime delivery and minimal-cost scaling",
+      body: "One Terraform IaC codebase deploys to AWS, GCP, Azure, OCI, single-VM, or Freemium stacks with zero vendor lock-in. Match your cloud credits or compliance requirements, keep early-stage spend low, and scale cleanly under load.",
+      stageAria: "3D multi-cloud zero-downtime rollout and cost-elastic scaling simulation",
+      cloudListAria: "Select cloud target",
+      modeGroupAria: "Switch deployment and cost-scaling view",
+      modeRollout: "Zero-downtime rollout",
+      modeElastic: "Cost-elastic scaling",
+      replayRollout: "Replay traffic switch",
+      modeCaptionRollout:
+        "Traffic shifts to the new revision only after health checks pass, while keeping an instant rollback path to the prior revision.",
+      modeCaptionElastic:
+        "Core API stays warm with a minimal baseline to avoid cold starts while worker and burst tiers scale toward zero when idle and expand under load.",
+      specLabels: {
+        compute: "Compute & rollout",
+        dataQueue: "Data & queues",
+        edgeSecurity: "Edge, WAF & TLS",
+        cicd: "Keyless CI/CD",
+      },
+      clouds: {
+        aws: "Fits teams with AWS credits or existing AWS accounts running container-first production workloads and managed PostgreSQL.",
+        gcp: "Fits serverless-first workloads that keep early infrastructure spend minimal with scale-to-zero elasticity.",
+        azure: "Fits Azure credit programs and Entra ID organizations pairing KEDA autoscaling with Front Door security.",
+        oci: "Fits cost-sensitive deployments leveraging OCI free-tier allocations and lean container and storage pricing.",
+        minimal: "Starts early launches and compact services at the lowest fixed cost on a single Docker Compose VM or Vercel, Supabase, and Backblaze B2.",
+      },
+    },
+    security: {
+      heading: "Six layers of production security and observability",
+      stageAria: "3D six-layer defense-in-depth security shield",
+      listAria: "Select security layer",
+      pillars: {
+        https: {
+          title: "HTTPS",
+          detail:
+            "End-to-end TLS encryption, HSTS enforcement, and automated managed certificates protect every request in transit.",
+        },
+        waf: {
+          title: "WAF",
+          detail:
+            "Edge WAF rulesets, Cloudflare Turnstile bot defense, and layered rate limits block automated abuse at the perimeter.",
+        },
+        firewall: {
+          title: "Firewall",
+          detail:
+            "Private network isolation, internal-only worker ingress, and strict origin and IP perimeter rules eliminate unnecessary exposure.",
+        },
+        access: {
+          title: "Access control",
+          detail:
+            "OAuth PKCE, WebAuthn passkeys, signed sessions, and fail-closed internal OIDC and key guards verify every caller.",
+        },
+        authorization: {
+          title: "Authorization",
+          detail:
+            "Multi-tenant isolation, role-based access control (RBAC), and least-privilege secret injection via Infisical enforce strict data boundaries.",
+        },
+        observability: {
+          title: "Observability",
+          detail:
+            "Real-time error tracking, security anomaly telemetry, and deployment health alerts surface operational issues immediately.",
+        },
+      },
+    },
+    closingCta: "Discuss architecture & security",
   },
   numbers: {
     heading: "FIRST FLUKE, proven in numbers",

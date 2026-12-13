@@ -40,16 +40,17 @@ Japanese `/ja/`, privacy pages). Written with the oma-design skill during the
      `홈페이지 구축` are two entries in their own group (`함께 구축` in the
      phone menu), each with its own section. The owner's draft labels are
      used as written.
-  3. Ordering: hero, brand ticker, about, numbers, engineering story, products,
-     product guide, service build, website build (with the search charts),
-     team, contact.
+  3. Ordering: hero, brand ticker, about, numbers, engineering story,
+     architecture (fullstack-starter, multi-cloud zero-downtime and minimal-cost
+     design, six-layer security with three 3D scenes), products, product guide,
+     service build, website build (with the search charts), team, contact.
 
 ## 1. Visual Theme & Atmosphere
 
 A night sea in the brand's greens. Deep-water sections (hero, numbers, the
-oh-my-agent panel, contact, footer) alternate with paper-light reading sections
-(about, products, guide, builds, team) so the page has a rhythm of dark
-moments and calm reading. Motion explains things: the clover turns and sinks,
+oh-my-agent panel, architecture, contact, footer) alternate with paper-light
+reading sections (about, products, guide, builds, team) so the page has a rhythm
+of dark moments and calm reading. Motion explains things: the clover turns and sinks,
 a request travels through the agents, one product at a time comes into focus,
 numbers count up, bars rise. Everything readable is HTML; the canvas only
 draws the scene.
@@ -111,9 +112,9 @@ Operating-system fonts only; no web fonts are loaded.
 
 - **Header** (`site-header.tsx`): fixed, 64px (72px from md). Transparent over
   the hero, Abyss at 92% with blur after 24px of scroll. From 1280px: inline
-  menu in four groups separated by 1px rules: 소개 · 엔지니어링 | 솔루션 |
-  서비스 구축 · 홈페이지 구축 | 팀, then language and `문의하기` (inverse
-  button). Below 1280px: a 44px menu button opens a full-screen dialog
+  menu in four groups separated by 1px rules: 소개 · 엔지니어링 · 아키텍처 |
+  솔루션 | 서비스 구축 · 홈페이지 구축 | 팀, then language and `문의하기`
+  (inverse button). Below 1280px: a 44px menu button opens a full-screen dialog
   (`role="dialog"`, `aria-modal`, focus moves to close, Tab trapped, Escape
   closes and returns focus, Lenis paused) with group headings 직접 운영 and
   함께 구축. The current section gets `aria-current="location"`. A skip link
@@ -146,6 +147,17 @@ Operating-system fonts only; no web fonts are loaded.
   illustrative output; a result bar at the end. The section closes with a
   two-line statement on the team's AI-native development workflow (no
   feature cards).
+- **Architecture, multi-cloud & security** (`architecture-section.tsx`,
+  `webgl-stage-canvas.tsx`, `lib/architecture-topology.scene.ts`,
+  `lib/multicloud-deploy.scene.ts`, `lib/security-defense.scene.ts`): Abyss
+  ground with solid Deep containers and Deep line dividers. Three interactive
+  Three.js scenes load via dynamic `import()` when scrolled near the viewport
+  and pause off-screen: (1) five-plane fullstack-starter topology, (2) five-cloud
+  zero-downtime rollout and cost-elastic scaling switcher (AWS, GCP, Azure, OCI,
+  VM/Freemium), and (3) six-ring concentric security shield paired with an
+  interactive defense-in-depth ledger (HTTPS, WAF, firewall, access control,
+  authorization, observability). Readable copy stays in semantic HTML; all
+  closing actions align right.
 - **Product panel** (`product-showcase-panel.tsx`): white, radius 28px; icon
   beside the name and category (no status badge, no position counter),
   tagline, three features, the external

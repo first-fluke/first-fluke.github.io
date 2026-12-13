@@ -29,6 +29,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { key: "about", href: "#about" },
       { key: "engineering", href: "#oma" },
+      { key: "architecture", href: "#architecture" },
     ],
   },
   { id: "run", items: [{ key: "solutions", href: "#solutions" }] },
@@ -163,7 +164,7 @@ export function SiteHeader() {
                         href={item.href}
                         aria-current={activeHref === item.href ? "location" : undefined}
                         className={cn(
-                          "inline-flex h-11 items-center rounded-full px-3 text-[14.5px] font-medium transition-colors",
+                          "inline-flex h-11 items-center rounded-full px-2.5 text-[14.5px] font-medium whitespace-nowrap transition-colors 2xl:px-3",
                           activeHref === item.href
                             ? "text-[var(--color-glow)]"
                             : "text-[var(--color-on-dark)]/80 hover:text-[var(--color-on-dark)]",
