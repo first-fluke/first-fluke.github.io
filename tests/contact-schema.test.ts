@@ -5,7 +5,7 @@ import { PRODUCT_IDS } from "../lib/contact/products";
 import { DICTIONARIES } from "../lib/i18n/dictionaries";
 
 const valid = {
-  email: "  test@example.com  ",
+  email: "  test@firstfluke.com  ",
   message: "  A product question.  ",
   agree: true,
   product: PRODUCT_IDS[0],
@@ -18,15 +18,16 @@ for (const locale of ["ko", "en", "ja"] as const) {
 
     test.each(PRODUCT_IDS)("accepts %s and trims submitted text", (product) => {
       expect(schema.parse({ ...valid, product })).toEqual({
-        ...valid, product, email: "test@example.com", message: "A product question.",
+        ...valid, product, email: "test@firstfluke.com", message: "A product question.",
       });
     });
 
     test.each([
       ["email", "   ", "emailRequired"],
+      ["email", "x@example.jp", "emailInvalid"],
       ["email", "not-an-email", "emailInvalid"],
       ["message", "   ", "messageRequired"],
-      ["message", "x".repeat(5001), "messageTooLong"],
+      ["message", "x".repeat(3001), "messageTooLong"],
       ["agree", false, "agreeRequired"],
       ["product", "", "productRequired"],
       ["product", "unknown-product", "productRequired"],
@@ -40,13 +41,13 @@ for (const locale of ["ko", "en", "ja"] as const) {
 
     test("validates email on blur and accepts the message length limit", () => {
       expect(schema.shape.email.safeParse("bad@").success).toBe(false);
-      expect(schema.shape.email.parse(" test@example.com ")).toBe("test@example.com");
-      expect(schema.safeParse({ ...valid, message: "x".repeat(5000) }).success).toBe(true);
+      expect(schema.shape.email.parse(" test@firstfluke.com ")).toBe("test@firstfluke.com");
+      expect(schema.safeParse({ ...valid, message: "x".repeat(3000) }).success).toBe(true);
     });
 
     test("preserves optional tokens and the honeypot, stripping unknown fields", () => {
       expect(schema.parse({ ...valid, turnstileToken: "token", _hp: "bot", extra: true })).toEqual({
-        ...valid, email: "test@example.com", message: "A product question.",
+        ...valid, email: "test@firstfluke.com", message: "A product question.",
         turnstileToken: "token", _hp: "bot",
       });
     });
