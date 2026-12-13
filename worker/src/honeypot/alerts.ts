@@ -144,7 +144,7 @@ export function buildSecurityCard(
     });
   }
   if (ev.powLines?.length) {
-    fields.push({ name: "PoW 텔레메트리", value: ev.powLines.map((l) => `• ${escapeMd(l)}`).join("\n"), inline: false });
+    fields.push({ name: "PoW 텔레메트리", value: ev.powLines.map((l) => `• ${code(l)}`).join("\n"), inline: false });
   }
   if (ev.telemetry?.length) {
     fields.push({ name: "클라이언트 텔레메트리", value: ev.telemetry.map((l) => `• ${escapeMd(l)}`).join("\n"), inline: false });

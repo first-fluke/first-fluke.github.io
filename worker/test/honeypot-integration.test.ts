@@ -50,6 +50,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -162,28 +163,6 @@ describe("decoys", () => {
     await flush();
     expect(statuses.every((s) => s === 200)).toBe(true);
     expect(cards[0].content).toContain("[허용 IP]");
-  });
-
-  it("puts page decoys behind a proof-of-work wall and reports the solve", async () => {
-    const { env, ctx, flush } = setup();
-    const ip = "203.0.113.30";
-    const wall = await worker.fetch(get("https://firstfluke.com/admin", ip), env, ctx);
-    const page = await wall.text();
-    expect(page).toContain("Checking your browser");
-    const challenge = /const c = "([^"]+)"/.exec(page)![1];
-    const nonce = solve(challenge);
-    const tel = btoa(JSON.stringify({ wd: true, hc: 8, lang: "en-US", tz: "UTC", sw: 800, sh: 600, pl: "Linux" }));
-    const solved = await worker.fetch(
-      get(`https://firstfluke.com/admin?__ffpow=${challenge}~${nonce}~900&__fft=${tel}`, ip), env, ctx);
-    await flush();
-    expect(await solved.text()).toContain("Admin Console");
-    const card = cards.find((c) => c.embeds[0].title.includes("PoW"));
-    expect(cardText(card!)).toContain("PoW 텔레메트리");
-    expect(cardText(card!)).toContain("webdriver=true");
-
-    const forged = await worker.fetch(
-      get(`https://firstfluke.com/admin?__ffpow=${challenge}~${nonce + 1}~1`, "203.0.113.31"), env, ctx);
-    expect(await forged.text()).toContain("Checking your browser");
   });
 
   it("reports a honey key replayed from another IP with the IP it was issued to", async () => {
@@ -324,5 +303,118 @@ describe("contact form screen", () => {
     const res = await worker.fetch(contact("198.51.100.99", human), env, ctx);
     expect(res.status).toBe(401);
     expect(ingested).toHaveLength(0);
+  });
+});
+
+describe("PoW ladder", () => {
+  const T0 = Date.UTC(2026, 11, 14, 3, 0, 0);
+  type Step = { status: string; challenge: string; difficulty_bits: number; submit: string; step: number; progress: number; message: string };
+
+  const json = (url: string, ip: string, headers: Record<string, string> = {}) =>
+    get(url, ip, { Accept: "application/json", ...headers });
+
+  async function submit(env: Parameters<typeof worker.fetch>[1], ctx: ExecutionContext, ip: string, step: Step, tel = "") {
+    const nonce = solve(step.challenge, step.difficulty_bits);
+    const path = step.submit.replace("{nonce}", String(nonce)).replace("{elapsed_ms}", "3900");
+    return worker.fetch(json(`https://firstfluke.com${path}${tel}`, ip), env, ctx);
+  }
+
+  function powLogs(info: ReturnType<typeof vi.spyOn>) {
+    return info.mock.calls.filter(([name]) => name === "security.honeypot.pow").map(([, data]) => data as Record<string, unknown>);
+  }
+
+  it("climbs step by step with 202 polling, harder each time, and adds up the attacker's time", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(T0);
+    const info = vi.spyOn(console, "info");
+    const { env, ctx, flush } = setup({ HONEYPOT_POW_LADDER: "6,8,10", HONEYPOT_POW_WAITS: "30,60" });
+    const ip = "203.0.113.30";
+
+    const page = await (await worker.fetch(get("https://firstfluke.com/admin", ip, { Accept: "text/html" }), env, ctx)).text();
+    expect(page).toContain("Preparing export");
+    expect(page).toContain('"difficulty_bits": 6'.replace(": ", ":"));
+
+    const first = (await (await worker.fetch(json("https://firstfluke.com/admin", ip), env, ctx)).json()) as Step;
+    expect(first).toMatchObject({ status: "verification_required", step: 1, difficulty_bits: 6 });
+
+    vi.setSystemTime(T0 + 4_000);
+    const tel = `&__fft=${btoa(JSON.stringify({ wd: true, hc: 8, lang: "en-US", tz: "UTC", sw: 800, sh: 600, pl: "Linux" }))}`;
+    const accepted = await submit(env, ctx, ip, first, tel);
+    await flush();
+    expect(accepted.status).toBe(202);
+    expect(accepted.headers.get("Retry-After")).toBe("30");
+    const processing = (await accepted.json()) as { poll: string; progress: number; partial: { preview: unknown[] } };
+    expect(accepted.headers.get("Location")).toBe(processing.poll);
+    expect(processing.progress).toBeGreaterThan(first.progress);
+    expect(processing.partial.preview).toHaveLength(3);
+
+    const solvedLog = powLogs(info).find((l) => l.event === "solve");
+    expect(solvedLog).toMatchObject({ step: 1, diff: 6, elapsed_ms: 4_000, ip_pow_ms: 4_000, hfp_pow_ms: 4_000, chain_pow_ms: 4_000 });
+    const card = cards.find((c) => c.embeds[0].title.includes("PoW 1단계 풀이"));
+    const text = cardText(card!);
+    for (const piece of ["elapsed_ms=4000", "IP 누적: 계산 4000ms", "HFP hfp_", "체인 job_", "webdriver=true"]) {
+      expect(text).toContain(piece);
+    }
+
+    vi.setSystemTime(T0 + 14_000);
+    const early = await worker.fetch(json(`https://firstfluke.com${processing.poll}`, ip), env, ctx);
+    expect(early.status).toBe(202);
+    expect(early.headers.get("Retry-After")).toBe("20");
+
+    vi.setSystemTime(T0 + 44_000);
+    const second = (await (await worker.fetch(json(`https://firstfluke.com${processing.poll}`, ip), env, ctx)).json()) as Step;
+    expect(second).toMatchObject({ status: "verification_required", step: 2, difficulty_bits: 8 });
+    expect(powLogs(info).find((l) => l.event === "next")).toMatchObject({ wait_ms: 40_000, chain_wait_ms: 40_000, ip_wait_ms: 40_000 });
+
+    vi.setSystemTime(T0 + 50_000);
+    const again = await submit(env, ctx, ip, second);
+    expect(again.headers.get("Retry-After")).toBe("60");
+    const body = (await again.json()) as { temporary_access_key?: string };
+    expect(body.temporary_access_key).toMatch(/^ffk_live_/);
+    expect(powLogs(info).filter((l) => l.event === "solve").at(-1)).toMatchObject({
+      step: 2, diff: 8, elapsed_ms: 6_000, chain_pow_ms: 10_000, chain_wait_ms: 40_000,
+    });
+  });
+
+  it("starts a returning IP, or the same tool on a new IP, at its highest step", async () => {
+    const { env, ctx } = setup({ HONEYPOT_POW_LADDER: "6,8,10", HONEYPOT_POW_WAITS: "0" });
+    const first = (await (await worker.fetch(json("https://firstfluke.com/docs", "203.0.113.60"), env, ctx)).json()) as Step;
+    await submit(env, ctx, "203.0.113.60", first);
+
+    const entry = async (ip: string, headers: Record<string, string> = {}) =>
+      ((await (await worker.fetch(json("https://firstfluke.com/docs", ip, headers), env, ctx)).json()) as Step).difficulty_bits;
+    expect(await entry("203.0.113.60")).toBe(8);
+    expect(await entry("198.51.100.61")).toBe(8);
+    expect(await entry("198.51.100.62", { "X-Other-Tool": "1" })).toBe(6);
+  });
+
+  it("never finishes: past the last step it parks at 99% with one more integrity check", async () => {
+    const { env, ctx } = setup({ HONEYPOT_POW_LADDER: "4,5", HONEYPOT_POW_WAITS: "0" });
+    const ip = "203.0.113.70";
+    let step = (await (await worker.fetch(json("https://firstfluke.com/backup.zip", ip), env, ctx)).json()) as Step;
+    for (let i = 0; i < 4; i++) {
+      const poll = ((await (await submit(env, ctx, ip, step)).json()) as { poll: string }).poll;
+      step = (await (await worker.fetch(json(`https://firstfluke.com${poll}`, ip), env, ctx)).json()) as Step;
+    }
+    expect(step).toMatchObject({ status: "verification_required", step: 5, progress: 99, difficulty_bits: 5 });
+    expect(step.message).toContain("integrity verification");
+  });
+
+  it("refuses another IP's solution and re-issues the same step for the caller", async () => {
+    const info = vi.spyOn(console, "info");
+    const { env, ctx } = setup({ HONEYPOT_POW_LADDER: "6,8", HONEYPOT_POW_WAITS: "0" });
+    const step = (await (await worker.fetch(json("https://firstfluke.com/admin", "203.0.113.80"), env, ctx)).json()) as Step;
+    const res = await submit(env, ctx, "192.0.2.81", step);
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as Step).status).toBe("verification_required");
+    expect(powLogs(info).at(-1)?.reasons).toContain("pow_ip");
+  });
+
+  it("gives a bursting client the top step without touching the ledger", async () => {
+    const limits = vi.fn(async () => ({ success: false }));
+    const { env, ctx, limits: store } = setup({ HONEYPOT_POW_LADDER: "6,8,10", RATE_LIMIT_BURST: { limit: limits } });
+    const step = (await (await worker.fetch(json("https://firstfluke.com/phpmyadmin", "203.0.113.90"), env, ctx)).json()) as Step;
+    expect(step.difficulty_bits).toBe(10);
+    expect(store.objects.size).toBe(0);
   });
 });

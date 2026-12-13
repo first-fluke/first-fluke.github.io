@@ -47,8 +47,16 @@ export function collectingCtx() {
 }
 
 // Brute-force a PoW challenge the way the decoy page's script does.
-export function solve(challenge: string): number {
+export function solve(challenge: string, bits: number): number {
   for (let n = 0; ; n++) {
-    if (createHash("sha256").update(`${challenge}:${n}`).digest("hex").startsWith("0000")) return n;
+    const d = createHash("sha256").update(`${challenge}:${n}`).digest();
+    let left = bits;
+    let i = 0;
+    let ok = true;
+    while (left >= 8) {
+      if (d[i++] !== 0) { ok = false; break; }
+      left -= 8;
+    }
+    if (ok && (left === 0 || d[i] >> (8 - left) === 0)) return n;
   }
 }

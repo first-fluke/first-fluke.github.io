@@ -21,6 +21,10 @@ export interface Env {
   HONEYPOT_ALLOW_IPS?: string;
   // [vars] upper bound of the decoy tarpit delay in ms (default 8000).
   HONEYPOT_TARPIT_MAX_MS?: string;
+  // [vars] PoW ladder: difficulty bits per step, and seconds to wait (poll)
+  // after each solved step. Comma separated; see src/honeypot/pow.ts.
+  HONEYPOT_POW_LADDER?: string;
+  HONEYPOT_POW_WAITS?: string;
 
   // KV namespaces
   DEAD_LETTER: KVNamespace;

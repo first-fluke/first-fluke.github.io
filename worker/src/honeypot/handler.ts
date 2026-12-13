@@ -7,8 +7,8 @@ import { credentialText, findCanaries, mintCanary } from "./canary";
 import { ipTag } from "./crypto";
 import { decoyResponse, type Canaries, type DecoyKind, type DecoyRule } from "./decoys";
 import { ledgerAllowed, ledgerPeek, ledgerRecord, type HpCategory } from "./ledger";
-import { challengePage, mintChallenge, powLines, telemetryLines, verifyPow } from "./pow";
-import { isAllowlisted, readBoundedText, sleep, summarizeBody, tarpitMs } from "./shared";
+import { handleLadder } from "./ladder";
+import { hold, isAllowlisted, readBoundedText, summarizeBody, tarpitMs } from "./shared";
 
 const MAX_BODY = 16_384;
 const CREDENTIAL_KINDS = new Set<DecoyKind>(["wp_login", "admin", "phpmyadmin", "xmlrpc"]);
@@ -35,6 +35,10 @@ export async function handleDecoy(
   url: URL,
 ): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
+  // Page decoys (/admin, /docs, /backup.zip, /phpmyadmin) run the PoW ladder.
+  if (rule.pow && (request.method === "GET" || request.method === "HEAD")) {
+    return handleLadder(request, env, ctx, rule, url);
+  }
   const now = Date.now();
   const requestId = crypto.randomUUID();
   const client = clientContext(request, url);
@@ -53,9 +57,6 @@ export async function handleDecoy(
   let immediate = false;
   let title = `미끼 적중 ${url.pathname}`;
   let severity: AlertEvent["severity"] = "info";
-  let pow: string[] | undefined;
-  let telemetry: string[] | undefined;
-  let gate: Response | null = null;
 
   const credentialAttempt = hasBody && body.length > 0 && CREDENTIAL_KINDS.has(rule.kind);
   if (credentialAttempt) {
@@ -65,29 +66,6 @@ export async function handleDecoy(
     reasons.push("credential_attempt");
     title = `자격증명 시도 ${url.pathname}`;
     severity = "warn";
-  }
-
-  if (rule.pow && (request.method === "GET" || request.method === "HEAD")) {
-    const verdict = await verifyPow(env, url, tag, now);
-    if (verdict.status === "ok") {
-      category = "pow";
-      points += 20;
-      immediate = true;
-      reasons.push("pow_solved");
-      title = `PoW 풀고 진입 ${url.pathname}`;
-      severity = "warn";
-      pow = powLines(verdict);
-      telemetry = telemetryLines(url);
-    } else {
-      if (verdict.status === "invalid") {
-        points += 40;
-        reasons.push(`pow_${verdict.reason}`);
-        severity = "warn";
-      }
-      gate = new Response(challengePage(await mintChallenge(env, url.pathname, tag, now)), {
-        headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
-      });
-    }
   }
 
   let originIp: string | null = null;
@@ -126,7 +104,7 @@ export async function handleDecoy(
   const blocked = !exempt && presented.length === 0 && (decision ? decision.blocked : cachedUntil > now);
 
   if (decision?.alert) {
-    const servedCanary = !blocked && !gate && CANARY_KINDS.has(rule.kind) ? canaries.apiKey : undefined;
+    const servedCanary = !blocked && CANARY_KINDS.has(rule.kind) ? canaries.apiKey : undefined;
     const event: AlertEvent = {
       title: decision.newlyBlocked ? `차단 시작 · ${title}` : title,
       severity: decision.newlyBlocked ? "block" : severity,
@@ -134,8 +112,6 @@ export async function handleDecoy(
       inputs: hasBody ? summarizeBody(body, request.headers.get("content-type") ?? "") : undefined,
       canary: presented[0]?.token ?? servedCanary,
       originIp,
-      powLines: pow,
-      telemetry,
       exempt,
       requestId,
     };
@@ -155,14 +131,14 @@ export async function handleDecoy(
 
   const response = blocked
     ? new Response("Forbidden", { status: 403, headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" } })
-    : (gate ?? decoyResponse({
+    : decoyResponse({
         rule,
         url,
         method: request.method,
         canaries,
         credentialAttempt,
         canaryPresented: presented.length > 0,
-      }));
-  await sleep(tarpitMs(env, blocked ? null : (decision?.score ?? null)));
+      });
+  await hold(tarpitMs(env, blocked ? null : (decision?.score ?? null)));
   return response;
 }
