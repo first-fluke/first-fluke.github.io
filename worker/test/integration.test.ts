@@ -81,6 +81,19 @@ describe("Worker integration — fetch handler", () => {
     },
   );
 
+  it("records Cloudflare network metadata even on forbidden origins", async () => {
+    const info = vi.spyOn(console, "info");
+    const req = makeRequest(validBody);
+    req.headers.delete("Origin");
+    req.headers.set("CF-Connecting-IP", "192.0.2.1");
+    Object.assign(req, { cf: { country: "DE", asn: 64512 } });
+    await worker.fetch(req, makeEnv().env, mockCtx);
+    expect(info).toHaveBeenCalledWith("[contact] POST", {
+      requestId: expect.any(String), country: "DE", asn: 64512, originAllowed: false,
+    });
+    expect(JSON.stringify(info.mock.calls)).not.toContain("192.0.2.1");
+  });
+
   it("accepts the www origin", async () => {
     const req = makeRequest({ ...validBody, _hp: "bot" });
     req.headers.set("Origin", "https://www.firstfluke.com");

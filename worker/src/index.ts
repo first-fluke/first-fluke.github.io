@@ -14,7 +14,7 @@
  *      authoritative row + best-effort GitHub issue; this Worker only does
  *      edge defense + the retry net).
  *
- * PII policy (D9): logs contain ONLY sha256-12 of email and message length.
+ * PII policy (D9): never log raw IPs, email addresses or message contents.
  */
 
 import type { Env } from "./env";
@@ -149,11 +149,9 @@ async function sendOpsAlert(env: Env, entry: DlqEntry): Promise<boolean> {
     });
 
     if (!res.ok) {
-      const body = await res.text().catch(() => "");
       console.error("[cron] ops-alert Resend API error", {
         entryId: entry.id,
         status: res.status,
-        body: body.slice(0, 200),
       });
       return false;
     }
@@ -253,7 +251,6 @@ async function processDeadLetters(
       console.error("[cron] dead-letter entry dropped (permanent error)", {
         entryId: entry.id,
         status: result.status,
-        error: result.error,
       });
       continue;
     }
@@ -268,7 +265,7 @@ async function processDeadLetters(
     console.warn("[cron] dead-letter retry failed", {
       entryId: entry.id,
       attempts: entry.attempts,
-      lastError: entry.lastError,
+      status: result.status,
     });
 
     // ── 24h 운영 알람 평가 ────────────────────────────────────────────────────
@@ -335,6 +332,14 @@ export default {
       return json({ ok: false, error: "method_not_allowed" }, 405, cors);
     }
 
+    const requestId = crypto.randomUUID();
+    console.info("[contact] POST", {
+      requestId,
+      country: request.cf?.country ?? null,
+      asn: request.cf?.asn ?? null,
+      originAllowed: Boolean(allowed),
+    });
+
     if (!allowed) {
       return json({ ok: false, error: "forbidden_origin" }, 403, cors);
     }
@@ -368,8 +373,6 @@ export default {
       return json({ ok: true }, 200, cors);
     }
 
-    // Generate request ID and pre-compute hashes (needed for logs + issue body)
-    const requestId = crypto.randomUUID();
     const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
 
     const [emailHash, ipHash] = await Promise.all([
@@ -383,7 +386,7 @@ export default {
       product,
       emailHash,
       messageLength: message.length,
-      ip: "masked",
+      ipHash,
     });
 
     // ── 6. Turnstile verification ───────────────────────────────────────────
@@ -445,7 +448,6 @@ export default {
           requestId,
           product,
           status: result.status,
-          error: result.error,
         });
         // A malformed/unknown product is the caller's fault, not ours.
         if (result.status === 422) {
@@ -484,7 +486,6 @@ export default {
       console.error("[contact] issue creation failed; queued to dead-letter", {
         requestId,
         product,
-        lastError,
       });
       // User-facing response is still OK — Cron T-13 will retry
       return json({ ok: true }, 200, cors);
