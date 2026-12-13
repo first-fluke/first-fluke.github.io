@@ -433,9 +433,11 @@ export function createMulticloudDeployScene(
       envelopeRing.scale.setScalar(0.86 + demand * 0.22);
     }
 
-    const dist = aspect < 0.9 ? 10.6 : aspect < 1.15 ? 9.4 : 8.3;
-    camera.position.set(pointer.x * 0.5, 2.95 - pointer.y * 0.28, dist);
-    camera.lookAt(0, -0.05, 0);
+    const halfV = Math.tan(((camera.fov * Math.PI) / 180) * 0.5);
+    const minHalf = halfV * Math.min(1, aspect);
+    const dist = Math.max(10.8, 4.05 / minHalf);
+    camera.position.set(pointer.x * 0.5, dist * 0.3 - pointer.y * 0.28, dist);
+    camera.lookAt(0, -0.1, 0);
 
     renderer.render(scene, camera);
     if (firstFrame) {

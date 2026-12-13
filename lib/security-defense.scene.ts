@@ -248,8 +248,10 @@ export function createSecurityDefenseScene(
       );
     }
 
-    const dist = aspect < 0.9 ? 10.2 : aspect < 1.15 ? 9.1 : 8.2;
-    camera.position.set(pointer.x * 0.4, 1.35 - pointer.y * 0.25, dist);
+    const halfV = Math.tan(((camera.fov * Math.PI) / 180) * 0.5);
+    const minHalf = halfV * Math.min(1, aspect);
+    const dist = Math.max(10.8, 3.85 / minHalf);
+    camera.position.set(pointer.x * 0.4, 1.5 - pointer.y * 0.25, dist);
     camera.lookAt(0, 0, 0);
 
     renderer.render(scene, camera);
