@@ -66,18 +66,19 @@ export async function verifyTurnstile(
       body,
     });
 
+    if (!res.ok) return { ok: false, codes: ["internal-error"] };
     const data = (await res.json()) as {
       success: boolean;
       "error-codes"?: string[];
     };
 
     return {
-      ok: data.success,
+      ok: data.success === true,
       codes: data["error-codes"],
     };
-  } catch (err) {
+  } catch {
     // 네트워크 오류 등 예외 처리 — 시크릿은 절대 로깅하지 않음
-    console.error("[turnstile] siteverify failed:", err);
+    console.error("[turnstile] siteverify failed");
     return { ok: false, codes: ["internal-error"] };
   }
 }

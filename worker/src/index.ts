@@ -387,7 +387,7 @@ export default {
 
     // ── 6. Turnstile verification ───────────────────────────────────────────
     const tsResult = await verifyTurnstile(env, turnstileToken, ip);
-    if (!tsResult.ok && !tsResult.skipped) {
+    if (!tsResult.ok) {
       return json({ ok: false, error: "turnstile_failed" }, 401, cors);
     }
 

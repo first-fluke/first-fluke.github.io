@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { flattenError } from "zod/mini";
+import Script from "next/script";
 import Link from "next/link";
 import * as motion from "motion/react-m";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,51 @@ type FieldErrors = Partial<
 >;
 type ServerErrorKind = "rate_limit" | "send_failed";
 
+const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
+
+type Turnstile = {
+  render(element: HTMLElement, options: {
+    sitekey: string;
+    callback: (token: string) => void;
+    "expired-callback": () => void;
+    "error-callback": () => void;
+    size: "flexible";
+  }): string;
+  remove(id: string): void;
+};
+
+function Challenge({ sitekey, onToken, onError }: {
+  sitekey: string;
+  onToken: (token: string) => void;
+  onError: () => void;
+}) {
+  const container = React.useRef<HTMLDivElement>(null);
+  const [ready, setReady] = React.useState(false);
+  React.useEffect(() => {
+    if (!ready || !container.current) return;
+    const api = (window as Window & { turnstile?: Turnstile }).turnstile;
+    if (!api) return onError();
+    const id = api.render(container.current, {
+      sitekey,
+      size: "flexible",
+      callback: onToken,
+      "expired-callback": () => onToken(""),
+      "error-callback": onError,
+    });
+    return () => api.remove(id);
+  }, [ready, sitekey, onToken, onError]);
+  return (
+    <>
+      <Script
+        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+        onReady={() => setReady(true)}
+        onError={onError}
+      />
+      <div ref={container} />
+    </>
+  );
+}
+
 export function ContactForm() {
   const { locale, t } = useI18n();
   const schema = React.useMemo(
@@ -44,6 +90,13 @@ export function ContactForm() {
     null,
   );
 
+  const [token, setToken] = React.useState("");
+  const [challenge, setChallenge] = React.useState(0);
+  const challengeFailed = React.useCallback(() => {
+    setToken("");
+    setServerError("send_failed");
+  }, []);
+
   const validateEmail = React.useCallback(
     (value: string): string | undefined => {
       const trimmed = value.trim();
@@ -55,7 +108,7 @@ export function ContactForm() {
   );
 
   const isSubmitting = status === "submitting";
-  const isDisabled = !agree || !product || isSubmitting;
+  const isDisabled = !agree || !product || isSubmitting || Boolean(siteKey && !token);
   // 구축 문의 first (preselected), then the products by name, then 기타.
   const inquiryTypeIds = React.useMemo<ActiveProductId[]>(() => {
     const byName = ACTIVE_PRODUCT_IDS.filter((id) => id !== "build" && id !== "etc");
@@ -70,7 +123,7 @@ export function ContactForm() {
     () => schema.safeParse({ email, message, agree, product, _hp: hp }).success,
     [schema, email, message, agree, product, hp],
   );
-  const shouldPulse = isFormValid && !isSubmitting;
+  const shouldPulse = isFormValid && !isDisabled;
 
   const fieldStagger = {
     hidden: {},
@@ -99,6 +152,7 @@ export function ContactForm() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isDisabled) return;
     setServerError(null);
 
     const parsed = schema.safeParse({
@@ -106,6 +160,7 @@ export function ContactForm() {
       message,
       agree,
       product,
+      turnstileToken: token || undefined,
       _hp: hp,
     });
 
@@ -137,8 +192,11 @@ export function ContactForm() {
       if (!res.ok || !data.ok) {
         throw new Error(data.error ?? "send_failed");
       }
+      setToken("");
       setStatus("success");
     } catch (err) {
+      setToken("");
+      setChallenge((n) => n + 1);
       setStatus("error");
       setServerError(
         err instanceof Error && err.message === "rate_limit"
@@ -345,6 +403,10 @@ export function ContactForm() {
           </p>
         )}
       </motion.div>
+
+      {siteKey && (
+        <Challenge key={challenge} sitekey={siteKey} onToken={setToken} onError={challengeFailed} />
+      )}
 
       <motion.div variants={fieldItem} className="self-end" data-form-actions>
         <motion.div

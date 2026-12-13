@@ -24,9 +24,11 @@ function makeEnv(overrides?: Partial<Env>): Env {
 
 describe('verifyTurnstile — grace skip', () => {
   it('returns skipped: true when TURNSTILE_SECRET_KEY is absent', async () => {
+    const warn = vi.spyOn(console, "warn");
     const result = await verifyTurnstile(makeEnv(), undefined, '1.2.3.4');
     expect(result.ok).toBe(true);
     expect(result.skipped).toBe(true);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("skipping verification"));
   });
 });
 
@@ -64,6 +66,12 @@ describe('verifyTurnstile — with secret key', () => {
     const result = await verifyTurnstile(env, 'bad-token', '1.2.3.4');
     expect(result.ok).toBe(false);
     expect(result.codes).toContain('invalid-input-response');
+  });
+
+  it.each([[503, true], [200, "false"]] as const)("fails closed for status %i and success %s", async (status, success) => {
+    globalThis.fetch = vi.fn().mockResolvedValue(Response.json({ success }, { status }));
+    const result = await verifyTurnstile(makeEnv({ TURNSTILE_SECRET_KEY: "test" }), "token", null);
+    expect(result.ok).toBe(false);
   });
 
   it('returns internal-error when fetch throws', async () => {
