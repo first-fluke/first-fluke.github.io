@@ -1,9 +1,10 @@
+import { readFileSync } from "node:fs";
 import { crc32 as zlibCrc32 } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { buildSecurityCard, escapeMd, type ClientContext } from "../src/honeypot/alerts";
 import { credentialText, findCanaries, mintCanary } from "../src/honeypot/canary";
 import { ipTag } from "../src/honeypot/crypto";
-import { buildZip, crc32, matchDecoy } from "../src/honeypot/decoys";
+import { buildZip, crc32, DECOYS, matchDecoy } from "../src/honeypot/decoys";
 import type { HpDecision } from "../src/honeypot/ledger";
 import { mintChallenge, POW_PARAM, verifyPow } from "../src/honeypot/pow";
 import { summarizeBody, tarpitMs } from "../src/honeypot/shared";
@@ -24,6 +25,21 @@ describe("decoy matching", () => {
       expect(matchDecoy(path)).toBeNull();
     },
   );
+});
+
+describe("firstfluke.com routes", () => {
+  const toml = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+  const patterns = [...toml.matchAll(/pattern = "([^"]+)"/g)].map((m) => m[1]);
+
+  it("routes only decoy paths, on both hosts, for every decoy", () => {
+    for (const host of ["firstfluke.com", "www.firstfluke.com"]) {
+      const paths = patterns.filter((p) => p.startsWith(`${host}/`)).map((p) => p.slice(host.length).replace(/\*$/, ""));
+      expect(paths.length).toBe(DECOYS.length);
+      for (const path of paths) expect(matchDecoy(path)).not.toBeNull();
+      for (const decoy of DECOYS) expect(paths.some((p) => matchDecoy(p)?.kind === decoy.kind)).toBe(true);
+    }
+    expect(patterns.every((p) => !p.endsWith("/*") || p.includes("/.git/"))).toBe(true);
+  });
 });
 
 describe("canaries", () => {
