@@ -52,6 +52,11 @@ RESEND_FROM = "FIRST FLUKE <contact@mail.firstfluke.com>"
 INGEST_API_URL = "https://haejo-api.firstfluke.com/v1/support/inquiries"
 # Upper bound (ms) of the honeypot tarpit on decoy paths.
 HONEYPOT_TARPIT_MAX_MS = "8000"
+# PoW ladder on page decoys: difficulty bits per step, then seconds the client
+# must wait (202 + Retry-After) after each solved step. Past the last step it
+# keeps asking at the top difficulty.
+HONEYPOT_POW_LADDER = "20,22,24,26,28"
+HONEYPOT_POW_WAITS = "5,15,30,60,120,180,300"
 # Set via `wrangler secret put` (PII / not committed):
 #   OPS_ALERT_TO           — operator inbox for 24h dead-letter alerts
 #   SUPPORT_INGEST_SECRET  — X-Internal-Secret for the ingest API (Phase 4)
