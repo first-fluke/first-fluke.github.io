@@ -11,19 +11,23 @@ import { buildSecurityCard, clientContext, sendCard, type AlertEvent, type Clien
 import { mintCanary } from "./canary";
 import { ipTag } from "./crypto";
 import type { DecoyRule } from "./decoys";
-import type { EffortDelta, EffortResult } from "./effort";
+import { blendRate, type EffortDelta, type EffortResult } from "./effort";
 import { headerFingerprint } from "./fingerprint";
 import { ledgerAllowed, ledgerEffort, ledgerPeek, ledgerRecord, type HpCategory, type HpDecision } from "./ledger";
 import {
-  challengeBody, diffFor, duration, effortLine, jobOrigin, jobPath, jsonResponse, ladderPage, mintJob,
-  mintToken, parseJobPath, POW_PARAM, powConfig, processingBody, PROGRESS_LEAF, readToken, STATUS_PARAM,
-  stepName, telemetryLines, topStep, totalsOf, ttlFor, verifySolve, waitFor, type Claims, type PowConfig,
-  type Totals,
+  challengeBody, duration, effortLine, formatRate, jobOrigin, jobPath, jsonResponse, ladderPage, mintJob,
+  mintToken, observedRate, parseJobPath, pickDifficulty, POW_PARAM, powConfig, processingBody, PROGRESS_LEAF,
+  readToken, STATUS_PARAM, stepName, telemetryLines, topStep, totalsOf, ttlFor, verifySolve, waitFor,
+  type Claims, type PowConfig, type Totals,
 } from "./pow";
 import { isAllowlisted } from "./shared";
 
 const STATUS_TTL_MS = 24 * 3_600_000;
 const KEY_FROM_STEP = 2;
+// Scripted clients that bring their own (native) solver, e.g. the
+// 2026-12-14 attacker's Python-urllib/3.12.
+const NON_BROWSER_UA =
+  /python-urllib|python-requests|aiohttp|httpx|go-http-client|curl\/|wget|okhttp|java\/|libwww|node-fetch|axios|undici|reqwest|scrapy/i;
 
 interface Ctx {
   env: Env;
@@ -40,6 +44,7 @@ interface Ctx {
   tag: string;
   hfp: string;
   allowed: boolean;
+  fastUa: boolean;
 }
 
 interface Accounting {
@@ -70,6 +75,7 @@ export async function handleLadder(
     // Burst guard: past 5 requests/min per IP no ledger is touched at all
     // and the client simply gets the top step.
     allowed: await ledgerAllowed(env, tag),
+    fastUa: NON_BROWSER_UA.test(client.ua),
   };
 
   if (url.searchParams.has(POW_PARAM)) {
@@ -110,6 +116,29 @@ function event(L: Ctx, category: HpCategory, points: number, effort: EffortDelta
   };
 }
 
+interface Rate {
+  hps: number;
+  source: "chain" | "ip" | "hfp" | "fast_native_assumed" | "none";
+}
+
+// Fastest measured rate for this chain, IP or fingerprint. A fast_native
+// client with no measurement yet is assumed to run at the configured native
+// rate, so it starts at its real speed from the first step.
+function rateFor(L: Ctx, acc: Accounting, chainHps = 0): Rate {
+  const measured: Rate[] = [
+    { hps: chainHps, source: "chain" },
+    { hps: acc.decision?.effort?.hps ?? 0, source: "ip" },
+    { hps: acc.hfp?.hps ?? 0, source: "hfp" },
+  ];
+  const best = measured.reduce((a, b) => (b.hps > a.hps ? b : a));
+  if (best.hps > 0) return best;
+  const fast = L.fastUa || acc.decision?.effort?.fast || acc.hfp?.fast;
+  return fast && L.cfg.nativeHps > 0 ? { hps: L.cfg.nativeHps, source: "fast_native_assumed" } : { hps: 0, source: "none" };
+}
+
+const hfpClass = (L: Ctx, acc: Accounting) =>
+  acc.hfp?.fast || L.fastUa ? "fast_native" : (acc.hfp?.solves ?? 0) > 0 ? "browser" : "unknown";
+
 async function account(L: Ctx, category: HpCategory, points: number, delta: EffortDelta, immediate = false): Promise<Accounting> {
   if (!L.allowed) return { decision: null, hfp: null };
   const [hfp, decision] = await Promise.all([
@@ -130,9 +159,9 @@ async function issue(
   let start = L.top;
   if (L.allowed) {
     // The fingerprint's highest step becomes the IP's floor (sequential on purpose).
-    const hfp = await ledgerEffort(L.env, L.hfp, { phase: "issue", floor: o.floor, top: L.top });
+    const hfp = await ledgerEffort(L.env, L.hfp, { phase: "issue", floor: o.floor, top: L.top, fast: L.fastUa });
     const decision = await ledgerRecord(L.env, L.tag,
-      event(L, "decoy", o.points, { phase: "issue", floor: hfp?.start ?? o.floor, top: L.top }));
+      event(L, "decoy", o.points, { phase: "issue", floor: hfp?.start ?? o.floor, top: L.top, fast: L.fastUa }));
     acc = { decision, hfp };
     start = decision?.effort?.start ?? hfp?.start ?? o.floor;
   }
@@ -142,6 +171,8 @@ async function issue(
     reasons: [`decoy:${L.rule.kind}`, ...(o.reason ? [o.reason] : []), ...(L.allowed ? [] : ["burst_top_step"])],
     title: `PoW 사다리 진입 ${L.url.pathname}`,
     wantsHtml: o.wantsHtml ?? false,
+    chainHps: chain?.h ?? 0,
+    prevDiff: chain?.d ?? 0,
   });
 }
 
@@ -150,10 +181,11 @@ async function nextStep(L: Ctx, claims: Claims): Promise<Response> {
   const totals = totalsOf(claims);
   totals.waitMs += waited;
   totals.reqs += 1;
-  const acc = await account(L, "decoy", 0, { phase: "next", step: claims.k, ms: waited, top: L.top });
+  const acc = await account(L, "decoy", 0, { phase: "next", step: claims.k, ms: waited, top: L.top, fast: L.fastUa });
   const start = acc.decision?.effort?.start ?? claims.k;
   return challenge(L, claims.j, start, totals, acc, {
     event: "next", reasons: ["pow_poll_ready"], title: `PoW ${start + 1}단계 대기 후 재요청`, waitMs: waited,
+    chainHps: claims.h ?? 0, prevDiff: claims.d ?? 0,
   });
 }
 
@@ -163,21 +195,33 @@ async function challenge(
   step: number,
   totals: Totals,
   acc: Accounting,
-  o: { event: string; reasons: string[]; title: string; wantsHtml?: boolean; waitMs?: number },
+  o: {
+    event: string; reasons: string[]; title: string; wantsHtml?: boolean; waitMs?: number;
+    chainHps?: number; prevDiff?: number;
+  },
 ): Promise<Response> {
-  const diff = diffFor(L.cfg, step);
+  const rate = rateFor(L, acc, o.chainHps ?? 0);
+  const pick = pickDifficulty(L.cfg, step, rate.hps, o.prevDiff ?? 0);
+  const diff = pick.diff;
   const submitPath = jobPath(L.rule.prefix, job, stepName(L.cfg, step));
-  const expiresAt = L.now + ttlFor(diff);
+  const expiresAt = L.now + ttlFor(pick.targetS);
   const token = await mintToken(L.env, {
     y: "c", p: submitPath, t: L.tag, j: job, k: step, d: diff, i: L.now, e: expiresAt,
-    o: [totals.powMs, totals.waitMs, totals.reqs],
+    o: [totals.powMs, totals.waitMs, totals.reqs], h: o.chainHps ?? 0, g: pick.targetS,
   });
-  const body = challengeBody(L.cfg, { job, step, diff, token, submitPath, expiresAt });
+  const body = challengeBody(L.cfg, { job, step, diff, token, submitPath, expiresAt, hps: rate.hps });
   const lines = [
-    `다음 단계 ${step + 1} · 난이도 ${diff}bit${acc.decision?.effort?.capped ? " (동시 진행 상한 → 최고 단계)" : ""}`,
+    `다음 단계 ${step + 1} · 난이도 ${diff}bit · 목표 ${duration(pick.targetS * 1000)}${acc.decision?.effort?.capped ? " (동시 진행 상한 → 최고 단계)" : ""}`,
+    pick.basis === "measured"
+      ? `기준: 측정 해시율 ${formatRate(rate.hps)} (${rate.source}) → 예상 ${duration((2 ** diff / rate.hps) * 1000)}`
+      : `기준: 기본 사다리 (해시율 ${formatRate(rate.hps)})`,
     ...(o.waitMs !== undefined ? [`폴링 대기 wait_ms=${o.waitMs}(${duration(o.waitMs)})`] : []),
   ];
-  await report(L, o.event, { job, step, diff, totals, acc, waitMs: o.waitMs, reasons: o.reasons, title: o.title, lines });
+  await report(L, o.event, {
+    job, step, diff, totals, acc, waitMs: o.waitMs, reasons: o.reasons, title: o.title, lines,
+    chainHps: o.chainHps ?? 0,
+    log: { target_s: pick.targetS, diff_basis: pick.basis, rate_used_hps: rate.hps, rate_source: rate.source },
+  });
   if (o.wantsHtml) {
     return new Response(ladderPage(body), {
       headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
@@ -191,34 +235,41 @@ async function solved(L: Ctx, claims: Claims, elapsedMs: number, nonce: number, 
   totals.powMs += elapsedMs;
   totals.reqs += 1;
   const next = claims.k + 1;
+  const diff = claims.d ?? 0;
+  // Measured speed: the expected work for this difficulty over the real time.
+  const observed = observedRate(diff, elapsedMs);
+  const chainHps = blendRate(claims.h ?? 0, observed);
   const wait = waitFor(L.cfg, claims.k);
   const pollPath = jobPath(L.rule.prefix, claims.j, PROGRESS_LEAF);
   const readyAt = L.now + wait * 1000;
   const status = await mintToken(L.env, {
     y: "s", p: pollPath, t: L.tag, j: claims.j, k: next, i: L.now, r: readyAt, e: readyAt + STATUS_TTL_MS,
-    o: [totals.powMs, totals.waitMs, totals.reqs],
+    o: [totals.powMs, totals.waitMs, totals.reqs], h: chainHps, d: diff,
   });
   const pollUrl = `${pollPath}?${STATUS_PARAM}=${status}`;
-  const acc = await account(L, "pow", 20, { phase: "solve", step: claims.k, ms: elapsedMs, top: L.top }, true);
+  const acc = await account(L, "pow", 20,
+    { phase: "solve", step: claims.k, ms: elapsedMs, top: L.top, hps: observed, fast: L.fastUa }, true);
+  const nextPick = pickDifficulty(L.cfg, next, rateFor(L, acc, chainHps).hps, diff);
 
   // A "temporary key" from step 3 on: a canary that names this IP if used.
   const extra = next >= KEY_FROM_STEP
     ? { temporary_access_key: await mintCanary(L.env, "ffk_live", L.tag), key_usage: "X-API-Key for /api/v1/exports/{job}" }
     : {};
-  const body = processingBody(L.cfg, claims.j, next, wait, pollUrl, extra);
-  const hashes = nonce + 1;
-  const rate = elapsedMs > 0 ? Math.round((hashes * 1000) / elapsedMs) : 0;
+  const body = processingBody(L.cfg, claims.j, next, wait, pollUrl, extra,
+    Math.round(2 ** nextPick.diff / Math.max(chainHps, 1)));
+  const targetS = claims.g ?? 0;
   await report(L, "solve", {
-    job: claims.j, step: claims.k, diff: claims.d ?? 0, totals, acc, elapsedMs,
+    job: claims.j, step: claims.k, diff, totals, acc, elapsedMs, chainHps,
     reasons: ["pow_solved"],
-    title: `PoW ${claims.k + 1}단계 풀이 · ${claims.d}bit`,
+    title: `PoW ${claims.k + 1}단계 풀이 · ${diff}bit · ${formatRate(observed)}`,
     lines: [
-      `단계 ${claims.k + 1} · 난이도 ${claims.d}bit · elapsed_ms=${elapsedMs}(${duration(elapsedMs)})`,
-      `시도 ${hashes.toLocaleString("en-US")}회 · 약 ${rate.toLocaleString("en-US")} H/s · 클라이언트 보고 ${clientMs}ms`,
-      `다음: ${wait}초 뒤 폴링 → ${next + 1}단계 ${diffFor(L.cfg, next)}bit`,
+      `단계 ${claims.k + 1} · 난이도 ${diff}bit · 목표 ${targetS ? duration(targetS * 1000) : "-"} · 실제 elapsed_ms=${elapsedMs}(${duration(elapsedMs)})`,
+      `측정 해시율 ${formatRate(observed)} (2^${diff} ÷ 실제 시간) · 시도 nonce ${(nonce + 1).toLocaleString("en-US")} · 클라이언트 보고 ${clientMs}ms`,
+      `다음: ${wait}초 뒤 폴링 → ${next + 1}단계 ${nextPick.diff}bit (목표 ${duration(nextPick.targetS * 1000)})`,
     ],
     telemetry: telemetryLines(L.url),
     critical: true,
+    log: { hps: observed, target_s: targetS || null, next_diff: nextPick.diff, next_target_s: nextPick.targetS },
   });
   return jsonResponse(body, 202, { "Retry-After": String(wait), Location: pollUrl });
 }
@@ -247,6 +298,7 @@ async function report(
   f: {
     job: string; step: number; diff: number; totals: Totals; acc: Accounting; reasons: string[]; title: string;
     lines: string[]; elapsedMs?: number; waitMs?: number; telemetry?: string[]; critical?: boolean;
+    chainHps?: number; log?: Record<string, unknown>;
   },
 ): Promise<void> {
   const ip = asTotals(f.acc.decision?.effort);
@@ -271,6 +323,11 @@ async function report(
     chain_pow_ms: f.totals.powMs,
     chain_wait_ms: f.totals.waitMs,
     chain_requests: f.totals.reqs,
+    ip_hps: f.acc.decision?.effort?.hps ?? null,
+    hfp_hps: f.acc.hfp?.hps ?? null,
+    chain_hps: f.chainHps ?? null,
+    hfp_class: hfpClass(L, f.acc),
+    ...f.log,
     reasons: f.reasons,
     country: L.client.country || null,
     asn: L.client.asn || null,
@@ -283,6 +340,7 @@ async function report(
     ...(ip ? [effortLine("IP 누적", ip)] : []),
     ...(hfp ? [effortLine(`HFP ${L.hfp} 누적`, hfp)] : []),
     effortLine(`체인 ${f.job.slice(0, 16)}… 누적`, f.totals),
+    `해시율: IP ${formatRate(f.acc.decision?.effort?.hps ?? 0)} · HFP ${formatRate(f.acc.hfp?.hps ?? 0)} (${hfpClass(L, f.acc)}) · 체인 ${formatRate(f.chainHps ?? 0)}`,
   ];
   const ev: AlertEvent = {
     title: d.newlyBlocked ? `차단 시작 · ${f.title}` : f.title,

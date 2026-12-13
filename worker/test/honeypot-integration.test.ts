@@ -66,6 +66,9 @@ function setup(overrides: Record<string, unknown> = {}) {
     TURNSTILE_SECRET_KEY: "turnstile-secret",
     SECURITY_ALERTS_DISCORD_WEBHOOK_URL: DISCORD_URL,
     HONEYPOT_TARPIT_MAX_MS: "0",
+    // Keep test puzzles tiny: no assumed native rate, 1 s targets.
+    HONEYPOT_POW_NATIVE_HPS: "0",
+    HONEYPOT_POW_TARGETS: "1",
     DEAD_LETTER: { put: vi.fn(), get: vi.fn(), delete: vi.fn(), list: vi.fn() },
     RATE_LIMIT_BURST: { limit: vi.fn(async () => ({ success: true })) },
     CONTACT_LIMITS: limits.ns,
@@ -377,8 +380,12 @@ describe("PoW ladder", () => {
   });
 
   it("starts a returning IP, or the same tool on a new IP, at its highest step", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(T0);
     const { env, ctx } = setup({ HONEYPOT_POW_LADDER: "6,8,10", HONEYPOT_POW_WAITS: "0" });
     const first = (await (await worker.fetch(json("https://firstfluke.com/docs", "203.0.113.60"), env, ctx)).json()) as Step;
+    // A slow solve (64 hashes in 64 s) keeps the measured rate below the ladder.
+    vi.setSystemTime(T0 + 64_000);
     await submit(env, ctx, "203.0.113.60", first);
 
     const entry = async (ip: string, headers: Record<string, string> = {}) =>
@@ -389,10 +396,15 @@ describe("PoW ladder", () => {
   });
 
   it("never finishes: past the last step it parks at 99% with one more integrity check", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    let now = T0;
+    vi.setSystemTime(now);
     const { env, ctx } = setup({ HONEYPOT_POW_LADDER: "4,5", HONEYPOT_POW_WAITS: "0" });
     const ip = "203.0.113.70";
     let step = (await (await worker.fetch(json("https://firstfluke.com/backup.zip", ip), env, ctx)).json()) as Step;
     for (let i = 0; i < 4; i++) {
+      now += 60_000;
+      vi.setSystemTime(now);
       const poll = ((await (await submit(env, ctx, ip, step)).json()) as { poll: string }).poll;
       step = (await (await worker.fetch(json(`https://firstfluke.com${poll}`, ip), env, ctx)).json()) as Step;
     }
@@ -416,5 +428,63 @@ describe("PoW ladder", () => {
     const step = (await (await worker.fetch(json("https://firstfluke.com/phpmyadmin", "203.0.113.90"), env, ctx)).json()) as Step;
     expect(step.difficulty_bits).toBe(10);
     expect(store.objects.size).toBe(0);
+  });
+
+  it("measures the solver's hash rate and sizes the next step to its target time", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(T0);
+    const info = vi.spyOn(console, "info");
+    const { env, ctx, flush } = setup({ HONEYPOT_POW_LADDER: "10", HONEYPOT_POW_TARGETS: "60,300", HONEYPOT_POW_WAITS: "0" });
+    const ip = "203.0.113.110";
+    const browser = { "User-Agent": "Mozilla/5.0 (X11; Linux x86_64)" };
+    const first = (await (await worker.fetch(json("https://firstfluke.com/admin", ip, browser), env, ctx)).json()) as Step;
+    expect(first.difficulty_bits).toBe(10);
+
+    vi.setSystemTime(T0 + 1_000); // 2^10 hashes in 1 s → 1,024 H/s
+    const nonce = solve(first.challenge, 10);
+    const path = first.submit.replace("{nonce}", String(nonce)).replace("{elapsed_ms}", "990");
+    const accepted = (await (await worker.fetch(json(`https://firstfluke.com${path}`, ip, browser), env, ctx)).json()) as { poll: string };
+    await flush();
+    expect(powLogs(info).find((l) => l.event === "solve")).toMatchObject({
+      hps: 1_024, elapsed_ms: 1_000, target_s: 60, next_diff: 18, next_target_s: 300, hfp_class: "browser",
+    });
+    const card = cardText(cards.find((c) => c.embeds[0].title.includes("1.0 kH/s"))!);
+    for (const piece of ["측정 해시율 1.0 kH/s", "목표 1분", "실제 elapsed_ms=1000", "다음: 0초 뒤 폴링 → 2단계 18bit (목표 5분)", "해시율: IP 1.0 kH/s"]) {
+      expect(card).toContain(piece);
+    }
+
+    // round(log2(1024 × 300)) = 18 bits for the 5-minute step; valid for 2 × 5 min (10-min floor).
+    const second = (await (await worker.fetch(json(`https://firstfluke.com${accepted.poll}`, ip, browser), env, ctx)).json()) as Step & { expires_at: string };
+    expect(second.difficulty_bits).toBe(18);
+    expect(Date.parse(second.expires_at) - (T0 + 1_000)).toBe(10 * 60_000);
+    expect(powLogs(info).find((l) => l.event === "next")).toMatchObject({ target_s: 300, diff_basis: "measured", rate_used_hps: 1_024 });
+  });
+
+  it("starts a fast native fingerprint at its native speed from the very first step", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(T0);
+    const info = vi.spyOn(console, "info");
+    const { env, ctx } = setup({ HONEYPOT_POW_NATIVE_HPS: "42000000", HONEYPOT_POW_TARGETS: "60,300,1200,3600,10800" });
+    const urllib = { "User-Agent": "Python-urllib/3.12" };
+    const first = (await (await worker.fetch(json("https://firstfluke.com/admin", "203.0.113.120", urllib), env, ctx)).json()) as Step;
+    expect(first.difficulty_bits).toBe(31); // 42 MH/s × 1 min
+    expect(powLogs(info).at(-1)).toMatchObject({ rate_source: "fast_native_assumed", hfp_class: "fast_native", target_s: 60 });
+
+    // Same tool from a new IP with a browser User-Agent: the fingerprint stays fast_native.
+    const spoofed = (await (await worker.fetch(json("https://firstfluke.com/admin", "198.51.100.121",
+      { "User-Agent": "Mozilla/5.0" }), env, ctx)).json()) as Step;
+    expect(spoofed.difficulty_bits).toBe(31);
+  });
+
+  it("caps difficulty at HONEYPOT_POW_MAX_BITS and keeps the challenge for twice the target", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(T0);
+    const { env, ctx } = setup({
+      HONEYPOT_POW_NATIVE_HPS: "42000000", HONEYPOT_POW_TARGETS: "10800", HONEYPOT_POW_MAX_BITS: "36",
+    });
+    const step = (await (await worker.fetch(json("https://firstfluke.com/docs", "203.0.113.130",
+      { "User-Agent": "Python-urllib/3.12" }), env, ctx)).json()) as Step & { expires_at: string };
+    expect(step.difficulty_bits).toBe(36); // 39 bits wanted for 3 h at 42 MH/s
+    expect(Date.parse(step.expires_at) - T0).toBe(6 * 3_600_000);
   });
 });

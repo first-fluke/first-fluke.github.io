@@ -8,7 +8,7 @@ import { buildZip, crc32, DECOYS, matchDecoy } from "../src/honeypot/decoys";
 import type { HpDecision } from "../src/honeypot/ledger";
 import {
   challengeBody, displaySteps, jobOrigin, meetsDifficulty, mintJob, mintToken, parseJobPath, partialResult,
-  POW_PARAM, powConfig, progressFor, stepName, ttlFor, verifySolve,
+  formatRate, observedRate, pickDifficulty, POW_PARAM, powConfig, progressFor, stepName, ttlFor, verifySolve,
 } from "../src/honeypot/pow";
 import { heldNow, hold, MAX_HELD, summarizeBody, tarpitMs } from "../src/honeypot/shared";
 import { solve } from "./support";
@@ -70,8 +70,31 @@ describe("proof-of-work ladder", () => {
   it("defaults to 20 → 28 bits, reads overrides, and ignores junk", () => {
     expect(cfg.ladder).toEqual([20, 22, 24, 26, 28]);
     expect(cfg.waits[0]).toBe(5);
-    expect(powConfig({ HONEYPOT_POW_LADDER: "18, 21,x,40", HONEYPOT_POW_WAITS: "2,4" }))
-      .toEqual({ ladder: [18, 21], waits: [2, 4] });
+    expect(cfg).toMatchObject({ targets: [60, 300, 1_200, 3_600, 10_800], maxBits: 40, nativeHps: 42_000_000 });
+    expect(powConfig({
+      HONEYPOT_POW_LADDER: "18, 21,x,60", HONEYPOT_POW_WAITS: "2,4", HONEYPOT_POW_TARGETS: "30,0,90",
+      HONEYPOT_POW_MAX_BITS: "20", HONEYPOT_POW_NATIVE_HPS: "0",
+    })).toEqual({ ladder: [18, 20], waits: [2, 4], targets: [30, 90], maxBits: 20, nativeHps: 0 });
+    expect(powConfig({ HONEYPOT_POW_MAX_BITS: "99" }).maxBits).toBe(40);
+  });
+
+  it("sizes each step to its target time from the measured hash rate", () => {
+    const at42 = (step: number) => pickDifficulty(cfg, step, 42_000_000).diff;
+    expect([at42(0), at42(1), at42(2), at42(3), at42(4), at42(9)]).toEqual([31, 34, 36, 37, 39, 39]);
+    expect(pickDifficulty(cfg, 0, 42_000_000)).toMatchObject({ targetS: 60, basis: "measured" });
+    // No measurement: the ladder is the floor; a slow browser keeps the floor too.
+    expect(pickDifficulty(cfg, 0, 0)).toEqual({ diff: 20, targetS: 60, basis: "ladder" });
+    expect(pickDifficulty(cfg, 0, 10_000).diff).toBe(20);
+    // Never below the chain's previous step, never above the cap.
+    expect(pickDifficulty(cfg, 0, 10_000, 33).diff).toBe(33);
+    expect(pickDifficulty(cfg, 4, 1e12).diff).toBe(40);
+  });
+
+  it("measures rate as expected work over real time and formats it", () => {
+    expect(observedRate(28, 6_400)).toBe(41_943_040);
+    expect(formatRate(41_943_040)).toBe("41.9 MH/s");
+    expect(formatRate(1_024)).toBe("1.0 kH/s");
+    expect(formatRate(0)).toBe("미측정");
   });
 
   it("checks difficulty at bit level", () => {
@@ -91,7 +114,10 @@ describe("proof-of-work ladder", () => {
     const body = challengeBody(cfg, { job: "job_x", step: 9, diff: 28, token: "t", submitPath: "/admin/_job/job_x/z", expiresAt: 0 });
     expect(body).toMatchObject({ progress: 99, remaining_steps: 2, difficulty_bits: 28 });
     expect(String(body.message)).toContain("integrity verification");
-    expect(ttlFor(28)).toBe(160 * 60_000);
+    // Twice the target time, between 10 minutes and 24 hours.
+    expect(ttlFor(60)).toBe(10 * 60_000);
+    expect(ttlFor(3_600)).toBe(2 * 3_600_000);
+    expect(ttlFor(86_400)).toBe(24 * 3_600_000);
   });
 
   it("verifies a solve with one hash, bound to path, IP, expiry and difficulty", async () => {
