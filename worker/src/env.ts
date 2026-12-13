@@ -25,6 +25,11 @@ export interface Env {
   // after each solved step. Comma separated; see src/honeypot/pow.ts.
   HONEYPOT_POW_LADDER?: string;
   HONEYPOT_POW_WAITS?: string;
+  // [vars] target solve seconds per step, difficulty cap in bits, and the
+  // rate assumed for an unmeasured fast_native client (hashes/s).
+  HONEYPOT_POW_TARGETS?: string;
+  HONEYPOT_POW_MAX_BITS?: string;
+  HONEYPOT_POW_NATIVE_HPS?: string;
 
   // KV namespaces
   DEAD_LETTER: KVNamespace;

@@ -1,9 +1,11 @@
 // Proof-of-work ladder for page decoys (/admin, /docs, /backup.zip,
 // /phpmyadmin). Each solved step returns "202 processing" with Retry-After
 // and a poll URL; once the wait is over the poll hands out the next, harder
-// step (20 → 22 → 24 → 26 → 28 bits by default). Past the last configured
-// step the job sits at 99% and asks for one more "integrity verification"
-// forever.
+// step. Difficulty is sized from the solver's measured hash rate so each step
+// takes its target time (1 min, 5 min, 20 min, 1 h, 3 h by default, up to
+// 40 bits); without a measurement the 20 → 28 bit ladder is the floor. Past
+// the last step the job sits at 99% and asks for one more "integrity
+// verification" forever.
 //
 // Our cost per request stays constant: tokens are stateless HMAC-signed
 // claims (one HMAC to check), a solve is checked with one SHA-256, and all
@@ -18,8 +20,13 @@ export const PROGRESS_LEAF = "progress";
 
 const DEFAULT_LADDER = [20, 22, 24, 26, 28];
 const DEFAULT_WAITS = [5, 15, 30, 60, 120, 180, 300];
+const DEFAULT_TARGETS = [60, 300, 1_200, 3_600, 10_800];
+const DEFAULT_MAX_BITS = 40;
+// Rate measured from the 2026-12-14 attacker's native solver (Python-urllib).
+const DEFAULT_NATIVE_HPS = 42_000_000;
+const MIN_TTL_MS = 10 * 60_000;
+const MAX_TTL_MS = 24 * 3_600_000;
 const STEP_NAMES = ["verify", "export", "result", "package", "download"];
-const BASE_TTL_MS = 10 * 60_000;
 const STATUS_TTL_MS = 24 * 3_600_000;
 // Rough in-browser SHA-256 rate (await crypto.subtle per hash), for the ETA.
 const BROWSER_HASH_RATE = 150_000;
@@ -27,6 +34,9 @@ const BROWSER_HASH_RATE = 150_000;
 export interface PowConfig {
   ladder: number[];
   waits: number[];
+  targets: number[]; // seconds per step
+  maxBits: number;
+  nativeHps: number; // assumed rate for an unmeasured fast_native client (0: off)
 }
 
 function parseList(raw: string | undefined, min: number, max: number, fallback: number[]): number[] {
@@ -39,12 +49,33 @@ function parseList(raw: string | undefined, min: number, max: number, fallback: 
   return list.length ? list : fallback;
 }
 
-// HONEYPOT_POW_LADDER: difficulty bits per step ("20,22,24,26,28").
+export interface PowEnv {
+  HONEYPOT_POW_LADDER?: string;
+  HONEYPOT_POW_WAITS?: string;
+  HONEYPOT_POW_TARGETS?: string;
+  HONEYPOT_POW_MAX_BITS?: string;
+  HONEYPOT_POW_NATIVE_HPS?: string;
+}
+
+function parseNumber(raw: string | undefined, min: number, max: number, fallback: number): number {
+  const n = Number(raw);
+  return raw !== undefined && raw.trim() !== "" && Number.isFinite(n) && n >= min && n <= max ? n : fallback;
+}
+
+// HONEYPOT_POW_LADDER: floor bits per step without a measured rate ("20,22,…").
 // HONEYPOT_POW_WAITS: seconds to wait after each solved step ("5,15,30,…").
-export function powConfig(env: { HONEYPOT_POW_LADDER?: string; HONEYPOT_POW_WAITS?: string }): PowConfig {
+// HONEYPOT_POW_TARGETS: target solve seconds per step ("60,300,1200,3600,10800").
+// HONEYPOT_POW_MAX_BITS: difficulty cap (default 40).
+// HONEYPOT_POW_NATIVE_HPS: rate assumed for a fast_native client before it
+// has solved anything (default 42000000, 0 turns it off).
+export function powConfig(env: PowEnv): PowConfig {
+  const maxBits = Math.round(parseNumber(env.HONEYPOT_POW_MAX_BITS, 8, 48, DEFAULT_MAX_BITS));
   return {
-    ladder: parseList(env.HONEYPOT_POW_LADDER, 1, 32, DEFAULT_LADDER),
+    ladder: parseList(env.HONEYPOT_POW_LADDER, 1, 48, DEFAULT_LADDER).map((b) => Math.min(b, maxBits)),
     waits: parseList(env.HONEYPOT_POW_WAITS, 0, 3600, DEFAULT_WAITS),
+    targets: parseList(env.HONEYPOT_POW_TARGETS, 1, 86_400, DEFAULT_TARGETS),
+    maxBits,
+    nativeHps: parseNumber(env.HONEYPOT_POW_NATIVE_HPS, 0, 1e13, DEFAULT_NATIVE_HPS),
   };
 }
 
@@ -52,12 +83,47 @@ export const topStep = (cfg: PowConfig) => cfg.ladder.length - 1;
 export const diffFor = (cfg: PowConfig, step: number) => cfg.ladder[Math.min(step, topStep(cfg))];
 export const waitFor = (cfg: PowConfig, step: number) => cfg.waits[Math.min(step, cfg.waits.length - 1)];
 
-export function ttlFor(diff: number): number {
-  return BASE_TTL_MS * 2 ** (Math.max(0, diff - 20) / 2);
+export const targetFor = (cfg: PowConfig, step: number) => cfg.targets[Math.min(step, cfg.targets.length - 1)];
+
+export interface Difficulty {
+  diff: number;
+  targetS: number;
+  basis: "measured" | "ladder";
 }
 
-export function estimateSeconds(diff: number): number {
-  return Math.round(2 ** diff / BROWSER_HASH_RATE);
+// Bits so that 2^bits hashes take the step's target time at `hps`, never
+// below the ladder floor or the chain's previous step, never above maxBits.
+// 42 MH/s → 1 min ≈ 31 bits, 1 h ≈ 37 bits, 3 h ≈ 39 bits.
+export function pickDifficulty(cfg: PowConfig, step: number, hps: number, prevDiff = 0): Difficulty {
+  const targetS = targetFor(cfg, step);
+  const floor = Math.max(diffFor(cfg, step), prevDiff);
+  const measured = hps > 0 ? Math.round(Math.log2(hps * targetS)) : 0;
+  return {
+    diff: Math.max(1, Math.min(cfg.maxBits, Math.max(floor, measured))),
+    targetS,
+    basis: measured > floor ? "measured" : "ladder",
+  };
+}
+
+// A challenge stays valid for twice its target time (10 min to 24 h).
+export function ttlFor(targetS: number): number {
+  return Math.min(MAX_TTL_MS, Math.max(MIN_TTL_MS, 2 * targetS * 1000));
+}
+
+// Hash rate implied by one solve: the expected work for `diff` over the time.
+export function observedRate(diff: number, elapsedMs: number): number {
+  return Math.round(2 ** diff / (Math.max(elapsedMs, 1) / 1000));
+}
+
+export function estimateSeconds(diff: number, hps = 0): number {
+  return Math.round(2 ** diff / (hps > 0 ? hps : BROWSER_HASH_RATE));
+}
+
+export function formatRate(hps: number): string {
+  if (!(hps > 0)) return "미측정";
+  const units = [["GH/s", 1e9], ["MH/s", 1e6], ["kH/s", 1e3]] as const;
+  for (const [unit, size] of units) if (hps >= size) return `${(hps / size).toFixed(1)} ${unit}`;
+  return `${Math.round(hps)} H/s`;
 }
 
 // Shown progress: climbs through the configured steps, then parks at 99%.
@@ -118,6 +184,8 @@ export interface Claims {
   e: number; // expires at
   r?: number; // ready at (status)
   o: [number, number, number]; // chain totals: pow ms, wait ms, requests
+  h?: number; // chain's measured hash rate
+  g?: number; // target solve seconds (challenge)
 }
 
 export async function mintToken(env: SigningEnv, claims: Claims): Promise<string> {
@@ -234,8 +302,8 @@ export function duration(ms: number): string {
   const s = Math.round(ms / 1000);
   if (s < 60) return `${s}초`;
   const m = Math.floor(s / 60);
-  if (m < 60) return `${m}분 ${s % 60}초`;
-  return `${Math.floor(m / 60)}시간 ${m % 60}분`;
+  if (m < 60) return s % 60 ? `${m}분 ${s % 60}초` : `${m}분`;
+  return m % 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${Math.floor(m / 60)}시간`;
 }
 
 export function effortLine(label: string, t: Totals): string {
@@ -251,6 +319,7 @@ export interface ChallengeView {
   token: string;
   submitPath: string;
   expiresAt: number;
+  hps?: number;
 }
 
 export function challengeBody(cfg: PowConfig, v: ChallengeView): Record<string, unknown> {
@@ -272,7 +341,7 @@ export function challengeBody(cfg: PowConfig, v: ChallengeView): Record<string, 
     challenge: v.token,
     submit: `${v.submitPath}?${POW_PARAM}=${v.token}~{nonce}~{elapsed_ms}`,
     expires_at: new Date(v.expiresAt).toISOString(),
-    eta_seconds: estimateSeconds(v.diff),
+    eta_seconds: estimateSeconds(v.diff, v.hps),
   };
 }
 
@@ -283,6 +352,7 @@ export function processingBody(
   waitSeconds: number,
   pollUrl: string,
   extra: Record<string, unknown> = {},
+  solveEtaSeconds = estimateSeconds(diffFor(cfg, nextStep)),
 ): Record<string, unknown> {
   const progress = progressFor(cfg, nextStep);
   const steps = displaySteps(cfg, nextStep);
@@ -296,7 +366,7 @@ export function processingBody(
     message: `Export job is processing. Poll again in ${waitSeconds}s.`,
     poll: pollUrl,
     poll_after: waitSeconds,
-    eta_seconds: waitSeconds + estimateSeconds(diffFor(cfg, nextStep)),
+    eta_seconds: waitSeconds + solveEtaSeconds,
     partial: partialResult(job, nextStep, progress),
     ...extra,
   };

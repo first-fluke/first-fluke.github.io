@@ -7,6 +7,8 @@ const minute = 60_000;
 export const MAX_OPEN = 6;
 const OPEN_WINDOW_MS = 30 * minute;
 const RETENTION_MS = 7 * 24 * 60 * minute;
+// Above this a solver is native code (browsers manage ~0.1–1 MH/s).
+export const FAST_NATIVE_HPS = 2_000_000;
 
 export interface EffortStats {
   max: number; // highest step index issued (never lowered)
@@ -16,6 +18,8 @@ export interface EffortStats {
   reqs: number;
   open: number[]; // issue times of unsolved challenges, newest last
   lastAt: number;
+  hps?: number; // measured hash rate (hashes per second), biased high
+  fast?: boolean; // classified fast_native (native solver or non-browser client)
 }
 
 export interface EffortDelta {
@@ -27,6 +31,8 @@ export interface EffortDelta {
   ms?: number;
   top: number; // last ladder index, used when the open cap is hit
   forceTop?: boolean;
+  hps?: number; // solve: rate observed for this solve
+  fast?: boolean; // the request itself looks like a native client
 }
 
 export interface EffortResult {
@@ -37,6 +43,16 @@ export interface EffortResult {
   waitMs: number;
   solves: number;
   reqs: number;
+  hps: number;
+  fast: boolean;
+}
+
+// One noisy solve should not let a fast solver look slow: a new reading
+// replaces the estimate only upward, otherwise they are averaged.
+export function blendRate(prev: number, observed: number): number {
+  if (!(observed > 0)) return prev;
+  if (!(prev > 0)) return observed;
+  return Math.max(observed, (prev + observed) / 2);
 }
 
 export function applyEffort(
@@ -74,11 +90,16 @@ export function applyEffort(
     s.solves += 1;
     s.open.shift();
     s.max = Math.max(s.max, (delta.step ?? 0) + 1);
+    s.hps = blendRate(s.hps ?? 0, delta.hps ?? 0);
   }
+  if (delta.fast || (s.hps ?? 0) >= FAST_NATIVE_HPS) s.fast = true;
 
   return {
     stats: s,
-    result: { start, capped, max: s.max, powMs: s.powMs, waitMs: s.waitMs, solves: s.solves, reqs: s.reqs },
+    result: {
+      start, capped, max: s.max, powMs: s.powMs, waitMs: s.waitMs, solves: s.solves, reqs: s.reqs,
+      hps: s.hps ?? 0, fast: s.fast === true,
+    },
   };
 }
 
