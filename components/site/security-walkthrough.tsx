@@ -84,7 +84,7 @@ export function SecurityWalkthrough() {
                       type="button"
                       aria-current={active ? "step" : undefined}
                       onClick={() => jumpTo(index)}
-                      className="group flex min-h-11 w-full items-center lg:items-baseline lg:gap-3 lg:py-3.5 lg:text-left"
+                      className="group flex min-h-11 w-full cursor-pointer items-center lg:items-baseline lg:gap-3 lg:py-3.5 lg:text-left"
                     >
                       <span
                         aria-hidden

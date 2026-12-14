@@ -83,10 +83,10 @@ export const DICTIONARY_JA: Dictionary = {
   },
   architecture: {
     heading: "堅牢に拡張するアーキテクチャ",
-    introLead: "FIRST FLUKEがオープンソースで公開している ",
+    introLead: "FIRST FLUKEのもうひとつのオープンソースである ",
     introStrong: "fullstack-starter",
     introTail:
-      " は、Web・モバイル・API・バックグラウンド処理を、検証済みのひとつの設計図の上で分けて構成します。AIネイティブな開発ワークフローにより、最初のリリースは速く、拡張も安定して進められます。",
+      " は、Web・モバイル・API・バックグラウンド処理を、検証可能なひとつの設計図の上にまとめました。AIネイティブな開発ワークフローとともに、最初のリリースを迅速かつ安全に進められます。",
     ctaRepo: "fullstack-starterを見る",
     pavilion: {
       stageAria: "fullstack-starterの4つのフロア構成を示す3D断面モデル",
@@ -112,7 +112,7 @@ export const DICTIONARY_JA: Dictionary = {
     },
     multicloud: {
       headingLines: ["マルチクラウド", "無停止デプロイと最小コスト設計"],
-      body: "特定のクラウドに縛られません。保有クレジットや予算、規制要件に合わせて選べば、同じ設計図でそのままデプロイできます。",
+      body: "ご希望のCSPやコスト、サービスの可用性と無停止デプロイ、データ規制まで踏まえてシステムを設計します。",
       stageAria: "ゲートウェイと2棟のサーバー棟で、無停止デプロイとコスト調整を示す3Dモデル",
       cloudListAria: "デプロイ先のクラウドを選択",
       modeListAria: "デプロイ方式の表示を選択",
