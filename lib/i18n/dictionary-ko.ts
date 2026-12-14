@@ -53,9 +53,10 @@ export const DICTIONARY_KO: Dictionary = {
   oma: {
     heading: "자체 멀티에이전트 하네스,",
     descriptionLead:
-      "AI 어시스턴트 하나가 모든 걸 떠안기는 대신, 역할이 다른 전문 에이전트가 한 팀처럼 일하도록 ",
-    descriptionStrong: "우리가 직접 설계",
-    descriptionTail: "했습니다. 그 깊이가 솔루션의 일관된 품질을 만듭니다.",
+      "AI 어시스턴트 하나가 모든 걸 떠안기는 대신, 각 전문가 에이전트가 한 팀처럼 일할 수 있는 ",
+    descriptionStrong: "환경부터 직접 설계",
+    descriptionTail:
+      "했습니다. 그 깊이가 퍼스트플루크 솔루션의 일관된 품질을 만듭니다.",
     ctaRepo: "GitHub에서 보기",
     ctaDocs: "자세히 알아보기",
     requestLabel: "요청",

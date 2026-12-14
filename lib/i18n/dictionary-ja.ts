@@ -53,10 +53,10 @@ export const DICTIONARY_JA: Dictionary = {
   oma: {
     heading: "自社開発のマルチエージェントハーネス、",
     descriptionLead:
-      "ひとつのAIアシスタントにすべてを任せるのではなく、役割の異なる専門エージェントがひとつのチームとして働くように、",
-    descriptionStrong: "私たち自身の手で設計",
+      "ひとつのAIアシスタントにすべてを任せるのではなく、各専門エージェントがひとつのチームとして働ける",
+    descriptionStrong: "環境から自ら設計",
     descriptionTail:
-      "しました。その深さが、ソリューションの一貫した品質を支えています。",
+      "しました。その深さが、FIRST FLUKEソリューションの一貫した品質を生み出しています。",
     ctaRepo: "GitHubで見る",
     ctaDocs: "詳しく見る",
     requestLabel: "リクエスト",
