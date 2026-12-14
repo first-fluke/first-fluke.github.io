@@ -81,7 +81,7 @@ export const DICTIONARY_KO: Dictionary = {
     doneLabel: "검수까지 마친 결과물",
   },
   architecture: {
-    heading: "단단하게 확장하는 아키텍처",
+    heading: "단단하고 확장가능한 아키텍처",
     introLead: "퍼스트플루크가 오픈소스로 공개한 ",
     introStrong: "fullstack-starter",
     introTail:
