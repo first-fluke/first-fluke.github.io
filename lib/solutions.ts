@@ -24,7 +24,7 @@ export const SOLUTIONS: Solution[] = [
     name: "법률검토해줘",
     tagline: "법령 데이터를 분석·비교하는 AI 리서치 도구",
     category: "규제 · 법령",
-    href: "https://legalize-haejo.firstfluke.com",
+    href: "https://legalreview.firstfluke.com",
     iconSrc: "/icons/legalize-kr.webp",
     screenshotSrc: "/screenshots/legalize-kr.webp",
   },
