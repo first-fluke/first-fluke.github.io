@@ -136,9 +136,9 @@ export const DICTIONARY_EN: Dictionary = {
       },
     },
     security: {
-      heading: "Six layers of security, from the main gate to your front door",
-      lead: "Like entering an apartment building, a request passes six checkpoints before it reaches your data.",
-      stageAria: "3D security model that travels from the approach of an apartment estate to your front door and the management office",
+      heading: "Seven layers of security, from the main gate to the vault in your home",
+      lead: "Like entering an apartment building, a request passes seven checkpoints before it reaches your data.",
+      stageAria: "3D security model that travels from the approach of an apartment estate to your front door, the vault inside your home and the management office",
       listAria: "Choose a security checkpoint",
       pillars: {
         https: {
@@ -165,6 +165,11 @@ export const DICTIONARY_EN: Dictionary = {
           title: "Authorization",
           place: "Elevator · your front door",
           detail: "Once inside, only your floor and your door open. Other people's data stays out of reach.",
+        },
+        e2e: {
+          title: "E2E encryption",
+          place: "Vault inside your home",
+          detail: "Sensitive data stays in a vault only your key opens. Neither the server nor its operators can read it.",
         },
         observability: {
           title: "Monitoring",

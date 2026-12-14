@@ -85,10 +85,11 @@ with search-visibility charts.
 No translucent white table grids: cards on dark are solid `Deep`, chart
 baselines are solid Forest.
 
-The 3D maquettes add two colours that exist only inside the canvas: lamp
-light `#ffd9a0` for the lobby and the visitor's own front door (the one warm
-note, so "home" reads at a glance), and `#ff7a3d` for a request that is turned
-away. Neither is used for text or interface.
+The 3D maquettes add four colours that exist only inside the canvas: lamp
+light `#ffd9a0` for the lobby and the visitor's own home (the one warm note,
+so "home" reads at a glance), `#ff7a3d` for a request that is turned away,
+and gold `#ffc861` with cyan `#7fe9ff` for the owner's key and the lattice
+seal of the end-to-end vault. None is used for text or interface.
 
 ## 3. Typography Rules
 
@@ -166,10 +167,11 @@ Operating-system fonts only; no web fonts are loaded.
     `.materials.ts`): one filmic renderer (ACES), a studio reflection
     environment made in code (PMREM), multisampled scene pass, bloom on lamps
     only, fog into Abyss, one shadow map. Forms are chamfered slabs, extruded
-    profiles, arches, lathe-turned pieces, mullions and louvres, never bare
-    boxes or planes. Materials: cast stone with joints drawn in world space,
-    anodised metal, glass that keeps its reflections, lit lines brighter than
-    white. Light that travels (requests, sightlines) is a shader on a tube.
+    profiles, arches, lathe-turned and machined pieces, mullions and louvres,
+    never bare boxes or planes. Materials: cast stone with joints drawn in
+    world space, anodised metal, glass that keeps its reflections, lit lines
+    brighter than white. Light that travels (requests, sightlines) is a shader
+    on a tube; a seal is a lattice of light drawn along the edges of a mesh.
   - **Off the page's thread** (`webgl-stage-canvas.tsx`,
     `lib/connect-maquette-scene.ts`, `lib/maquette.worker.ts`,
     `lib/load-maquette-scene.ts`): one Web Worker builds and draws all three
@@ -188,16 +190,33 @@ Operating-system fonts only; no web fonts are loaded.
     health check, hand traffic over, stand down) and can be rolled back;
     `최소비용 설계` folds halls into the deck as traffic falls. The four tabs
     (AWS, GCP, Azure, OCI · VM) change the hall count, bridge height and tint.
-  - **Security walkthrough**: a 560svh track with a pinned stage. Scrolling
+  - **Security walkthrough**: a 660svh track with a pinned stage. Scrolling
     carries the camera along one spline from outside an apartment estate to
-    the visitor's own front door, then up to the management office:
+    the visitor's own front door, in to the vault at the end of the hall, then
+    out and up to the management office:
     HTTPS (the glass-vaulted approach), WAF (main gate, guard house, barrier),
     firewall (perimeter wall, sealed plant compound), access control (lobby
-    doors and card reader), authorization (lift to one floor, one front door)
-    and monitoring (control room and its sightlines). The list of six stops
-    names the term and its place, opens the current one to show its sentence,
-    and jumps to any stop on click. `lib/security-journey.constants.ts` holds
-    the scroll timing both the list and the camera read.
+    doors and card reader), authorization (lift to one floor, one front door),
+    end-to-end encryption (the vault in the home) and monitoring (control room
+    and its sightlines). The list of seven stops names the term and its place,
+    opens the current one to show its sentence, and jumps to any stop on
+    click. `lib/security-journey.constants.ts` holds the scroll timing both
+    the list and the camera read.
+  - **The vault** (`lib/security-vault.geometry.ts`): the visitor's flat is
+    hollowed out of block 101 behind the front door: a stone entry, a step up
+    to a timber hall, cupboards, a slot of light in the ceiling. In the
+    slatted end wall sits a gunmetal body with a round titanium door: brass
+    rim, handwheel, dial with the owner's key, eight locking bars in keepers.
+    As the camera comes down the hall the key turns, the lattice seal over the
+    door opens, the bars draw back, and the door pulls out of its seat and
+    rolls aside on two brass rails. Behind it a glass capsule holds the data
+    crystal inside a gold-and-cyan lattice that clears for the owner alone;
+    a look from outside (the control room's green) stops at whichever seal it
+    meets. Leaving, everything runs back and seals. From the estate the flat's
+    bay of the facade shows the same lattice, and one monitor in the control
+    room shows only cipher behind a padlock. Indoors the studio reflections
+    carry the light and two of the estate's lamps are lent to the flat, so the
+    scene never needs more lights than before.
 - **Product panel** (`product-showcase-panel.tsx`): white, radius 28px; icon
   beside the name and category (no status badge, no position counter),
   tagline, three features, the external
@@ -270,10 +289,10 @@ Operating-system fonts only; no web fonts are loaded.
 - oh-my-agent story: the narrative column shows from 1024px; phones keep the
   panel; the numbered rail shows the step.
 - Security walkthrough: from 1024px the scene fills the right two thirds of
-  the pinned screen and fades into the list of six stops on the left; below
-  that the scene takes the top of the screen, with a six-part progress bar and
-  the current stop's caption under it. The scene keeps the same width of view
-  on a phone as on a desktop.
+  the pinned screen and fades into the list of seven stops on the left; below
+  that the scene takes the top of the screen, with a seven-part progress bar
+  and the current stop's caption under it. The scene keeps the same width of
+  view on a phone as on a desktop.
 - Solutions stack: panels pin under the header; a panel taller than the screen
   pins once its foot is visible, so its link is reachable.
 - Charts: 4 columns from 1024px, 2 columns below.

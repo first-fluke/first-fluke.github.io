@@ -14,9 +14,10 @@ import { scrollToTarget } from "@/lib/smooth-scroll";
  * Security as a walk into an apartment estate. The stage pins while the page
  * scrolls and the camera travels the route: the sealed approach (HTTPS), the
  * main gate (WAF), the perimeter wall (firewall), the lobby doors (access
- * control), the lift to one's own front door (authorization) and the
- * management office (monitoring). The list names all six stops, shows where
- * the camera is, and jumps to any of them.
+ * control), the lift to one's own front door (authorization), the vault inside
+ * the home (end-to-end encryption) and the management office (monitoring). The
+ * list names all seven stops, shows where the camera is, and jumps to any of
+ * them.
  */
 export function SecurityWalkthrough() {
   const { t } = useI18n();
@@ -59,7 +60,7 @@ export function SecurityWalkthrough() {
         </p>
       </div>
 
-      <div ref={trackRef} className="relative h-[560svh]">
+      <div ref={trackRef} className="relative h-[660svh]">
         <div className="sticky top-0 h-[100svh] overflow-clip">
           <div
             role="img"
@@ -70,7 +71,7 @@ export function SecurityWalkthrough() {
           </div>
 
           <div className="wrap relative flex h-full flex-col pt-[63svh] lg:justify-center lg:pt-[72px]">
-            <ol aria-label={copy.listAria} className="security-stops relative grid grid-cols-6 gap-1.5 lg:block lg:max-w-[23.5rem]">
+            <ol aria-label={copy.listAria} className="security-stops relative grid grid-cols-7 gap-1 lg:block lg:max-w-[23.5rem]">
               {SECURITY_PILLAR_IDS.map((pillarId, index) => {
                 const pillar = copy.pillars[pillarId];
                 const active = stop === index;
@@ -118,7 +119,8 @@ export function SecurityWalkthrough() {
                         <p aria-hidden className="mt-1 text-[26px] leading-tight font-extrabold tracking-[-0.02em] text-[var(--color-glow)] lg:hidden">
                           {pillar.title}
                         </p>
-                        <p className="mt-2.5 text-[16px] leading-[1.75] text-[var(--color-on-dark)] lg:mt-0 lg:pb-4 lg:text-[15.5px] lg:text-[var(--color-on-dark-muted)]">
+                        {/* Two lines are held for every sentence, so the list keeps its height from stop to stop. */}
+                        <p className="mt-2.5 text-[16px] leading-[1.75] text-[var(--color-on-dark)] lg:mt-0 lg:box-content lg:min-h-[3.5em] lg:pb-4 lg:text-[15.5px] lg:text-[var(--color-on-dark-muted)]">
                           {pillar.detail}
                         </p>
                       </div>

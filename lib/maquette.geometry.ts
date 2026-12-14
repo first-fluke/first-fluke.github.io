@@ -21,9 +21,10 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 /**
  * Building parts for the architecture maquettes: chamfered slabs and blocks,
- * extruded profiles, arches, window frames, louvres, tubes and lathe-turned
- * forms. Scenes collect parts in a `GeometryBatch`, which merges everything of
- * one material into a single draw call.
+ * extruded profiles, arches, window frames, louvres, tubes, lathe-turned and
+ * machined forms, and lattices of light. Scenes collect parts in a
+ * `GeometryBatch`, which merges everything of one material into a single draw
+ * call.
  */
 
 /** Rounded rectangle on the XY plane, centred on the origin. */
@@ -101,6 +102,37 @@ export function slabWithOpening(
   });
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(0, b, 0);
+  return geometry;
+}
+
+/**
+ * A slab of any outline. The shape is drawn in plan: its x is the slab's x
+ * and its y runs towards the back (-z), as in `slabWithOpening`. Sides stay
+ * square, so slabs of one outline stack without a seam.
+ */
+export function footprint(outline: Shape, height: number): BufferGeometry {
+  const geometry = new ExtrudeGeometry(outline, { depth: height, bevelEnabled: false, curveSegments: 5, steps: 1 });
+  geometry.rotateX(-Math.PI / 2);
+  return geometry;
+}
+
+/**
+ * A plate cut from an outline drawn on the XY plane, holes and all: its back
+ * lies on z = 0 and its chamfered face looks down +Z.
+ */
+export function plate(outline: Shape, thickness: number, bevel = 0, curveSegments = 12): BufferGeometry {
+  const b = Math.max(0, Math.min(bevel, thickness * 0.45));
+  const geometry = new ExtrudeGeometry(outline, {
+    depth: thickness - 2 * b,
+    bevelEnabled: b > 0,
+    bevelThickness: b,
+    bevelSize: b,
+    bevelOffset: -b,
+    bevelSegments: 1,
+    curveSegments,
+    steps: 1,
+  });
+  geometry.translate(0, 0, b);
   return geometry;
 }
 
@@ -266,6 +298,29 @@ export function lathe(points: Array<[number, number]>, segments = 28): BufferGeo
   return new LatheGeometry(points.map(([radius, y]) => new Vector2(radius, y)), segments);
 }
 
+/**
+ * A form machined on a lathe around the Y axis from `[radius, y]` pairs. Unlike
+ * `lathe`, every band keeps its own flat shading, so steps and chamfers stay
+ * crisp. A band faces outward when the profile climbs and inward when it
+ * descends; a level band faces up when the profile runs towards the axis and
+ * down when it runs away from it.
+ */
+export function machined(points: Array<[number, number]>, segments = 48): BufferGeometry {
+  const bands: BufferGeometry[] = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [r0, y0] = points[i];
+    const [r1, y1] = points[i + 1];
+    bands.push(new LatheGeometry([new Vector2(r0, y0), new Vector2(r1, y1)], segments));
+  }
+  return merge(bands);
+}
+
+/** Lay a part made around the Y axis on its side, so that axis points out of a wall, along +Z. */
+export function outward(geometry: BufferGeometry): BufferGeometry {
+  geometry.rotateX(Math.PI / 2);
+  return geometry;
+}
+
 /** A flat ring (annulus) lying on the XZ plane, `height` tall, base on y = 0. */
 export function ring(inner: number, outer: number, height: number, segments = 48): BufferGeometry {
   const shape = new Shape();
@@ -377,6 +432,77 @@ export function lightCone(lampRadius: number, floorRadius: number, height: numbe
   geometry.setAttribute("normal", new Float32BufferAttribute(normals, 3));
   geometry.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
   return geometry;
+}
+
+/**
+ * Prepare a mesh for the lattice shader, which draws light along the edges of
+ * every triangle: each corner is named in `uv`. `keep` drops the triangles
+ * whose centre it rejects (to cut a dome from a sphere, say).
+ */
+export function lattice(
+  source: BufferGeometry,
+  keep?: (x: number, y: number, z: number) => boolean,
+): BufferGeometry {
+  const flat = source.index ? source.toNonIndexed() : source;
+  const from = flat.getAttribute("position");
+  const positions: number[] = [];
+  const corners: number[] = [];
+  for (let i = 0; i + 2 < from.count; i += 3) {
+    const cx = (from.getX(i) + from.getX(i + 1) + from.getX(i + 2)) / 3;
+    const cy = (from.getY(i) + from.getY(i + 1) + from.getY(i + 2)) / 3;
+    const cz = (from.getZ(i) + from.getZ(i + 1) + from.getZ(i + 2)) / 3;
+    if (keep && !keep(cx, cy, cz)) continue;
+    for (let corner = 0; corner < 3; corner++) {
+      positions.push(from.getX(i + corner), from.getY(i + corner), from.getZ(i + corner));
+    }
+    corners.push(1, 0, 0, 1, 0, 0);
+  }
+  if (flat !== source) flat.dispose();
+  source.dispose();
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new Float32BufferAttribute(corners, 2));
+  return geometry;
+}
+
+/** A flat sheet of near-equilateral triangles on the XY plane, centred, for the lattice shader. */
+export function latticeSheet(width: number, height: number, columns: number): BufferGeometry {
+  const cell = width / columns;
+  const rows = Math.max(1, Math.round(height / (cell * 0.866)));
+  const rise = height / rows;
+  const positions: number[] = [];
+  // Points stand a cell apart, every other row shifted by half a cell; a point
+  // that would fall outside the sheet is held on its side, which stays straight.
+  const point = (x: number, row: number) => {
+    positions.push(Math.min(columns, Math.max(0, x)) * cell - width / 2, row * rise - height / 2, 0);
+  };
+  for (let row = 0; row < rows; row++) {
+    const shifted = row % 2 === 1;
+    for (let column = 0; column <= columns; column++) {
+      if (shifted) {
+        point(column - 0.5, row);
+        point(column + 0.5, row);
+        point(column, row + 1);
+        if (column < columns) {
+          point(column + 0.5, row);
+          point(column + 1, row + 1);
+          point(column, row + 1);
+        }
+      } else {
+        if (column < columns) {
+          point(column, row);
+          point(column + 1, row);
+          point(column + 0.5, row + 1);
+        }
+        point(column, row);
+        point(column + 0.5, row + 1);
+        point(column - 0.5, row + 1);
+      }
+    }
+  }
+  const sheet = new BufferGeometry();
+  sheet.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  return lattice(sheet);
 }
 
 /** Move a part into place: optional turn about Y first, then the offset. */
