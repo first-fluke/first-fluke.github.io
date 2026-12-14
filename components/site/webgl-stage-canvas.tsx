@@ -18,11 +18,12 @@ interface WebGLStageCanvasProps<Id extends MaquetteSceneId> {
 }
 
 /**
- * Canvas host of the architecture maquettes. The scene is built in a quiet
- * moment before it scrolls into view and is drawn in a worker, so neither
- * building nor rendering it holds up the page; a browser that cannot render
- * in a worker draws the same scene on the page instead. Rendering pauses
- * while the canvas is off screen. Phones and desktops get the same live scene.
+ * Canvas host of the architecture maquettes. Each scene begins loading and
+ * compiling shaders in the rendering worker right after the initial page has
+ * painted, then pauses off screen after its warmup frame so scrolling into
+ * view reveals a live scene immediately. A browser that cannot render in a
+ * worker draws the same scene on the page instead. Phones and desktops get
+ * the same live scene.
  */
 export function WebGLStageCanvas<Id extends MaquetteSceneId>({
   scene,
@@ -142,31 +143,19 @@ export function WebGLStageCanvas<Id extends MaquetteSceneId>({
       cleanups.push(() => renderObserver.disconnect());
     };
 
-    // Build the scene in a quiet moment, well before it scrolls into view.
-    const bootWhenIdle = () => {
-      if ("requestIdleCallback" in window) {
-        const handle = window.requestIdleCallback(() => void boot(), { timeout: 1200 });
-        cleanups.push(() => window.cancelIdleCallback(handle));
-      } else {
+    // Start preloading and warming up the scene right after the initial HTML
+    // has painted, so scrolling to the section reveals a live 3D frame without
+    // waiting on chunk downloads or shader compilation.
+    let innerFrame = 0;
+    const outerFrame = requestAnimationFrame(() => {
+      innerFrame = requestAnimationFrame(() => {
         void boot();
-      }
-    };
-
-    if (!("IntersectionObserver" in window)) {
-      bootWhenIdle();
-    } else {
-      const preloadObserver = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            preloadObserver.disconnect();
-            bootWhenIdle();
-          }
-        },
-        { rootMargin: "1400px 0px" },
-      );
-      preloadObserver.observe(host);
-      cleanups.push(() => preloadObserver.disconnect());
-    }
+      });
+    });
+    cleanups.push(() => {
+      cancelAnimationFrame(outerFrame);
+      cancelAnimationFrame(innerFrame);
+    });
 
     return () => {
       disposed = true;

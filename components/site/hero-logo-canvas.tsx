@@ -23,7 +23,7 @@ export function HeroLogoCanvas() {
     let scene: LogoScene | null = null;
     let disposed = false;
     let visible = true;
-    let idle = 0;
+    let innerFrame = 0;
     const cleanups: Array<() => void> = [];
 
     const pointerFromEvent = (event: PointerEvent) => {
@@ -97,23 +97,18 @@ export function HeroLogoCanvas() {
       activeScene.start();
     };
 
-    // Wait for the first paint, then for an idle moment, before loading three.js.
-    const frame = requestAnimationFrame(() => requestAnimationFrame(() => {
-      const run = () => {
+    // Wait for the first paint so the server-rendered hero and inline poster
+    // appear immediately, then load and warm up three.js right away.
+    const outerFrame = requestAnimationFrame(() => {
+      innerFrame = requestAnimationFrame(() => {
         void boot();
-      };
-      if (typeof window.requestIdleCallback === "function") {
-        idle = window.requestIdleCallback(run, { timeout: 900 });
-      } else {
-        idle = globalThis.setTimeout(run, 120) as unknown as number;
-      }
-    }));
+      });
+    });
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(frame);
-      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
-      else globalThis.clearTimeout(idle);
+      cancelAnimationFrame(outerFrame);
+      cancelAnimationFrame(innerFrame);
       cleanups.forEach((cleanup) => cleanup());
       scene?.dispose();
     };

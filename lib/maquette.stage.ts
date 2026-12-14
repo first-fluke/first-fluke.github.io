@@ -41,10 +41,6 @@ import type { StageCanvas, WebGLStageOptions } from "@/lib/webgl-stage.types";
  */
 
 const ABYSS = "#04140f";
-/** Meshes brought into the scene per frame while it warms up. */
-const WARM_UP_BATCH = 6;
-/** A layer the camera does not see: where meshes wait their turn. */
-const WAITING_LAYER = 31;
 
 /** Resolves on the next display frame; works on the page and in a worker. */
 const nextFrame = () =>
@@ -80,11 +76,10 @@ export interface MaquetteStage {
   onResize: (aspect: number) => void;
   resize(width: number, height: number): void;
   /**
-   * Call once the scene is built. The reflection environment is made, then
-   * the scene is brought up a few meshes a frame on a canvas nobody sees yet,
-   * every shader compiled in the background before it is first used. That
-   * keeps the graphics card free for the page; the first real frame is drawn
-   * when everything is in.
+   * Call once the scene is built. The reflection environment is generated, then
+   * post-processing and scene shaders compile asynchronously in the background
+   * before drawing one warmup frame, keeping the page thread free while ready
+   * for instant display on scroll.
    */
   prepare(): void;
   start(): void;
@@ -216,12 +211,12 @@ void main() {
   }
 
   /**
-   * Compile the shaders these objects need, in the form this target uses,
-   * without waiting on them. Resolves once all of them are ready to draw.
+   * Compile every shader in the scene, in the form this target uses, without
+   * blocking the thread. Resolves once all programs are ready to draw.
    */
-  compile(renderer: WebGLRenderer, objects: Object3D[]): Promise<unknown> {
+  compile(renderer: WebGLRenderer): Promise<unknown> {
     renderer.setRenderTarget(this.target);
-    const compiled = Promise.all(objects.map((object) => renderer.compileAsync(object, this.camera, this.scene)));
+    const compiled = renderer.compileAsync(this.scene, this.camera);
     renderer.setRenderTarget(null);
     return compiled;
   }
@@ -370,43 +365,22 @@ export function createMaquetteStage(canvas: StageCanvas, config: MaquetteStageCo
   };
 
   async function warmUp() {
+    if (disposed) return;
     const environment = await createStudioEnvironment(renderer);
     if (disposed) {
       environment.dispose();
       return;
     }
     scene.environment = environment;
-    // The post-processing passes' own shaders, before the first composed frame.
+    // Compile post-processing passes, then every scene material in parallel.
     await precompile(renderer, () => composer.render(0), scene);
     if (disposed) return;
-    const meshes: Mesh[] = [];
-    scene.traverse((object) => {
-      if (object instanceof Mesh) meshes.push(object);
-    });
-    // Lights stay where they are, so every shader is compiled for the final lighting.
-    const culled = meshes.map((mesh) => mesh.frustumCulled);
-    meshes.forEach((mesh) => {
-      mesh.layers.set(WAITING_LAYER);
-      mesh.frustumCulled = false;
-    });
-    for (let from = 0; from < meshes.length && !disposed; from += WARM_UP_BATCH) {
-      const batch = meshes.slice(from, from + WARM_UP_BATCH);
-      await scenePass.compile(renderer, batch).catch(() => {});
-      if (disposed) return;
-      batch.forEach((mesh) => mesh.layers.set(0));
-      stage.onUpdate(0, 0);
-      composer.render(0);
-      await nextFrame();
-    }
+    await scenePass.compile(renderer).catch(() => {});
     if (disposed) return;
-    meshes.forEach((mesh, index) => {
-      mesh.frustumCulled = culled[index];
-    });
-    // The shadow map was first drawn with only a few meshes in the scene.
     renderer.shadowMap.needsUpdate = true;
     prepared = true;
     last = performance.now();
-    if (!running) frame();
+    if (firstFrame) frame();
   }
 
   function frame() {

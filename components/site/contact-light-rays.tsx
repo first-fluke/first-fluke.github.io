@@ -13,8 +13,8 @@ const LightRays = lazy(() => import("@/components/bits/light-rays")
  *
  * The section is finished without them: a still glow in the same colours sits
  * behind the content from the server HTML on. The WebGL code is its own chunk,
- * fetched only when the section comes within 800px of the viewport, and the
- * rays then fade in over the still glow.
+ * preloaded after the initial page paints (or sooner when scrolled near), and
+ * pauses off screen until the section enters view.
  */
 export function ContactLightRays() {
   const host = useRef<HTMLDivElement>(null);
@@ -22,15 +22,40 @@ export function ContactLightRays() {
 
   useEffect(() => {
     const element = host.current;
-    if (!element || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        setNear(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: "800px 0px" });
-    observer.observe(element);
-    return () => observer.disconnect();
+    if (!element) return;
+
+    let innerFrame = 0;
+    let idle = 0;
+    const activate = () => setNear(true);
+
+    let observer: IntersectionObserver | null = null;
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer?.disconnect();
+          activate();
+        }
+      }, { rootMargin: "800px 0px" });
+      observer.observe(element);
+    }
+
+    const outerFrame = requestAnimationFrame(() => {
+      innerFrame = requestAnimationFrame(() => {
+        if (typeof window.requestIdleCallback === "function") {
+          idle = window.requestIdleCallback(activate, { timeout: 600 });
+        } else {
+          idle = globalThis.setTimeout(activate, 150) as unknown as number;
+        }
+      });
+    });
+
+    return () => {
+      observer?.disconnect();
+      cancelAnimationFrame(outerFrame);
+      cancelAnimationFrame(innerFrame);
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+      else globalThis.clearTimeout(idle);
+    };
   }, []);
 
   return (
