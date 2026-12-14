@@ -6,15 +6,13 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "FIRST FLUKE — Make Your First Win";
 
-async function loadMascotDataUrl(): Promise<string> {
-  const buf = await readFile(
-    join(process.cwd(), "public", "firstfluke-mascot.png"),
-  );
+async function loadLogoDataUrl(): Promise<string> {
+  const buf = await readFile(join(process.cwd(), "public", "logo.png"));
   return `data:image/png;base64,${buf.toString("base64")}`;
 }
 
-export default async function OpengraphImage() {
-  const mascotSrc = await loadMascotDataUrl();
+export default async function SocialPreviewImage() {
+  const logoSrc = await loadLogoDataUrl();
 
   return new ImageResponse(
     (
@@ -23,82 +21,153 @@ export default async function OpengraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          padding: "80px",
+          position: "relative",
+          overflow: "hidden",
+          padding: "76px 72px 76px 88px",
           background:
-            "linear-gradient(135deg, #0f4c3a 0%, #1a6048 55%, #7ab94c 100%)",
-          color: "#fafaf7",
+            "linear-gradient(135deg, #04140f 0%, #071f17 52%, #0f3d2e 100%)",
+          color: "#eef4ec",
           fontFamily: "system-ui, sans-serif",
         }}
       >
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            flex: 1,
-            paddingRight: 40,
+            position: "absolute",
+            right: -40,
+            top: -30,
+            width: 700,
+            height: 700,
+            borderRadius: 999,
+            background:
+              "radial-gradient(circle, rgba(184, 233, 134, 0.17) 0%, rgba(15, 76, 58, 0.28) 42%, rgba(4, 20, 15, 0) 72%)",
           }}
-        >
-          <div
-            style={{
-              display: "flex",
-              fontSize: 28,
-              letterSpacing: 4,
-              opacity: 0.85,
-            }}
-          >
-            FIRST FLUKE
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            <div
-              style={{
-                fontSize: 88,
-                fontWeight: 700,
-                lineHeight: 1.05,
-                letterSpacing: -2,
-              }}
-            >
-              Make Your First Win
-            </div>
-            <div style={{ fontSize: 32, opacity: 0.9, lineHeight: 1.3 }}>
-              AI와 기술로 더 나은 일상을 만드는 팀
-            </div>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-end",
-              fontSize: 22,
-              opacity: 0.85,
-            }}
-          >
-            <div style={{ display: "flex" }}>모두의 창업 선정</div>
-            <div style={{ display: "flex" }}>firstfluke.com</div>
-          </div>
-        </div>
+        />
+        <div
+          style={{
+            position: "absolute",
+            left: -120,
+            bottom: -180,
+            width: 620,
+            height: 460,
+            borderRadius: 999,
+            background:
+              "radial-gradient(circle, rgba(15, 76, 58, 0.26) 0%, rgba(4, 20, 15, 0) 70%)",
+          }}
+        />
         <div
           style={{
             display: "flex",
+            width: "100%",
+            height: "100%",
             alignItems: "center",
-            justifyContent: "center",
-            width: 440,
-            height: 440,
+            justifyContent: "space-between",
+            position: "relative",
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse requires a native img element. */}
-          <img
-            src={mascotSrc}
-            alt=""
-            width={420}
-            height={420}
+          <div
             style={{
-              objectFit: "cover",
-              borderRadius: 210,
-              background: "#fafaf7",
-              boxShadow: "0 24px 60px rgba(0,0,0,0.25)",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              height: "100%",
+              flex: 1,
+              paddingRight: 48,
             }}
-          />
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 14,
+              }}
+            >
+              <div
+                style={{
+                  width: 28,
+                  height: 3,
+                  borderRadius: 2,
+                  backgroundColor: "#b8e986",
+                }}
+              />
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: 22,
+                  fontWeight: 600,
+                  letterSpacing: 5,
+                  color: "#eef4ec",
+                }}
+              >
+                FIRST FLUKE
+              </div>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  fontSize: 82,
+                  fontWeight: 700,
+                  lineHeight: 1.06,
+                  letterSpacing: -2.5,
+                  color: "#eef4ec",
+                }}
+              >
+                <span>Make Your</span>
+                <span>First Win</span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: 34,
+                  fontWeight: 600,
+                  lineHeight: 1.3,
+                  letterSpacing: -0.5,
+                  color: "#b8e986",
+                }}
+              >
+                AI 솔루션 파트너
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                borderTop: "1px solid #1d4a3a",
+                paddingTop: 22,
+                width: 360,
+                fontSize: 23,
+                letterSpacing: 0.6,
+                color: "#9fb8ab",
+              }}
+            >
+              firstfluke.com
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 424,
+              height: 424,
+              flexShrink: 0,
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse requires a native img element. */}
+            <img
+              src={logoSrc}
+              alt=""
+              width={420}
+              height={420}
+              style={{
+                objectFit: "contain",
+              }}
+            />
+          </div>
         </div>
       </div>
     ),
