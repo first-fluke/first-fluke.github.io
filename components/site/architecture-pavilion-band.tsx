@@ -69,7 +69,7 @@ export function ArchitecturePavilionBand() {
                   onMouseEnter={() => setActiveLayer(index)}
                   onFocus={() => setActiveLayer(index)}
                   className={cn(
-                    "focus-inset flex min-h-11 w-full flex-col justify-center gap-1.5 px-6 py-5 text-left transition-colors duration-200 md:px-7 md:py-6",
+                    "focus-inset flex min-h-11 w-full cursor-pointer flex-col justify-center gap-1.5 px-6 py-5 text-left transition-colors duration-200 md:px-7 md:py-6",
                     selected ? "bg-[var(--color-deep-raised)]" : "hover:bg-[var(--color-deep-raised)]/60",
                   )}
                 >

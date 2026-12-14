@@ -60,10 +60,10 @@ function PillTabs<Id extends string>({ ids, labels, selected, onSelect, ariaLabe
             aria-controls={`${name}-panel-${id}`}
             onClick={() => onSelect(id)}
             className={cn(
-              "inline-flex min-h-11 items-center rounded-full px-3 text-[14.5px] font-semibold transition-colors duration-150 sm:px-4",
+              "inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-[14.5px] font-semibold transition-colors duration-150 sm:px-4",
               tone === "solid" &&
                 (active
-                  ? "bg-[var(--color-glow)] text-[var(--color-abyss)]"
+                  ? "border border-[var(--color-glow)] bg-[var(--color-glow)] text-[var(--color-abyss)]"
                   : "border border-[var(--color-deep-line)] bg-[var(--color-abyss)] text-[var(--color-on-dark)] hover:bg-[var(--color-deep-raised)]"),
               tone === "quiet" &&
                 (active
@@ -136,18 +136,26 @@ export function MulticloudCampusBand() {
             name="cloud"
             tone="solid"
           />
-          {CLOUD_TARGET_IDS.map((id) => (
-            <p
-              key={id}
-              id={`cloud-panel-${id}`}
-              role="tabpanel"
-              aria-labelledby={`cloud-tab-${id}`}
-              hidden={cloud !== id}
-              className="mt-5 text-[17px] leading-[1.75] font-medium text-[var(--color-on-dark)] md:text-[19px]"
-            >
-              {copy.clouds[id]}
-            </p>
-          ))}
+          <div className="mt-5 grid">
+            {CLOUD_TARGET_IDS.map((id) => {
+              const active = cloud === id;
+              return (
+                <p
+                  key={id}
+                  id={`cloud-panel-${id}`}
+                  role="tabpanel"
+                  aria-labelledby={`cloud-tab-${id}`}
+                  aria-hidden={!active}
+                  className={cn(
+                    "col-start-1 row-start-1 text-[17px] leading-[1.75] font-medium text-[var(--color-on-dark)] md:text-[19px]",
+                    !active && "pointer-events-none invisible select-none",
+                  )}
+                >
+                  {copy.clouds[id]}
+                </p>
+              );
+            })}
+          </div>
         </div>
 
         <div
@@ -168,18 +176,26 @@ export function MulticloudCampusBand() {
             name="deploy"
             tone="quiet"
           />
-          {DEPLOY_VIEW_MODES.map((id) => (
-            <p
-              key={id}
-              id={`deploy-panel-${id}`}
-              role="tabpanel"
-              aria-labelledby={`deploy-tab-${id}`}
-              hidden={mode !== id}
-              className="mt-4 text-[15.5px] leading-[1.8] text-[var(--color-on-dark-muted)] md:text-[16px]"
-            >
-              {copy.modes[id].detail}
-            </p>
-          ))}
+          <div className="mt-4 grid">
+            {DEPLOY_VIEW_MODES.map((id) => {
+              const active = mode === id;
+              return (
+                <p
+                  key={id}
+                  id={`deploy-panel-${id}`}
+                  role="tabpanel"
+                  aria-labelledby={`deploy-tab-${id}`}
+                  aria-hidden={!active}
+                  className={cn(
+                    "col-start-1 row-start-1 text-[15.5px] leading-[1.8] text-[var(--color-on-dark-muted)] md:text-[16px]",
+                    !active && "pointer-events-none invisible select-none",
+                  )}
+                >
+                  {copy.modes[id].detail}
+                </p>
+              );
+            })}
+          </div>
           <div className="mt-5 flex justify-end">
             <Button type="button" variant="outlineInverse" size="sm" onClick={playMoment} className="h-11 px-5 text-[14px]">
               {copy.modes[mode].action}

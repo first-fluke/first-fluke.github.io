@@ -218,7 +218,7 @@ export function SiteHeader() {
               aria-controls="site-menu"
               aria-label={open ? t.nav.menuClose : t.nav.menuOpen}
               onClick={() => setOpen(true)}
-              className="ml-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--color-on-dark)] ring-1 ring-white/20 transition-colors hover:bg-white/10 xl:hidden"
+              className="ml-2 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[var(--color-on-dark)] ring-1 ring-white/20 transition-colors hover:bg-white/10 xl:hidden"
             >
               <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
                 <path d="M4 7h16M4 12h16M4 17h10" />
@@ -247,7 +247,7 @@ export function SiteHeader() {
               data-menu-close
               aria-label={t.nav.menuClose}
               onClick={() => closeMenu(true)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full ring-1 ring-white/20 transition-colors hover:bg-white/10"
+              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full ring-1 ring-white/20 transition-colors hover:bg-white/10"
             >
               <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
                 <path d="M6 6l12 12M18 6L6 18" />

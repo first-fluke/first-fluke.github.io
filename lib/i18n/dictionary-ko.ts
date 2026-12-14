@@ -82,10 +82,10 @@ export const DICTIONARY_KO: Dictionary = {
   },
   architecture: {
     heading: "단단하고 확장가능한 아키텍처",
-    introLead: "퍼스트플루크가 오픈소스로 공개한 ",
+    introLead: "퍼스트플루크의 다른 오픈소스인 ",
     introStrong: "fullstack-starter",
     introTail:
-      "는 웹, 모바일, API, 백그라운드 작업을 검증된 설계도 하나 위에 나눠 둡니다. AI 네이티브 개발 워크플로우로 첫 출시는 빠르게, 확장은 흔들림 없이 이어갑니다.",
+      "는 웹, 모바일, API, 백그라운드 작업을 검증가능한 하나의 설계도 위에 올렸습니다. AI 네이티브 개발 워크플로우와 함께 첫 출시를 신속하고 안전하게 이어갈 수 있습니다.",
     ctaRepo: "fullstack-starter 보기",
     pavilion: {
       stageAria: "fullstack-starter의 네 층 구조를 보여 주는 3D 단면 모형",
@@ -111,7 +111,7 @@ export const DICTIONARY_KO: Dictionary = {
     },
     multicloud: {
       headingLines: ["멀티클라우드", "무중단 배포와 최소비용 설계"],
-      body: "어느 클라우드에도 묶이지 않습니다. 보유 크레딧과 예산, 규제 요건에 맞춰 고르면 같은 설계도로 배포합니다.",
+      body: "원하시는 CSP와 비용, 서비스 가용성과 무중단 배포, 데이터 규제까지 고려하여 시스템을 설계합니다.",
       stageAria: "게이트웨이와 서버 동 두 곳으로 무중단 배포와 비용 조절을 보여 주는 3D 모형",
       cloudListAria: "배포할 클라우드 선택",
       modeListAria: "배포 방식 보기 선택",

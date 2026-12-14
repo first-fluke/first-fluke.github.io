@@ -83,10 +83,10 @@ export const DICTIONARY_EN: Dictionary = {
   },
   architecture: {
     heading: "Architecture built to scale",
-    introLead: "Our open-source foundation, ",
+    introLead: "Another open-source project from FIRST FLUKE, ",
     introStrong: "fullstack-starter",
     introTail:
-      ", keeps web, mobile, API and background jobs separate on one proven blueprint. With an AI-native development workflow, the first launch is fast and growth stays steady.",
+      ", puts web, mobile, API, and background jobs on a single verifiable blueprint. Paired with an AI-native development workflow, it lets you ship your first launch quickly and safely.",
     ctaRepo: "View fullstack-starter",
     pavilion: {
       stageAria: "3D cutaway model of the four floors of fullstack-starter",
@@ -112,7 +112,7 @@ export const DICTIONARY_EN: Dictionary = {
     },
     multicloud: {
       headingLines: ["Multi-cloud delivery with zero downtime and minimal cost"],
-      body: "You are not locked to one cloud. Choose by the credits you hold, your budget or your compliance rules, and the same blueprint deploys there.",
+      body: "We design your system around your preferred cloud provider, cost, service availability, zero-downtime deployment, and data regulations.",
       stageAria: "3D model of a gateway and two server wings, showing zero-downtime rollout and cost scaling",
       cloudListAria: "Choose a cloud to deploy to",
       modeListAria: "Choose a deployment view",
