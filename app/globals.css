@@ -323,7 +323,7 @@ html body[data-scroll-locked] {
   }
 }
 
-/* The six stops. On phones every caption sits in one place under the progress
+/* The seven stops. On phones every caption sits in one place under the progress
    bar and only the current one shows. On wide screens the whole list stays on
    view and the current stop opens to show its sentence. */
 .security-stop-detail {

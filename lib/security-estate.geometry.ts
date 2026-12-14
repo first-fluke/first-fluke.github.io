@@ -53,14 +53,16 @@ import {
   type ScanMaterial,
   type TimeUniform,
 } from "@/lib/maquette.materials";
+import { HOME_VAULT, blockAroundFlat, buildHomeVault, type HomeVault } from "@/lib/security-vault.geometry";
 
 /**
  * The apartment estate of the security walkthrough, as a night-time maquette:
  * a glass-vaulted approach, the main gate with its guard house and barrier,
  * the perimeter wall and a sealed plant compound, block 101 with its glass
- * lobby, lift and open galleries, the neighbouring blocks, and the management
- * office with its control room. Everything is built once; the moving parts are
- * returned for the scene to animate.
+ * lobby, lift and open galleries, the visitor's own flat with its vault, the
+ * neighbouring blocks, and the management office with its control room.
+ * Everything is built once; the moving parts are returned for the scene to
+ * animate.
  */
 
 /** Storey height. */
@@ -71,6 +73,14 @@ export const FLOORS = 12;
 export const HOME_FLOOR = 8;
 /** Where the visitor's front door stands along the gallery. */
 export const HOME_DOOR_X = 7.8;
+/** The face of block 101 that its front doors stand in. */
+const BLOCK_FRONT = -20;
+/** Centre of the vault's round door when it is shut, on the face of the vault's body. */
+export const VAULT_AT = {
+  x: HOME_DOOR_X + HOME_VAULT.x,
+  y: HOME_FLOOR * FLOOR + HOME_VAULT.y,
+  z: BLOCK_FRONT + HOME_VAULT.z,
+} as const;
 /** The lift car's centre line through block 101's glass core. */
 export const LIFT = { x: 0, z: -14.8 } as const;
 /** Fog density shared by the stage and the light shaders. */
@@ -96,7 +106,15 @@ type Key =
   | "pane"
   | "water"
   | "door"
-  | "plaster";
+  | "plaster"
+  | "plasterWarm"
+  | "timber"
+  | "timberDeep"
+  | "timberFloor"
+  | "timberFloorPale"
+  | "brass"
+  | "gunmetal"
+  | "titanium";
 
 export interface EstateProbe {
   material: FlowMaterial;
@@ -125,8 +143,10 @@ export interface SecurityEstate {
   landingDoors: [Object3D, Object3D];
   homeDoor: Object3D;
   homeLock: MeshBasicMaterial;
-  /** Warm light inside the visitor's home and over the door. */
+  /** The lamp over the visitor's door. */
   homeGlow: MeshBasicMaterial;
+  /** The vault at the end of the visitor's hall, and its seals. */
+  vault: HomeVault;
   /** Lamps along the visitor's own gallery. */
   homeGalleryLamps: MeshBasicMaterial;
   beacon: MeshBasicMaterial;
@@ -178,6 +198,18 @@ export function buildSecurityEstate(materials: MaquetteMaterials, time: TimeUnif
     door: new MeshStandardMaterial({ color: "#22362e", roughness: 0.46, metalness: 0.35 }),
     // Pale interior walls that take the lamp light of the lobby and the gallery.
     plaster: new MeshStandardMaterial({ color: "#6f6a58", roughness: 0.86 }),
+    // The visitor's flat: lime plaster, walnut for the door, the slats and the
+    // cupboards, a darker cut behind them, oiled boards underfoot.
+    plasterWarm: new MeshStandardMaterial({ color: "#8f7e66", roughness: 0.9 }),
+    timber: new MeshStandardMaterial({ color: "#5a4630", roughness: 0.5, metalness: 0.1 }),
+    timberDeep: new MeshStandardMaterial({ color: "#2b2018", roughness: 0.74 }),
+    timberFloor: new MeshStandardMaterial({ color: "#46341f", roughness: 0.36, metalness: 0.06 }),
+    timberFloorPale: new MeshStandardMaterial({ color: "#503c25", roughness: 0.4, metalness: 0.06 }),
+    // The vault: brushed brass against bead-blasted gunmetal.
+    brass: new MeshStandardMaterial({ color: "#c9a25a", roughness: 0.48, metalness: 1 }),
+    gunmetal: new MeshStandardMaterial({ color: "#3b454d", roughness: 0.44, metalness: 0.8 }),
+    // The round door itself is a shade lighter, so it reads against its body.
+    titanium: new MeshStandardMaterial({ color: "#5f6a72", roughness: 0.5, metalness: 0.82 }),
   };
   const flow = (points: Array<[number, number, number]>, radius: number, segments: number, material: FlowMaterial) => {
     const mesh = new Mesh(tube(points.map(([x, y, z]) => new Vector3(x, y, z)), radius, segments, 6), material);
@@ -531,10 +563,15 @@ export function buildSecurityEstate(materials: MaquetteMaterials, time: TimeUnif
   probe([[1.6, 0.5, 9], [8, 0.6, 6.2], [14.4, 0.9, 3], [16.8, 1.2, 1.8], [14, 0.8, -2.6], [8, 0.6, -5.4], [2, 0.5, -7]], 0.5, "compound", 0.11, C.moonlight);
 
   // ── Block 101: galleries, front doors and the glass lift core ────────────
-  const front = -20;
+  const front = BLOCK_FRONT;
   const gallery = -17.9;
+  const homeY = HOME_FLOOR * FLOOR;
+  const flat = { doorX: HOME_DOOR_X, floorY: homeY, frontZ: front };
   batch.add("stoneDark", block(26.5, 3.2, 10.5, 0.1), 0, 0, -25);
-  batch.add("stone", block(26, TOWER_HEIGHT - 3.1, 10, 0.14), 0, 3.1, -25);
+  // The block's body, with the visitor's flat hollowed out of it behind the front door.
+  for (const part of blockAroundFlat(flat, { x: 0, width: 26, depth: 10, base: 3.1, top: TOWER_HEIGHT, storey: FLOOR, radius: 0.14 })) {
+    batch.add("stone", part, 0, 0, -25);
+  }
   batch.add("stoneDark", slabWithOpening(26.4, 10.4, 0.55, { x: 0, z: 0, width: 25.3, depth: 9.3, radius: 0.1 }, 0.16), 0, TOWER_HEIGHT, -25);
   batch.add("stone", block(6.4, 2.7, 5, 0.12), -6.4, TOWER_HEIGHT, -25.4);
   batch.add("steel", lathe([[0, 0], [1.3, 0], [1.3, 2], [1.12, 2.24], [0, 2.24]], 22), 6.2, TOWER_HEIGHT, -26);
@@ -554,7 +591,6 @@ export function buildSecurityEstate(materials: MaquetteMaterials, time: TimeUnif
 
   const homeLampBatch = new LightBatch();
   const landingGlass: BufferGeometry[] = [];
-  const homeY = HOME_FLOOR * FLOOR;
   for (let f = 1; f < FLOORS; f++) {
     const y = f * FLOOR;
     const home = f === HOME_FLOOR;
@@ -680,14 +716,11 @@ export function buildSecurityEstate(materials: MaquetteMaterials, time: TimeUnif
   lights.add(0, homeY + 2.52, -16.1, 0.5, 0.07, Math.PI, C.moonlight, 2);
 
   // The visitor's own front door: it opens outward onto the gallery, as Korean
-  // front doors do, with a smart lock on it and the lit hall behind.
+  // front doors do, with a smart lock on it and the hall of the flat behind.
   const homeDoor = new Group();
   homeDoor.position.set(HOME_DOOR_X - 0.53, homeY + 0.02, front + 0.1);
   // A warmer timber than the neighbours' doors: this one is home.
-  const leaf = new Mesh(
-    at(block(1.06, 2.16, 0.06, 0.012), 0.53, 0, 0),
-    new MeshStandardMaterial({ color: "#5a4630", roughness: 0.5, metalness: 0.1 }),
-  );
+  const leaf = new Mesh(at(block(1.06, 2.16, 0.06, 0.012), 0.53, 0, 0), extras.timber);
   homeDoor.add(leaf);
   homeDoor.add(new Mesh(
     merge([at(block(0.04, 0.42, 0.06, 0.012), 0.92, 0.78, 0.07), at(block(0.16, 0.38, 0.03, 0.012), 0.9, 1.22, 0.03)]),
@@ -695,20 +728,16 @@ export function buildSecurityEstate(materials: MaquetteMaterials, time: TimeUnif
   ));
   const homeLock = lamp(at(block(0.1, 0.1, 0.02, 0), 0.9, 1.44, 0.062), C.alert, 1.1, homeDoor);
   root.add(homeDoor);
-  // The lit hall behind the door, and a lamp over it.
-  const homeGlow = lamp(
-    merge([
-      at(screen(1.04, 2.14, 0), HOME_DOOR_X, homeY + 1.09, front + 0.02),
-      at(block(0.9, 0.035, 0.05, 0), HOME_DOOR_X, homeY + 2.42, front + 0.2),
-    ]),
-    C.warm,
-    0,
-  );
+  // A lamp over the door.
+  const homeGlow = lamp(at(block(0.9, 0.035, 0.05, 0), HOME_DOOR_X, homeY + 2.42, front + 0.2), C.warm, 0);
   batch.add("stoneDark", slab(0.9, 0.5, 0.025, 0.04, 0.008), HOME_DOOR_X, homeY, front + 0.55);
   batch.add("steel", block(0.2, 0.09, 0.012, 0), HOME_DOOR_X - 0.86, homeY + 1.62, front + 0.02);
   // Keypad beside the door, with the same lamp as the lock.
   batch.add("metal", block(0.17, 0.34, 0.03, 0.012), HOME_DOOR_X + 0.84, homeY + 1.08, front + 0.02);
   root.add(new Mesh(at(block(0.09, 0.09, 0.012, 0), HOME_DOOR_X + 0.84, homeY + 1.3, front + 0.052), homeLock));
+
+  // ── End-to-end encryption: the flat behind that door, and its vault ──────
+  const homeVault = buildHomeVault(flat, { batch, lights, root, materials: { ...materials, ...extras }, time, fog: ESTATE_FOG });
 
   // ── Access control: the glass lobby and its sliding doors ────────────────
   const lobbyFront = LOBBY_DOOR_Z;
@@ -846,7 +875,8 @@ export function buildSecurityEstate(materials: MaquetteMaterials, time: TimeUnif
   batch.add("stoneDark", block(13.4, 3.7, 0.3, 0.05), office.x, office.deck, office.z - 6.15);
   batch.add("stoneDark", block(0.3, 3.7, 11.6, 0.05), office.x + 6.85, office.deck, office.z + 0.05);
   const screens: BufferGeometry[] = [];
-  const northKinds = [2, 0, 5, 1, 4];
+  // One feed the office cannot read: the vault's shows only cipher behind a padlock.
+  const northKinds = [2, 0, 5, 6, 4];
   northKinds.forEach((kind, index) => {
     const x = office.x - 4.6 + index * 2.3;
     screens.push(at(screen(2.14, 1.3, kind), x, office.deck + 1.75, office.z - 5.97));
@@ -1011,6 +1041,7 @@ export function buildSecurityEstate(materials: MaquetteMaterials, time: TimeUnif
     homeDoor,
     homeLock,
     homeGlow,
+    vault: homeVault,
     homeGalleryLamps,
     beacon,
     markers,

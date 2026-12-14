@@ -18,7 +18,8 @@ import {
  * Materials of the architecture maquettes, in the site's "Deep water, first
  * light" palette: cast stone with formwork joints, anodised metal, glass that
  * keeps its reflections, practical lights bright enough to bloom, and the
- * shaders for flowing light, light fences, beams, the night sky and screens.
+ * shaders for flowing light, light fences, lattice seals, beams, the night sky
+ * and screens.
  */
 
 export const MAQUETTE_COLORS = {
@@ -35,6 +36,10 @@ export const MAQUETTE_COLORS = {
   warm: "#ffd9a0",
   /** A turned-away request. */
   alert: "#ff7a3d",
+  /** The owner's key, and the seal it alone lifts. */
+  gold: "#ffc861",
+  /** The nodes of that seal, and the data it keeps. */
+  cyan: "#7fe9ff",
 } as const;
 
 export type TimeUniform = IUniform<number>;
@@ -387,6 +392,158 @@ void main() {
   }) as CurtainMaterial;
 }
 
+interface LatticeOptions {
+  /** Colour of the lines. */
+  line: string;
+  /** Colour of the points where lines meet. */
+  node: string;
+  /** Brightness of the lines; above 1 blooms. */
+  intensity: number;
+  /** Half the width of a line, in pixels. */
+  width?: number;
+  /** Radius, in the mesh's own XY plane, over which the lattice closes from its rim to its centre. */
+  radius: number;
+  /** How much the lattice hides what lies behind it, when fully drawn. */
+  veil?: number;
+  /** Brightness of a ring of light at `radius`, which is where the lattice ends. */
+  rim?: number;
+  fog?: number;
+}
+
+export interface LatticeMaterial extends ShaderMaterial {
+  uniforms: {
+    uTime: TimeUniform;
+    uLine: IUniform<Color>;
+    uNode: IUniform<Color>;
+    uIntensity: IUniform<number>;
+    uWidth: IUniform<number>;
+    uRadius: IUniform<number>;
+    uRim: IUniform<number>;
+    uFog: IUniform<number>;
+    /** 0..1 how far the lattice has closed: 0 leaves nothing, 1 the whole of it. */
+    uSeal: IUniform<number>;
+    /** 0..1 how much it hides what is behind it. */
+    uVeil: IUniform<number>;
+    /** Flares for a moment when something is stopped by it. */
+    uFlash: IUniform<number>;
+  };
+}
+
+/**
+ * A seal of light: bright lines along every edge of the mesh, a point at
+ * every corner, a slow shimmer across it and a veil between the lines. For
+ * geometry prepared with `lattice()`. It blends premultiplied, so the lines
+ * add their light while the veil hides what is sealed.
+ */
+export function createLatticeMaterial(time: TimeUniform, options: LatticeOptions): LatticeMaterial {
+  return new ShaderMaterial({
+    vertexShader: /* glsl */ `
+varying vec2 vUv;
+varying vec3 vLocal;
+varying float vDepth;
+void main() {
+  vUv = uv;
+  vLocal = position;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vDepth = -mv.z;
+  gl_Position = projectionMatrix * mv;
+}`,
+    fragmentShader: /* glsl */ `
+uniform float uTime;
+uniform vec3 uLine;
+uniform vec3 uNode;
+uniform float uIntensity;
+uniform float uWidth;
+uniform float uRadius;
+uniform float uRim;
+uniform float uFog;
+uniform float uSeal;
+uniform float uVeil;
+uniform float uFlash;
+varying vec2 vUv;
+varying vec3 vLocal;
+varying float vDepth;
+void main() {
+  // Distance to the nearest edge of this triangle, in pixels.
+  vec3 corner = vec3(vUv, 1.0 - vUv.x - vUv.y);
+  vec3 across = corner / max(fwidth(corner), vec3(1e-5));
+  float nearest = min(min(across.x, across.y), across.z);
+  float line = 1.0 - smoothstep(uWidth - 0.75, uWidth + 0.75, nearest);
+  float halo = 1.0 - smoothstep(uWidth, uWidth * 5.0 + 2.0, nearest);
+  float node = smoothstep(0.82, 0.97, max(corner.x, max(corner.y, corner.z)));
+  // The seal closes from its rim to its centre, and opens the other way.
+  float reach = length(vLocal.xy) / uRadius;
+  float edge = 1.0 - uSeal * 1.25;
+  float drawn = smoothstep(edge, edge + 0.25, reach) * (1.0 - smoothstep(0.985, 1.0, reach));
+  float front = smoothstep(edge + 0.3, edge, reach) * drawn;
+  float ring = smoothstep(0.035, 0.0, abs(reach - 0.965)) * uRim * smoothstep(0.0, 0.2, uSeal);
+  float shimmer = 0.72 + 0.28 * sin(dot(vLocal, vec3(3.1, 4.3, 2.3)) / uRadius * 2.4 - uTime * 1.5);
+  // Where lines meet, the node's own colour takes over from theirs.
+  vec3 light = uLine * (line * shimmer + halo * 0.12 + front * line * 1.6) * (1.0 - node * 0.85)
+    + uNode * node * (1.0 + 0.5 * shimmer);
+  // The far side of a closed lattice shows through more faintly than the near side.
+  light = (light * drawn + uLine * ring) * uIntensity * (1.0 + uFlash * 2.6) * (gl_FrontFacing ? 1.0 : 0.3);
+  float veil = clamp(uVeil + uFlash * 0.35, 0.0, 1.0) * drawn;
+  float fog = exp(-uFog * uFog * vDepth * vDepth);
+  gl_FragColor = vec4((light + uLine * 0.035 * veil) * fog, veil);
+}`,
+    uniforms: {
+      uTime: time,
+      uLine: { value: new Color(options.line) },
+      uNode: { value: new Color(options.node) },
+      uIntensity: { value: options.intensity },
+      uWidth: { value: options.width ?? 0.9 },
+      uRadius: { value: options.radius },
+      uRim: { value: options.rim ?? 0 },
+      uFog: { value: options.fog ?? 0 },
+      uSeal: { value: 1 },
+      uVeil: { value: options.veil ?? 0 },
+      uFlash: { value: 0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    side: DoubleSide,
+    blending: CustomBlending,
+    blendSrc: OneFactor,
+    blendDst: OneMinusSrcAlphaFactor,
+  }) as LatticeMaterial;
+}
+
+export interface GemMaterial extends ShaderMaterial {
+  uniforms: {
+    uCore: IUniform<Color>;
+    uRim: IUniform<Color>;
+    uIntensity: IUniform<number>;
+  };
+}
+
+/**
+ * A cut crystal that glows from within: each facet is brightest where it
+ * faces the eye and takes the rim colour as it turns away. For flat-shaded
+ * geometry, so that the facets read one by one as the crystal turns.
+ */
+export function createGemMaterial(core: string, rim: string, intensity: number): GemMaterial {
+  return new ShaderMaterial({
+    vertexShader: FADE_VERTEX,
+    fragmentShader: /* glsl */ `
+uniform vec3 uCore;
+uniform vec3 uRim;
+uniform float uIntensity;
+varying vec3 vNormalV;
+varying vec3 vViewV;
+void main() {
+  float facing = abs(dot(normalize(vNormalV), normalize(vViewV)));
+  vec3 color = mix(uRim, uCore, pow(facing, 1.4)) * (0.55 + 1.25 * pow(facing, 3.0));
+  gl_FragColor = vec4(color * uIntensity, 1.0);
+}`,
+    uniforms: {
+      uCore: { value: new Color(core) },
+      uRim: { value: new Color(rim) },
+      uIntensity: { value: intensity },
+    },
+  }) as GemMaterial;
+}
+
 export interface ScanMaterial extends ShaderMaterial {
   uniforms: {
     uTime: TimeUniform;
@@ -579,6 +736,8 @@ export interface ScreenMaterial extends ShaderMaterial {
   uniforms: {
     uTime: TimeUniform;
     uColor: IUniform<Color>;
+    /** Colour of a sealed feed. */
+    uSealed: IUniform<Color>;
     uGround: IUniform<Color>;
     uIntensity: IUniform<number>;
   };
@@ -587,7 +746,8 @@ export interface ScreenMaterial extends ShaderMaterial {
 /**
  * A wall of live monitors. Each quad picks its picture from the whole part of
  * its u coordinate (0 bars, 1 trace, 2 camera tiles, 3 sweep, 4 log, 5 site
- * plan); the fraction and v run across the screen.
+ * plan, 6 a sealed feed: cipher behind a padlock); the fraction and v run
+ * across the screen.
  */
 export function createScreenMaterial(time: TimeUniform, intensity = 1.6): ScreenMaterial {
   return new ShaderMaterial({
@@ -595,6 +755,7 @@ export function createScreenMaterial(time: TimeUniform, intensity = 1.6): Screen
     fragmentShader: /* glsl */ `
 uniform float uTime;
 uniform vec3 uColor;
+uniform vec3 uSealed;
 uniform vec3 uGround;
 uniform float uIntensity;
 varying vec2 vUv;
@@ -640,7 +801,7 @@ void main() {
     ink = step(0.25, fract(p.y * 8.0 + t * 0.6)) * step(fract(p.y * 8.0 + t * 0.6), 0.6)
       * step(0.08, p.x) * step(p.x, 0.08 + length1 * 0.84);
     ink *= 0.55 + 0.45 * step(0.8, hash(row + 3.0));
-  } else {
+  } else if (kind < 5.5) {
     ink = 0.16 * (step(0.95, fract(p.x * 6.0)) + step(0.93, fract(p.y * 4.0)));
     for (int i = 0; i < 5; i++) {
       float fi = float(i);
@@ -649,14 +810,26 @@ void main() {
       float ping = fract(t * 0.5 + fi * 0.21);
       ink += smoothstep(0.03, 0.0, d) + smoothstep(0.012, 0.0, abs(d - ping * 0.13)) * (1.0 - ping);
     }
+  } else {
+    // Nothing to read here: blocks of cipher that keep changing, behind a padlock.
+    vec2 cellId = floor(p * vec2(13.0, 8.0));
+    float cipher = step(0.52, hash(cellId.x * 7.0 + cellId.y * 13.0 + floor(t * 1.6 + hash(cellId.y) * 3.0)));
+    vec2 q = (p - vec2(0.5, 0.42)) * vec2(1.6, 1.0);
+    float clear = 1.0 - smoothstep(0.4, 0.47, length(q * vec2(1.0, 0.8)));
+    float body = box(q, vec2(-0.24, -0.3), vec2(0.24, 0.08));
+    float shackle = smoothstep(0.05, 0.03, abs(length(q - vec2(0.0, 0.08)) - 0.15)) * step(0.08, q.y);
+    float keyhole = 1.0 - smoothstep(0.045, 0.06, length(q - vec2(0.0, -0.1)));
+    ink = cipher * 0.2 * (1.0 - clear) + max(body * (1.0 - keyhole), shackle) * 1.2;
   }
   float bezel = box(p, vec2(0.03, 0.045), vec2(0.97, 0.955));
-  vec3 color = (uGround + uColor * ink * uIntensity) * bezel;
+  float sealed = step(5.5, kind);
+  vec3 color = (mix(uGround, uSealed * 0.045, sealed) + mix(uColor, uSealed, sealed) * ink * uIntensity) * bezel;
   gl_FragColor = vec4(color, 1.0);
 }`,
     uniforms: {
       uTime: time,
       uColor: { value: new Color(MAQUETTE_COLORS.moonlight) },
+      uSealed: { value: new Color(MAQUETTE_COLORS.gold) },
       uGround: { value: new Color("#0c3a2a") },
       uIntensity: { value: intensity },
     },

@@ -5,8 +5,8 @@ import { SecurityWalkthrough } from "@/components/site/security-walkthrough";
 /**
  * Architecture, multi-cloud delivery and security on the Abyss ground. Three
  * 3D maquettes carry the explanation: the fullstack-starter pavilion, the
- * cloud campus, and the walk into an apartment estate that stands for the six
- * layers of security. The copy beside each stays short and plain.
+ * cloud campus, and the walk into an apartment estate that stands for the
+ * seven layers of security. The copy beside each stays short and plain.
  */
 export function ArchitectureSection() {
   return (

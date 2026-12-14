@@ -22,13 +22,14 @@ export const DEPLOY_VIEW_MODES = ["rollout", "elastic"] as const;
 
 export type DeployViewMode = (typeof DEPLOY_VIEW_MODES)[number];
 
-/** The six checkpoints of the security walkthrough, in the order a request meets them. */
+/** The seven stops of the security walkthrough, in the order the camera visits them. */
 export const SECURITY_PILLAR_IDS = [
   "https",
   "waf",
   "firewall",
   "access",
   "authorization",
+  "e2e",
   "observability",
 ] as const;
 

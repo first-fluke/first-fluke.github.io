@@ -136,9 +136,9 @@ export const DICTIONARY_KO: Dictionary = {
       },
     },
     security: {
-      heading: "정문부터 내 집 현관까지 지키는 여섯 단계의 보안",
-      lead: "아파트에 들어갈 때처럼, 요청은 여섯 곳을 차례로 통과해야 데이터에 닿습니다.",
-      stageAria: "아파트 단지 진입로부터 내 집 현관, 관리사무실까지 차례로 들어가는 3D 보안 모형",
+      heading: "정문부터 내 집 금고까지 지키는 일곱 단계의 보안",
+      lead: "아파트에 들어갈 때처럼, 요청은 일곱 곳을 차례로 통과해야 데이터에 닿습니다.",
+      stageAria: "아파트 단지 진입로부터 내 집 현관과 집 안 금고, 관리사무실까지 차례로 들어가는 3D 보안 모형",
       listAria: "보안 단계 선택",
       pillars: {
         https: {
@@ -165,6 +165,11 @@ export const DICTIONARY_KO: Dictionary = {
           title: "권한제어",
           place: "엘리베이터 · 내 집 현관",
           detail: "들어온 뒤에도 내 층, 내 집 문만 열립니다. 남의 데이터에는 닿지 못합니다.",
+        },
+        e2e: {
+          title: "E2E 암호화",
+          place: "내 집 안 금고",
+          detail: "집 안에서도 민감한 자료는 본인 열쇠로만 열리는 금고에 둡니다. 서버와 운영자조차 볼 수 없습니다.",
         },
         observability: {
           title: "관제",
