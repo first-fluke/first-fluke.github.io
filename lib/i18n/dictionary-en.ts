@@ -53,10 +53,10 @@ export const DICTIONARY_EN: Dictionary = {
   oma: {
     heading: "Our in-house multi-agent harness,",
     descriptionLead:
-      "Instead of one AI assistant shouldering everything, specialized agents with distinct roles work as a single team — ",
-    descriptionStrong: "designed in-house, by us",
+      "Instead of one AI assistant shouldering everything, we ",
+    descriptionStrong: "designed the environment from the ground up",
     descriptionTail:
-      ". That depth is what keeps the quality of our solutions consistent.",
+      " so each specialist agent can work as a single team. That depth is what keeps the quality of FIRST FLUKE solutions consistent.",
     ctaRepo: "View on GitHub",
     ctaDocs: "Learn more",
     requestLabel: "Request",
