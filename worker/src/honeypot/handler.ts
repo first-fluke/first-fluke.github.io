@@ -9,7 +9,7 @@ import { decoyResponse, type Canaries, type DecoyKind, type DecoyRule } from "./
 import { scheduleDigestRecord } from "./digest";
 import { ledgerAllowed, ledgerPeek, ledgerRecord, type HpCategory } from "./ledger";
 import { handleLadder } from "./ladder";
-import { classifyAlert } from "./policy";
+import { classifyAlert, shouldSendImmediateAlert } from "./policy";
 import { hold, isAllowlisted, readBoundedText, summarizeBody, tarpitMs } from "./shared";
 
 const MAX_BODY = 16_384;
@@ -110,7 +110,7 @@ export async function handleDecoy(
   const blocked = !exempt && presented.length === 0 && (decision ? decision.blocked : cachedUntil > now);
 
   let immediateSent = false;
-  if (route.immediate && (decision ? decision.alert : true)) {
+  if (shouldSendImmediateAlert(route, decision, tag, category, now)) {
     const servedCanary = !blocked && CANARY_KINDS.has(rule.kind) ? canaries.apiKey : undefined;
     const event: AlertEvent = {
       title: decision?.newlyBlocked ? `차단 시작 · ${title}` : title,
@@ -125,7 +125,7 @@ export async function handleDecoy(
     immediateSent = await sendCard(env, ctx, buildSecurityCard(client, event, decision, now), true);
   }
 
-  if (allowed || route.immediate) {
+  if (allowed || immediateSent) {
     scheduleDigestRecord(env, ctx, client, {
       ipTag: tag,
       path: url.pathname,

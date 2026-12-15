@@ -11,7 +11,7 @@ import { credentialText, findCanaries, type FoundCanary } from "./canary";
 import { ipTag, sha256Hex } from "./crypto";
 import { scheduleDigestRecord } from "./digest";
 import { ledgerAllowed, ledgerPeek, ledgerRecord, payloadSeen } from "./ledger";
-import { classifyAlert } from "./policy";
+import { classifyAlert, shouldSendImmediateAlert } from "./policy";
 import { hold, isAllowlisted, maskValue, tarpitMax } from "./shared";
 
 // Scanner markers seen against dahaejo on 2026-12-13 (qa-probe-*, qm90210 …).
@@ -182,7 +182,7 @@ export async function fakeAccept(
   }
 
   let immediateSent = false;
-  if (route.immediate && (decision ? decision.alert : true)) {
+  if (shouldSendImmediateAlert(route, decision, screen.tag, category, now)) {
     const originIp = canary ? ((await ledgerPeek(env, canary.originTag))?.ip ?? null) : null;
     const title = canary ? "카나리 재사용 (문의 폼)" : "가짜 접수 · dahaejo 미전달";
     const card = buildSecurityCard(client, {
@@ -198,7 +198,7 @@ export async function fakeAccept(
     immediateSent = await sendCard(env, ctx, card, true);
   }
 
-  if (allowed || route.immediate) {
+  if (allowed || immediateSent) {
     scheduleDigestRecord(env, ctx, client, {
       ipTag: screen.tag,
       path: "POST / (문의 폼)",

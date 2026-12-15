@@ -4,6 +4,7 @@
  * inquiries are untouched. Durable Objects run in memory (test/support.ts).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { resetImmediateCooldowns } from "../src/honeypot/policy";
 import worker from "../src/index";
 import { collectingCtx, memoryLimits, solve } from "./support";
 
@@ -20,6 +21,7 @@ let siteverifyCalls: number;
 let originHits: string[];
 
 beforeEach(() => {
+  resetImmediateCooldowns();
   cards = [];
   ingested = [];
   siteverifyCalls = 0;
@@ -658,5 +660,29 @@ describe("mass-scan surge and 09:00 KST daily digest", () => {
     );
     expect(cards).toHaveLength(1);
     expect(cards[0].content).toContain("보안 일일 요약 (2026-12-14 KST)");
+  });
+
+  it("preserves 15s immediate-alert throttling even when the per-IP burst limiter denies ledger writes", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(DAY1_1400_KST);
+    const burst = vi.fn(async () => ({ success: true }));
+    const { env, ctx, flush } = setup({ RATE_LIMIT_BURST: { limit: burst } });
+
+    const leaked = await (await worker.fetch(get("https://firstfluke.com/.env", "203.0.113.99"), env, ctx)).text();
+    const key = /FF_API_KEY=(\S+)/.exec(leaked)![1];
+    await flush();
+
+    // Now burst limiter denies all ledger writes; replaying the fake key 10 times within 15s must still alert once.
+    burst.mockResolvedValue({ success: false });
+    for (let i = 0; i < 10; i++) {
+      vi.setSystemTime(DAY1_1400_KST + 1_000 + i * 500);
+      await worker.fetch(
+        get("https://firstfluke.com/api/v1/users", "192.0.2.99", { "X-API-Key": key }),
+        env,
+        ctx,
+      );
+    }
+    await flush();
+    expect(cards).toHaveLength(1);
   });
 });

@@ -4,10 +4,44 @@
 // operator-actionable events fire an immediate Discord card.
 
 import type { FoundCanary } from "./canary";
-import type { HpCategory } from "./ledger";
+import { IMMEDIATE_COOLDOWN_MS, type HpCategory, type HpDecision } from "./ledger";
 
 export const DEFAULT_SURGE_UNIQUE_IPS = 50;
 export const DEFAULT_SURGE_WINDOW_SECONDS = 600;
+const MAX_FALLBACK_COOLDOWNS = 1_000;
+
+// Per-isolate immediate-alert cooldown map used when the Durable Object ledger
+// was skipped (burst rate-limit denial) or failed transiently, so a flooding IP
+// replaying a fake key cannot bypass the 15-second cooldown.
+const immediateCooldowns = new Map<string, number>();
+
+export function resetImmediateCooldowns(): void {
+  immediateCooldowns.clear();
+}
+
+function recordImmediateCooldown(ipTag: string, category: HpCategory, now: number): void {
+  if (immediateCooldowns.size >= MAX_FALLBACK_COOLDOWNS) immediateCooldowns.clear();
+  immediateCooldowns.set(`${ipTag}:${category}`, now);
+}
+
+export function shouldSendImmediateAlert(
+  route: AlertRoute,
+  decision: HpDecision | null,
+  ipTag: string,
+  category: HpCategory,
+  now = Date.now(),
+): boolean {
+  if (!route.immediate) return false;
+  if (decision !== null) {
+    if (decision.alert) recordImmediateCooldown(ipTag, category, now);
+    return decision.alert;
+  }
+  const key = `${ipTag}:${category}`;
+  const last = immediateCooldowns.get(key) ?? -Infinity;
+  if (now - last < IMMEDIATE_COOLDOWN_MS) return false;
+  recordImmediateCooldown(ipTag, category, now);
+  return true;
+}
 
 export type SensitiveAction = "signup" | "payment";
 

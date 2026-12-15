@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { IMMEDIATE_COOLDOWN_MS } from "../src/honeypot/ledger";
 import {
   classifyAlert,
   DEFAULT_SURGE_UNIQUE_IPS,
   DEFAULT_SURGE_WINDOW_SECONDS,
+  resetImmediateCooldowns,
+  shouldSendImmediateAlert,
   surgeConfig,
 } from "../src/honeypot/policy";
 
@@ -116,5 +119,21 @@ describe("surgeConfig", () => {
     expect(
       surgeConfig({ HONEYPOT_SURGE_UNIQUE_IPS: "abc", HONEYPOT_SURGE_WINDOW_SECONDS: "99999" }),
     ).toEqual({ uniqueIps: 50, windowMs: 600_000 });
+  });
+});
+
+describe("shouldSendImmediateAlert fallback throttling", () => {
+  afterEach(() => resetImmediateCooldowns());
+
+  it("enforces the 15s cooldown when decision is null (burst-denied or ledger failure)", () => {
+    const route = { immediate: true, reason: "fake_key_reuse" as const };
+    const t0 = 1_700_000_000_000;
+    expect(shouldSendImmediateAlert(route, null, "tag_1", "canary_reuse", t0)).toBe(true);
+    for (let i = 1; i < 10; i++) {
+      expect(shouldSendImmediateAlert(route, null, "tag_1", "canary_reuse", t0 + i * 1_000)).toBe(false);
+    }
+    expect(
+      shouldSendImmediateAlert(route, null, "tag_1", "canary_reuse", t0 + IMMEDIATE_COOLDOWN_MS),
+    ).toBe(true);
   });
 });
