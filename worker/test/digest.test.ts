@@ -7,6 +7,7 @@ import {
   geoKey,
   kstDay,
   kstParts,
+  MAX_SEEN_TAGS,
   markDailyDigestSent,
   previousKstDay,
   pruneDigest,
@@ -127,6 +128,45 @@ describe("daily digest aggregation and claim lifecycle", () => {
     expect(data.has("digest:days")).toBe(false);
     expect(data.has("digest:surge")).toBe(false);
   });
+
+  it("caps unique IP count as a truthful lower bound instead of inflating on repeat overflow hits", async () => {
+    const { storage, data } = memoryStorage();
+    // Seed a full seenTags bucket at MAX_SEEN_TAGS without looping 2,000 transactions.
+    const fullTags = Array.from({ length: MAX_SEEN_TAGS }, (_, i) => i.toString(16).padStart(8, "0"));
+    data.set("digest:days", {
+      "2026-12-14": {
+        day: "2026-12-14",
+        totalEvents: MAX_SEEN_TAGS,
+        exemptEvents: 0,
+        blockedEvents: 0,
+        immediateAlerts: 0,
+        immediateByReason: {},
+        categories: { decoy: MAX_SEEN_TAGS },
+        ipCounts: {},
+        seenTags: fullTags,
+        uniqueIpsCapped: false,
+        geoCounts: {},
+        pathCounts: {},
+      },
+    });
+
+    // 25 repeat hits from one overflow IP must NOT add 25 to uniqueIps.
+    for (let i = 0; i < 25; i++) {
+      await recordDigestEvent(
+        storage,
+        ev({ ip: "198.51.100.250", ipTag: "ffffffff00000001", surgeThreshold: 0 }),
+        DAY1_NOON_KST + i,
+      );
+    }
+
+    const claim = await claimDailyDigest(storage, "2026-12-14", DAY2_0900_KST);
+    expect(claim.summary.totalEvents).toBe(MAX_SEEN_TAGS + 25);
+    expect(claim.summary.uniqueIps).toBe(MAX_SEEN_TAGS);
+    expect(claim.summary.uniqueIpsCapped).toBe(true);
+
+    const card = buildDailyDigestCard(claim.summary, DAY2_0900_KST);
+    expect(card.content).toContain(`IP ${MAX_SEEN_TAGS}+개`);
+  });
 });
 
 describe("mass-scan surge detector", () => {
@@ -205,6 +245,7 @@ describe("daily digest and surge Discord cards", () => {
         day: "2026-12-14",
         totalEvents: 0,
         uniqueIps: 0,
+        uniqueIpsCapped: false,
         exemptEvents: 0,
         blockedEvents: 0,
         immediateAlerts: 0,
@@ -231,6 +272,7 @@ describe("daily digest and surge Discord cards", () => {
         day: "2026-12-14",
         totalEvents: 12,
         uniqueIps: 5,
+        uniqueIpsCapped: false,
         exemptEvents: 0,
         blockedEvents: 8,
         immediateAlerts: 2,

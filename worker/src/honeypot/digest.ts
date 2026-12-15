@@ -16,7 +16,7 @@ export const DAILY_DIGEST_CRON = "0 0 * * *"; // 09:00 KST (UTC+9)
 const DIGEST_RETRY_WINDOW_MINUTES = 30; // 09:00–09:30 KST catch-up via */5 cron
 
 const MAX_IP_ENTRIES = 500;
-const MAX_SEEN_TAGS = 2_000;
+export const MAX_SEEN_TAGS = 2_000;
 const MAX_GEO_ENTRIES = 200;
 const MAX_PATH_ENTRIES = 200;
 const MAX_SURGE_TRACKED = 500;
@@ -39,7 +39,7 @@ export interface DailyBucket {
   categories: Record<string, number>;
   ipCounts: Record<string, number>;
   seenTags: string[];
-  overflowUniqueIps: number;
+  uniqueIpsCapped?: boolean;
   geoCounts: Record<string, number>;
   pathCounts: Record<string, number>;
   claimingUntil?: number;
@@ -87,6 +87,7 @@ export interface DailyDigestSummary {
   day: string;
   totalEvents: number;
   uniqueIps: number;
+  uniqueIpsCapped: boolean;
   exemptEvents: number;
   blockedEvents: number;
   immediateAlerts: number;
@@ -152,7 +153,7 @@ function emptyBucket(day: string): DailyBucket {
     categories: {},
     ipCounts: {},
     seenTags: [],
-    overflowUniqueIps: 0,
+    uniqueIpsCapped: false,
     geoCounts: {},
     pathCounts: {},
   };
@@ -195,7 +196,8 @@ export function summarizeBucket(day: string, bucket: DailyBucket | undefined): D
   return {
     day,
     totalEvents: b.totalEvents,
-    uniqueIps: b.seenTags.length + b.overflowUniqueIps,
+    uniqueIps: b.seenTags.length,
+    uniqueIpsCapped: Boolean(b.uniqueIpsCapped),
     exemptEvents: b.exemptEvents,
     blockedEvents: b.blockedEvents,
     immediateAlerts: b.immediateAlerts,
@@ -236,7 +238,7 @@ export async function recordDigestEvent(
     const shortTag = ev.ipTag.slice(0, 8);
     if (shortTag && !bucket.seenTags.includes(shortTag)) {
       if (bucket.seenTags.length < MAX_SEEN_TAGS) bucket.seenTags.push(shortTag);
-      else bucket.overflowUniqueIps += 1;
+      else bucket.uniqueIpsCapped = true;
     }
 
     incrementBounded(bucket.ipCounts, ev.ip.slice(0, 64), MAX_IP_ENTRIES);
