@@ -9,7 +9,9 @@ import { verifyTurnstile, type TurnstileResult } from "../turnstile";
 import { buildSecurityCard, clientContext, sendCard } from "./alerts";
 import { credentialText, findCanaries, type FoundCanary } from "./canary";
 import { ipTag, sha256Hex } from "./crypto";
+import { scheduleDigestRecord } from "./digest";
 import { ledgerAllowed, ledgerPeek, ledgerRecord, payloadSeen } from "./ledger";
+import { classifyAlert } from "./policy";
 import { hold, isAllowlisted, maskValue, tarpitMax } from "./shared";
 
 // Scanner markers seen against dahaejo on 2026-12-13 (qa-probe-*, qm90210 …).
@@ -155,15 +157,22 @@ export async function fakeAccept(
   const now = Date.now();
   const client = clientContext(request, url);
   const canary = screen.canaries[0];
+  const category = canary ? "canary_reuse" : "fake_submit";
+  const route = classifyAlert({
+    category,
+    canaries: screen.canaries,
+    currentIpTag: screen.tag,
+  });
   const points = screen.reasons.reduce((n, r) => n + (POINTS[r] ?? 20), 0);
-  const decision = (await ledgerAllowed(env, screen.tag))
+  const allowed = await ledgerAllowed(env, screen.tag);
+  const decision = allowed
     ? await ledgerRecord(env, screen.tag, {
         ip: client.ip,
-        category: canary ? "canary_reuse" : "fake_submit",
+        category,
         points,
         path: `${request.method} ${client.path}`,
         ua: client.ua,
-        immediate: Boolean(canary),
+        immediate: route.immediate,
         exempt: screen.exempt,
       })
     : null;
@@ -172,12 +181,13 @@ export async function fakeAccept(
     ctx.waitUntil(payloadSeen(env, screen.payloadHash, true));
   }
 
-  if (decision?.alert) {
+  let immediateSent = false;
+  if (route.immediate && (decision ? decision.alert : true)) {
     const originIp = canary ? ((await ledgerPeek(env, canary.originTag))?.ip ?? null) : null;
     const title = canary ? "카나리 재사용 (문의 폼)" : "가짜 접수 · dahaejo 미전달";
     const card = buildSecurityCard(client, {
-      title: decision.newlyBlocked ? `차단 시작 · ${title}` : title,
-      severity: decision.newlyBlocked ? "block" : canary ? "canary" : "warn",
+      title: decision?.newlyBlocked ? `차단 시작 · ${title}` : title,
+      severity: decision?.newlyBlocked ? "block" : canary ? "canary" : "warn",
       reasons: screen.reasons,
       inputs: contactInputs(raw, screen),
       canary: canary?.token,
@@ -185,7 +195,21 @@ export async function fakeAccept(
       exempt: screen.exempt,
       requestId,
     }, decision, now);
-    await sendCard(env, ctx, card, Boolean(canary) || decision.newlyBlocked);
+    immediateSent = await sendCard(env, ctx, card, true);
+  }
+
+  if (allowed || route.immediate) {
+    scheduleDigestRecord(env, ctx, client, {
+      ipTag: screen.tag,
+      path: "POST / (문의 폼)",
+      category,
+      blocked: !screen.exempt,
+      exempt: screen.exempt,
+      immediateSent,
+      immediateReason: immediateSent ? route.reason : null,
+      requestId,
+      now,
+    });
   }
 
   console.info("[honeypot] fake accept", {
@@ -193,6 +217,7 @@ export async function fakeAccept(
     reasons: screen.reasons,
     ipTag: screen.tag,
     score: decision?.score ?? null,
+    alertRoute: route.immediate ? route.reason : "digest",
     country: client.country || null,
     asn: client.asn || null,
   });

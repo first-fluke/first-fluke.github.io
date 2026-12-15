@@ -5,6 +5,14 @@
 // The record keeps the raw IP because the #security-alerts card needs it for
 // canary origin lookups; it is deleted 7 days after the last event.
 
+import {
+  claimDailyDigest,
+  markDailyDigestSent,
+  pruneDigest,
+  recordDigestEvent,
+  releaseDailyDigest,
+  type DigestEvent,
+} from "./digest";
 import { applyEffort, effortLive, type EffortDelta, type EffortResult, type EffortStats } from "./effort";
 
 const minute = 60_000;
@@ -249,6 +257,7 @@ export async function pruneLedger(storage: LedgerStorage, now = Date.now()): Pro
       else await txn.put("payloads", Object.fromEntries(fresh));
     }
   });
+  await pruneDigest(storage, now);
 }
 
 // ─── Durable Object side: request router ──────────────────────────────────────
@@ -270,6 +279,23 @@ export async function handleLedgerRequest(
   }
   if (pathname === "/hp/payload" && typeof body.hash === "string") {
     return Response.json({ seen: await checkPayload(storage, body.hash, body.flag === true) });
+  }
+  if (pathname === "/hp/digest/record") {
+    return Response.json(await recordDigestEvent(storage, body as unknown as DigestEvent));
+  }
+  if (pathname === "/hp/digest/claim" && typeof body.day === "string") {
+    const now = typeof body.now === "number" ? body.now : Date.now();
+    return Response.json(await claimDailyDigest(storage, body.day, now));
+  }
+  if (pathname === "/hp/digest/mark-sent" && typeof body.day === "string") {
+    const now = typeof body.now === "number" ? body.now : Date.now();
+    await markDailyDigestSent(storage, body.day, now);
+    return Response.json({ ok: true });
+  }
+  if (pathname === "/hp/digest/release" && typeof body.day === "string") {
+    const now = typeof body.now === "number" ? body.now : Date.now();
+    await releaseDailyDigest(storage, body.day, now);
+    return Response.json({ ok: true });
   }
   return new Response(null, { status: 404 });
 }

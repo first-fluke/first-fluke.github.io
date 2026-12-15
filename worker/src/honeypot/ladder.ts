@@ -11,9 +11,11 @@ import { buildSecurityCard, clientContext, sendCard, type AlertEvent, type Clien
 import { mintCanary } from "./canary";
 import { ipTag } from "./crypto";
 import type { DecoyRule } from "./decoys";
+import { scheduleDigestRecord } from "./digest";
 import { blendRate, type EffortDelta, type EffortResult } from "./effort";
 import { headerFingerprint } from "./fingerprint";
 import { ledgerAllowed, ledgerEffort, ledgerPeek, ledgerRecord, type HpCategory, type HpDecision } from "./ledger";
+import { classifyAlert } from "./policy";
 import {
   challengeBody, duration, effortLine, formatRate, jobOrigin, jobPath, jsonResponse, ladderPage, mintJob,
   mintToken, observedRate, parseJobPath, pickDifficulty, POW_PARAM, powConfig, processingBody, PROGRESS_LEAF,
@@ -281,6 +283,19 @@ async function earlyPoll(L: Ctx, claims: Claims): Promise<Response> {
   const decision = L.allowed
     ? await ledgerRecord(L.env, L.tag, event(L, "decoy", 0, { phase: "poll", top: L.top }))
     : null;
+  if (L.allowed) {
+    scheduleDigestRecord(L.env, L.ctx, L.client, {
+      ipTag: L.tag,
+      path: L.rule.prefix,
+      category: "decoy",
+      blocked: decision?.blocked ?? false,
+      exempt: L.exempt,
+      immediateSent: false,
+      immediateReason: null,
+      requestId: L.requestId,
+      now: L.now,
+    });
+  }
   const pollUrl = `${L.url.pathname}${L.url.search}`;
   console.info("security.honeypot.pow", {
     event: "poll_early", requestId: L.requestId, kind: L.rule.kind, ipTag: L.tag, hfp: L.hfp, chain: claims.j,
@@ -334,22 +349,43 @@ async function report(
   });
 
   const d = f.acc.decision;
-  if (!d?.alert) return;
-  const lines = [
-    ...f.lines,
-    ...(ip ? [effortLine("IP 누적", ip)] : []),
-    ...(hfp ? [effortLine(`HFP ${L.hfp} 누적`, hfp)] : []),
-    effortLine(`체인 ${f.job.slice(0, 16)}… 누적`, f.totals),
-    `해시율: IP ${formatRate(f.acc.decision?.effort?.hps ?? 0)} · HFP ${formatRate(f.acc.hfp?.hps ?? 0)} (${hfpClass(L, f.acc)}) · 체인 ${formatRate(f.chainHps ?? 0)}`,
-  ];
-  const ev: AlertEvent = {
-    title: d.newlyBlocked ? `차단 시작 · ${f.title}` : f.title,
-    severity: d.newlyBlocked ? "block" : f.critical ? "warn" : "info",
-    reasons: f.reasons,
-    powLines: lines,
-    telemetry: f.telemetry,
-    exempt: L.exempt,
-    requestId: L.requestId,
-  };
-  await sendCard(L.env, L.ctx, buildSecurityCard(L.client, ev, d, L.now), Boolean(f.critical) || d.newlyBlocked);
+  const category: HpCategory = f.critical ? "pow" : "decoy";
+  const route = classifyAlert({
+    category,
+    currentIpTag: L.tag,
+    powSolved: Boolean(f.critical),
+  });
+  let immediateSent = false;
+  if (route.immediate && (d ? d.alert : true)) {
+    const lines = [
+      ...f.lines,
+      ...(ip ? [effortLine("IP 누적", ip)] : []),
+      ...(hfp ? [effortLine(`HFP ${L.hfp} 누적`, hfp)] : []),
+      effortLine(`체인 ${f.job.slice(0, 16)}… 누적`, f.totals),
+      `해시율: IP ${formatRate(f.acc.decision?.effort?.hps ?? 0)} · HFP ${formatRate(f.acc.hfp?.hps ?? 0)} (${hfpClass(L, f.acc)}) · 체인 ${formatRate(f.chainHps ?? 0)}`,
+    ];
+    const ev: AlertEvent = {
+      title: d?.newlyBlocked ? `차단 시작 · ${f.title}` : f.title,
+      severity: d?.newlyBlocked ? "block" : "warn",
+      reasons: f.reasons,
+      powLines: lines,
+      telemetry: f.telemetry,
+      exempt: L.exempt,
+      requestId: L.requestId,
+    };
+    immediateSent = await sendCard(L.env, L.ctx, buildSecurityCard(L.client, ev, d, L.now), true);
+  }
+  if (L.allowed || route.immediate) {
+    scheduleDigestRecord(L.env, L.ctx, L.client, {
+      ipTag: L.tag,
+      path: L.rule.prefix,
+      category,
+      blocked: d?.blocked ?? false,
+      exempt: L.exempt,
+      immediateSent,
+      immediateReason: immediateSent ? route.reason : null,
+      requestId: L.requestId,
+      now: L.now,
+    });
+  }
 }

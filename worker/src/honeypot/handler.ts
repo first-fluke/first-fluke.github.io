@@ -6,8 +6,10 @@ import { buildSecurityCard, clientContext, sendCard, type AlertEvent } from "./a
 import { credentialText, findCanaries, mintCanary } from "./canary";
 import { ipTag } from "./crypto";
 import { decoyResponse, type Canaries, type DecoyKind, type DecoyRule } from "./decoys";
+import { scheduleDigestRecord } from "./digest";
 import { ledgerAllowed, ledgerPeek, ledgerRecord, type HpCategory } from "./ledger";
 import { handleLadder } from "./ladder";
+import { classifyAlert } from "./policy";
 import { hold, isAllowlisted, readBoundedText, summarizeBody, tarpitMs } from "./shared";
 
 const MAX_BODY = 16_384;
@@ -54,7 +56,6 @@ export async function handleDecoy(
   const reasons = [`decoy:${rule.kind}`];
   let category: HpCategory = "decoy";
   let points = rule.points;
-  let immediate = false;
   let title = `미끼 적중 ${url.pathname}`;
   let severity: AlertEvent["severity"] = "info";
 
@@ -62,7 +63,6 @@ export async function handleDecoy(
   if (credentialAttempt) {
     category = "credential";
     points += 15;
-    immediate = true;
     reasons.push("credential_attempt");
     title = `자격증명 시도 ${url.pathname}`;
     severity = "warn";
@@ -72,12 +72,17 @@ export async function handleDecoy(
   if (presented.length) {
     category = "canary_reuse";
     points = 100;
-    immediate = true;
     reasons.push("canary_reuse");
     title = `카나리 재사용 ${url.pathname}`;
     severity = "canary";
     originIp = (await ledgerPeek(env, presented[0].originTag))?.ip ?? null;
   }
+
+  const route = classifyAlert({
+    category,
+    canaries: presented,
+    currentIpTag: tag,
+  });
 
   const canaries: Canaries = {
     apiKey: await mintCanary(env, "ffk_live", tag),
@@ -86,14 +91,15 @@ export async function handleDecoy(
     jwtSecret: await mintCanary(env, "cn", tag),
   };
 
-  const decision = (await ledgerAllowed(env, tag))
+  const allowed = await ledgerAllowed(env, tag);
+  const decision = allowed
     ? await ledgerRecord(env, tag, {
         ip: client.ip,
         category,
         points,
         path: `${request.method} ${client.path}`,
         ua: client.ua,
-        immediate,
+        immediate: route.immediate,
         exempt,
       })
     : null;
@@ -103,11 +109,12 @@ export async function handleDecoy(
   // when blocked: the attacker using a stolen key is the intel we want.
   const blocked = !exempt && presented.length === 0 && (decision ? decision.blocked : cachedUntil > now);
 
-  if (decision?.alert) {
+  let immediateSent = false;
+  if (route.immediate && (decision ? decision.alert : true)) {
     const servedCanary = !blocked && CANARY_KINDS.has(rule.kind) ? canaries.apiKey : undefined;
     const event: AlertEvent = {
-      title: decision.newlyBlocked ? `차단 시작 · ${title}` : title,
-      severity: decision.newlyBlocked ? "block" : severity,
+      title: decision?.newlyBlocked ? `차단 시작 · ${title}` : title,
+      severity: decision?.newlyBlocked ? "block" : severity,
       reasons,
       inputs: hasBody ? summarizeBody(body, request.headers.get("content-type") ?? "") : undefined,
       canary: presented[0]?.token ?? servedCanary,
@@ -115,7 +122,21 @@ export async function handleDecoy(
       exempt,
       requestId,
     };
-    await sendCard(env, ctx, buildSecurityCard(client, event, decision, now), immediate || decision.newlyBlocked);
+    immediateSent = await sendCard(env, ctx, buildSecurityCard(client, event, decision, now), true);
+  }
+
+  if (allowed || route.immediate) {
+    scheduleDigestRecord(env, ctx, client, {
+      ipTag: tag,
+      path: url.pathname,
+      category,
+      blocked,
+      exempt,
+      immediateSent,
+      immediateReason: immediateSent ? route.reason : null,
+      requestId,
+      now,
+    });
   }
 
   console.info("[honeypot] decoy", {
@@ -125,6 +146,7 @@ export async function handleDecoy(
     ipTag: tag,
     score: decision?.score ?? null,
     blocked,
+    alertRoute: route.immediate ? route.reason : "digest",
     country: client.country || null,
     asn: client.asn || null,
   });
