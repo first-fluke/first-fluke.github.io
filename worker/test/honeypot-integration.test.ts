@@ -722,4 +722,35 @@ describe("mass-scan surge and 09:00 KST daily digest", () => {
     await flush();
     expect(cards).toHaveLength(1);
   });
+
+  it("does not count a failed immediate webhook delivery (503) in daily immediateAlerts", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(DAY1_1400_KST);
+    const { env, ctx, flush } = setup();
+
+    const leaked = await (await worker.fetch(get("https://firstfluke.com/.env", "203.0.113.210"), env, ctx)).text();
+    const key = /FF_API_KEY=(\S+)/.exec(leaked)![1];
+    await flush();
+
+    // Fake-key reuse triggers immediate postCard, which fails with 503.
+    vi.mocked(globalThis.fetch).mockImplementationOnce(async () => new Response("unavailable", { status: 503 }));
+    await worker.fetch(
+      get("https://firstfluke.com/api/v1/users", "198.51.100.210", { "X-API-Key": key }),
+      env,
+      ctx,
+    );
+    await flush();
+    expect(cards).toHaveLength(0);
+
+    // Next morning 09:00 KST digest counts 2 scanner events, 0 immediateAlerts.
+    vi.setSystemTime(DAY2_0900_KST);
+    await worker.scheduled(
+      { cron: "0 0 * * *", scheduledTime: DAY2_0900_KST } as ScheduledController,
+      env,
+      ctx,
+    );
+    expect(cards).toHaveLength(1);
+    expect(cards[0].content).toContain("어제 스캐너 2건 · IP 2개");
+    expect(cards[0].content).toContain("바로 알림 0건");
+  });
 });

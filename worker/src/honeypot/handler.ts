@@ -2,7 +2,7 @@
 // per-IP score with tarpit and temporary block, and #security-alerts cards.
 
 import type { Env } from "../env";
-import { buildSecurityCard, clientContext, sendCard, type AlertEvent } from "./alerts";
+import { buildSecurityCard, clientContext, type AlertEvent } from "./alerts";
 import { credentialText, findCanaries, mintCanary } from "./canary";
 import { ipTag } from "./crypto";
 import { decoyResponse, type Canaries, type DecoyKind, type DecoyRule } from "./decoys";
@@ -109,7 +109,7 @@ export async function handleDecoy(
   // when blocked: the attacker using a stolen key is the intel we want.
   const blocked = !exempt && presented.length === 0 && (decision ? decision.blocked : cachedUntil > now);
 
-  let immediateSent = false;
+  let immediateCard: Record<string, unknown> | undefined;
   if (shouldSendImmediateAlert(route, decision, tag, category, now)) {
     const servedCanary = !blocked && CANARY_KINDS.has(rule.kind) ? canaries.apiKey : undefined;
     const event: AlertEvent = {
@@ -122,22 +122,21 @@ export async function handleDecoy(
       exempt,
       requestId,
     };
-    immediateSent = await sendCard(env, ctx, buildSecurityCard(client, event, decision, now), true);
+    immediateCard = buildSecurityCard(client, event, decision, now);
   }
 
-  if (allowed || immediateSent) {
-    scheduleDigestRecord(env, ctx, client, {
-      ipTag: tag,
-      path: url.pathname,
-      category,
-      blocked,
-      exempt,
-      immediateSent,
-      immediateReason: immediateSent ? route.reason : null,
-      requestId,
-      now,
-    });
-  }
+  scheduleDigestRecord(env, ctx, client, {
+    ipTag: tag,
+    path: url.pathname,
+    category,
+    blocked,
+    exempt,
+    recordDigest: allowed,
+    immediateCard,
+    immediateReason: route.reason,
+    requestId,
+    now,
+  });
 
   console.info("[honeypot] decoy", {
     requestId,

@@ -6,7 +6,7 @@
 import type { Env } from "../env";
 import { allowedContactEmail } from "../../../lib/contact/policy";
 import { verifyTurnstile, type TurnstileResult } from "../turnstile";
-import { buildSecurityCard, clientContext, sendCard } from "./alerts";
+import { buildSecurityCard, clientContext } from "./alerts";
 import { credentialText, findCanaries, type FoundCanary } from "./canary";
 import { ipTag, sha256Hex } from "./crypto";
 import { scheduleDigestRecord } from "./digest";
@@ -181,11 +181,11 @@ export async function fakeAccept(
     ctx.waitUntil(payloadSeen(env, screen.payloadHash, true));
   }
 
-  let immediateSent = false;
+  let immediateCard: Record<string, unknown> | undefined;
   if (shouldSendImmediateAlert(route, decision, screen.tag, category, now)) {
     const originIp = canary ? ((await ledgerPeek(env, canary.originTag))?.ip ?? null) : null;
     const title = canary ? "카나리 재사용 (문의 폼)" : "가짜 접수 · dahaejo 미전달";
-    const card = buildSecurityCard(client, {
+    immediateCard = buildSecurityCard(client, {
       title: decision?.newlyBlocked ? `차단 시작 · ${title}` : title,
       severity: decision?.newlyBlocked ? "block" : canary ? "canary" : "warn",
       reasons: screen.reasons,
@@ -195,22 +195,20 @@ export async function fakeAccept(
       exempt: screen.exempt,
       requestId,
     }, decision, now);
-    immediateSent = await sendCard(env, ctx, card, true);
   }
 
-  if (allowed || immediateSent) {
-    scheduleDigestRecord(env, ctx, client, {
-      ipTag: screen.tag,
-      path: "POST / (문의 폼)",
-      category,
-      blocked: !screen.exempt,
-      exempt: screen.exempt,
-      immediateSent,
-      immediateReason: immediateSent ? route.reason : null,
-      requestId,
-      now,
-    });
-  }
+  scheduleDigestRecord(env, ctx, client, {
+    ipTag: screen.tag,
+    path: "POST / (문의 폼)",
+    category,
+    blocked: !screen.exempt,
+    exempt: screen.exempt,
+    recordDigest: allowed,
+    immediateCard,
+    immediateReason: route.reason,
+    requestId,
+    now,
+  });
 
   console.info("[honeypot] fake accept", {
     requestId,

@@ -589,28 +589,35 @@ export function scheduleDigestRecord(
     category: HpCategory;
     blocked: boolean;
     exempt: boolean;
-    immediateSent: boolean;
+    recordDigest: boolean;
+    immediateCard?: Record<string, unknown>;
     immediateReason: ImmediateReason | null;
     requestId: string;
     now: number;
   },
 ): void {
+  if (!opts.recordDigest && !opts.immediateCard) return;
   const surge = surgeConfig(env);
   ctx.waitUntil(
-    digestRecord(env, {
-      ip: client.ip,
-      ipTag: opts.ipTag,
-      country: client.country,
-      asn: client.asn,
-      path: opts.path,
-      category: opts.category,
-      blocked: opts.blocked,
-      exempt: opts.exempt,
-      immediateSent: opts.immediateSent,
-      immediateReason: opts.immediateReason,
-      surgeThreshold: surge.uniqueIps,
-      surgeWindowMs: surge.windowMs,
-    }).then(async (res) => {
+    (async () => {
+      const immediateSent = opts.immediateCard
+        ? await postCard(env, opts.immediateCard)
+        : false;
+      if (!opts.recordDigest && !immediateSent) return;
+      const res = await digestRecord(env, {
+        ip: client.ip,
+        ipTag: opts.ipTag,
+        country: client.country,
+        asn: client.asn,
+        path: opts.path,
+        category: opts.category,
+        blocked: opts.blocked,
+        exempt: opts.exempt,
+        immediateSent,
+        immediateReason: immediateSent ? opts.immediateReason : null,
+        surgeThreshold: surge.uniqueIps,
+        surgeWindowMs: surge.windowMs,
+      });
       if (!res?.surgeStarted) return;
       console.warn("[honeypot] mass scan surge started", {
         requestId: opts.requestId,
@@ -624,6 +631,6 @@ export function scheduleDigestRecord(
       } else {
         await digestMarkSurgeFailed(env, opts.now);
       }
-    }),
+    })(),
   );
 }

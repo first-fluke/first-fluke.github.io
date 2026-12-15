@@ -7,7 +7,7 @@
 // Nothing waits on our side: the attacker's CPU and its own sleep do.
 
 import type { Env } from "../env";
-import { buildSecurityCard, clientContext, sendCard, type AlertEvent, type ClientContext } from "./alerts";
+import { buildSecurityCard, clientContext, type AlertEvent, type ClientContext } from "./alerts";
 import { mintCanary } from "./canary";
 import { ipTag } from "./crypto";
 import type { DecoyRule } from "./decoys";
@@ -290,7 +290,7 @@ async function earlyPoll(L: Ctx, claims: Claims): Promise<Response> {
       category: "decoy",
       blocked: decision?.blocked ?? false,
       exempt: L.exempt,
-      immediateSent: false,
+      recordDigest: true,
       immediateReason: null,
       requestId: L.requestId,
       now: L.now,
@@ -355,7 +355,7 @@ async function report(
     currentIpTag: L.tag,
     powSolved: Boolean(f.critical),
   });
-  let immediateSent = false;
+  let immediateCard: Record<string, unknown> | undefined;
   if (shouldSendImmediateAlert(route, d, L.tag, category, L.now)) {
     const lines = [
       ...f.lines,
@@ -373,19 +373,18 @@ async function report(
       exempt: L.exempt,
       requestId: L.requestId,
     };
-    immediateSent = await sendCard(L.env, L.ctx, buildSecurityCard(L.client, ev, d, L.now), true);
+    immediateCard = buildSecurityCard(L.client, ev, d, L.now);
   }
-  if (L.allowed || immediateSent) {
-    scheduleDigestRecord(L.env, L.ctx, L.client, {
-      ipTag: L.tag,
-      path: L.rule.prefix,
-      category,
-      blocked: d?.blocked ?? false,
-      exempt: L.exempt,
-      immediateSent,
-      immediateReason: immediateSent ? route.reason : null,
-      requestId: L.requestId,
-      now: L.now,
-    });
-  }
+  scheduleDigestRecord(L.env, L.ctx, L.client, {
+    ipTag: L.tag,
+    path: L.rule.prefix,
+    category,
+    blocked: d?.blocked ?? false,
+    exempt: L.exempt,
+    recordDigest: L.allowed,
+    immediateCard,
+    immediateReason: route.reason,
+    requestId: L.requestId,
+    now: L.now,
+  });
 }
