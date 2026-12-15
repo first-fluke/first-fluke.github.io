@@ -10,10 +10,13 @@ import {
   kstParts,
   MAX_SEEN_TAGS,
   markDailyDigestSent,
+  markSurgeAlertFailed,
+  markSurgeAlertSent,
   previousKstDay,
   pruneDigest,
   recordDigestEvent,
   releaseDailyDigest,
+  SURGE_RETRY_BACKOFF_MS,
   topEntries,
   type DigestEvent,
 } from "../src/honeypot/digest";
@@ -209,10 +212,11 @@ describe("mass-scan surge detector", () => {
     // Repeat from an existing IP still does not exceed 3 unique IPs.
     expect((await hit(1, T0 + 3_000)).surgeStarted).toBe(false);
 
-    // 4th unique IP (> 3) → triggers ONCE.
+    // 4th unique IP (> 3) → triggers ONCE, then delivery is confirmed.
     const triggered = await hit(4, T0 + 4_000);
     expect(triggered).toMatchObject({ surgeStarted: true, surgeUniqueIps: 4, surgeThreshold: 3 });
     expect(triggered.sampleIps).toContain("203.0.113.4");
+    await markSurgeAlertSent(storage, triggered.day, T0 + 4_000);
 
     // 5th and 6th unique IPs while wave is active → suppressed.
     expect((await hit(5, T0 + 5_000)).surgeStarted).toBe(false);
@@ -228,6 +232,43 @@ describe("mass-scan surge detector", () => {
     expect((await hit(102, T_NEXT + 1_000)).surgeStarted).toBe(false);
     expect((await hit(103, T_NEXT + 2_000)).surgeStarted).toBe(false);
     expect((await hit(104, T_NEXT + 3_000)).surgeStarted).toBe(true);
+  });
+
+  it("retries failed surge alert after backoff and counts immediateAlerts only on successful delivery", async () => {
+    const { storage } = memoryStorage();
+    const hit = (i: number, now: number) =>
+      recordDigestEvent(
+        storage,
+        ev({
+          ip: `203.0.113.${i}`,
+          ipTag: `retry_tag_${i}`,
+          surgeThreshold: 1,
+          surgeWindowMs: WINDOW,
+        }),
+        now,
+      );
+
+    expect((await hit(1, T0)).surgeStarted).toBe(false);
+    const first = await hit(2, T0 + 1_000);
+    expect(first.surgeStarted).toBe(true);
+
+    // Delivery failed: immediateAlerts must stay 0, and hits within backoff do not spam.
+    await markSurgeAlertFailed(storage, T0 + 1_000);
+    expect((await hit(3, T0 + 5_000)).surgeStarted).toBe(false);
+    const beforeSuccess = await claimDailyDigest(storage, first.day, T0 + 6_000);
+    expect(beforeSuccess.summary.immediateAlerts).toBe(0);
+    await releaseDailyDigest(storage, first.day, T0 + 6_000);
+
+    // Past SURGE_RETRY_BACKOFF_MS while wave is still active: retries once.
+    const retry = await hit(4, T0 + 1_000 + SURGE_RETRY_BACKOFF_MS + 1);
+    expect(retry.surgeStarted).toBe(true);
+    await markSurgeAlertSent(storage, retry.day, T0 + 1_000 + SURGE_RETRY_BACKOFF_MS + 1);
+
+    // Once delivered, no further alerts fire during the wave and immediateAlerts is 1.
+    expect((await hit(5, T0 + 1_000 + 2 * SURGE_RETRY_BACKOFF_MS)).surgeStarted).toBe(false);
+    const afterSuccess = await claimDailyDigest(storage, first.day, T0 + 1_000 + 2 * SURGE_RETRY_BACKOFF_MS);
+    expect(afterSuccess.summary.immediateAlerts).toBe(1);
+    expect(afterSuccess.summary.immediateByReason).toEqual({ mass_scan_surge: 1 });
   });
 
   it("never triggers surge when disabled (threshold=0) or for exempt IPs", async () => {

@@ -12,6 +12,7 @@ const DAY_MS = 24 * 3_600_000;
 const HOUR_MS = 3_600_000;
 export const DIGEST_RETENTION_DAYS = 7;
 export const CLAIM_LEASE_MS = 60_000;
+export const SURGE_RETRY_BACKOFF_MS = 30_000;
 export const DAILY_DIGEST_CRON = "0 0 * * *"; // 09:00 KST (UTC+9)
 const DIGEST_RETRY_WINDOW_MINUTES = 30; // 09:00–09:30 KST catch-up via */5 cron
 
@@ -56,6 +57,8 @@ export interface SurgeState {
   active: boolean;
   startedAt: number;
   peakIps: number;
+  alertedAt?: number;
+  alertClaimUntil?: number;
   ips: Record<string, SurgeEntry>;
 }
 
@@ -273,6 +276,8 @@ export async function recordDigestEvent(
         surge.active = false;
         surge.startedAt = 0;
         surge.peakIps = 0;
+        delete surge.alertedAt;
+        delete surge.alertClaimUntil;
       }
 
       const cap = Math.max(MAX_SURGE_TRACKED, ev.surgeThreshold * 2);
@@ -294,26 +299,36 @@ export async function recordDigestEvent(
       surge.ips[ev.ipTag] = { at: now, ip: ev.ip.slice(0, 64), geo };
       surgeUniqueIps = Object.keys(surge.ips).length;
 
-      if (!surge.active && surgeUniqueIps > ev.surgeThreshold) {
-        surge.active = true;
-        surge.startedAt = now;
-        surge.peakIps = surgeUniqueIps;
-        surgeStarted = true;
-        const activeEntries = Object.values(surge.ips).filter(
-          (e): e is SurgeEntry => typeof e === "object" && Boolean(e.ip),
-        );
-        sampleIps = activeEntries
-          .sort((a, b) => b.at - a.at)
-          .slice(0, 5)
-          .map((e) => e.ip);
-        const windowGeo: Record<string, number> = {};
-        for (const entry of activeEntries) {
-          if (entry.geo) windowGeo[entry.geo] = (windowGeo[entry.geo] ?? 0) + 1;
+      if (surgeUniqueIps > ev.surgeThreshold) {
+        if (!surge.active) {
+          surge.active = true;
+          surge.startedAt = now;
+          surge.peakIps = surgeUniqueIps;
+          delete surge.alertedAt;
+          delete surge.alertClaimUntil;
+        } else {
+          surge.peakIps = Math.max(surge.peakIps, surgeUniqueIps);
         }
-        surgeTopGeo = topEntries(windowGeo, 3);
-        bucket.immediateAlerts += 1;
-        bucket.immediateByReason.mass_scan_surge =
-          (bucket.immediateByReason.mass_scan_surge ?? 0) + 1;
+
+        // Separate wave activation from alert delivery: claim delivery with a
+        // lease so concurrent requests do not double-send, while a failed
+        // webhook delivery can retry after SURGE_RETRY_BACKOFF_MS.
+        if (!surge.alertedAt && !(surge.alertClaimUntil && surge.alertClaimUntil > now)) {
+          surge.alertClaimUntil = now + CLAIM_LEASE_MS;
+          surgeStarted = true;
+          const activeEntries = Object.values(surge.ips).filter(
+            (e): e is SurgeEntry => typeof e === "object" && Boolean(e.ip),
+          );
+          sampleIps = activeEntries
+            .sort((a, b) => b.at - a.at)
+            .slice(0, 5)
+            .map((e) => e.ip);
+          const windowGeo: Record<string, number> = {};
+          for (const entry of activeEntries) {
+            if (entry.geo) windowGeo[entry.geo] = (windowGeo[entry.geo] ?? 0) + 1;
+          }
+          surgeTopGeo = topEntries(windowGeo, 3);
+        }
       } else if (surge.active) {
         surge.peakIps = Math.max(surge.peakIps, surgeUniqueIps);
       }
@@ -392,6 +407,41 @@ export async function releaseDailyDigest(
   });
 }
 
+export async function markSurgeAlertSent(
+  storage: LedgerStorage,
+  day: string,
+  now = Date.now(),
+): Promise<void> {
+  await storage.transaction(async (txn) => {
+    const surge = await txn.get<SurgeState>(SURGE_KEY);
+    if (surge) {
+      surge.alertedAt = now;
+      delete surge.alertClaimUntil;
+      await txn.put(SURGE_KEY, surge);
+    }
+    const days = pruneOldDays((await txn.get<Record<string, DailyBucket>>(DAYS_KEY)) ?? {}, now);
+    const bucket = days[day] ?? emptyBucket(day);
+    bucket.immediateAlerts += 1;
+    bucket.immediateByReason.mass_scan_surge =
+      (bucket.immediateByReason.mass_scan_surge ?? 0) + 1;
+    days[day] = bucket;
+    await txn.put(DAYS_KEY, days);
+    await txn.setAlarm(now + DIGEST_RETENTION_DAYS * DAY_MS);
+  });
+}
+
+export async function markSurgeAlertFailed(
+  storage: LedgerStorage,
+  now = Date.now(),
+): Promise<void> {
+  await storage.transaction(async (txn) => {
+    const surge = await txn.get<SurgeState>(SURGE_KEY);
+    if (!surge || surge.alertedAt) return;
+    surge.alertClaimUntil = now + SURGE_RETRY_BACKOFF_MS;
+    await txn.put(SURGE_KEY, surge);
+  });
+}
+
 export async function pruneDigest(storage: LedgerStorage, now = Date.now()): Promise<void> {
   await storage.transaction(async (txn) => {
     const days = await txn.get<Record<string, DailyBucket>>(DAYS_KEY);
@@ -467,6 +517,21 @@ export async function digestRelease(
   now = Date.now(),
 ): Promise<void> {
   await digestCall(env, "/hp/digest/release", { day, now });
+}
+
+export async function digestMarkSurgeSent(
+  env: DigestRpcEnv,
+  day: string,
+  now = Date.now(),
+): Promise<void> {
+  await digestCall(env, "/hp/digest/surge-sent", { day, now });
+}
+
+export async function digestMarkSurgeFailed(
+  env: DigestRpcEnv,
+  now = Date.now(),
+): Promise<void> {
+  await digestCall(env, "/hp/digest/surge-failed", { now });
 }
 
 export async function sendDailyDigest(
@@ -553,7 +618,12 @@ export function scheduleDigestRecord(
         threshold: res.surgeThreshold,
         windowMs: res.surgeWindowMs,
       });
-      await postCard(env, buildSurgeCard(client, res, opts.requestId, opts.now));
+      const ok = await postCard(env, buildSurgeCard(client, res, opts.requestId, opts.now));
+      if (ok) {
+        await digestMarkSurgeSent(env, res.day, opts.now);
+      } else {
+        await digestMarkSurgeFailed(env, opts.now);
+      }
     }),
   );
 }
