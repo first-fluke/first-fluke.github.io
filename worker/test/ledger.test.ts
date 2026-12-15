@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BLOCK_MS,
-  COOLDOWN_MS,
+  IMMEDIATE_COOLDOWN_MS,
   RETENTION_MS,
   checkPayload,
   peekRecord,
@@ -24,39 +24,46 @@ const event = (over: Partial<HpEvent> = {}): HpEvent => ({
 });
 
 describe("honeypot ledger", () => {
-  it("marks the first event, then groups routine events from one IP for 5 minutes", async () => {
+  it("tracks routine events without firing immediate alerts or suppressed-count noise", async () => {
     const { storage } = memoryStorage();
     const first = await recordEvent(storage, event(), T0);
-    expect(first).toMatchObject({ firstSeen: true, alert: true, score: 30, hits: 1, blocked: false });
+    expect(first).toMatchObject({ firstSeen: true, alert: false, suppressed: 0, score: 30, hits: 1, blocked: false });
 
     const second = await recordEvent(storage, event({ points: 0, path: "GET /wp-login.php" }), T0 + 1_000);
     const third = await recordEvent(storage, event({ points: 0, path: "GET /admin" }), T0 + 2_000);
-    expect(second).toMatchObject({ firstSeen: false, alert: false });
-    expect(third.alert).toBe(false);
-
-    const later = await recordEvent(storage, event({ points: 0, path: "GET /docs" }), T0 + COOLDOWN_MS + 2_000);
-    expect(later).toMatchObject({ alert: true, suppressed: 2 });
-    expect(later.recentPaths).toEqual(["GET /.env", "GET /wp-login.php", "GET /admin", "GET /docs"]);
+    expect(second).toMatchObject({ firstSeen: false, alert: false, suppressed: 0 });
+    expect(third).toMatchObject({ alert: false, suppressed: 0 });
+    expect(third.recentPaths).toEqual(["GET /.env", "GET /wp-login.php", "GET /admin"]);
   });
 
-  it("sends immediate events (canary reuse) without waiting for the routine slot", async () => {
+  it("sends immediate events (canary reuse, PoW) and throttles rapid repeats per category", async () => {
     const { storage } = memoryStorage();
     await recordEvent(storage, event(), T0);
     const reuse = await recordEvent(storage, event({ category: "canary_reuse", immediate: true, points: 0 }), T0 + 1_000);
-    expect(reuse.alert).toBe(true);
+    expect(reuse).toMatchObject({ alert: true, suppressed: 0 });
+
+    const repeat = await recordEvent(storage, event({ category: "canary_reuse", immediate: true, points: 0 }), T0 + 2_000);
+    expect(repeat.alert).toBe(false);
+
+    const afterCooldown = await recordEvent(
+      storage,
+      event({ category: "canary_reuse", immediate: true, points: 0 }),
+      T0 + 1_000 + IMMEDIATE_COOLDOWN_MS,
+    );
+    expect(afterCooldown).toMatchObject({ alert: true, suppressed: 1 });
   });
 
-  it("blocks for two hours once the score reaches 100 and reports it once", async () => {
+  it("blocks for two hours once the score reaches 100 without firing routine block alerts", async () => {
     const { storage } = memoryStorage();
     for (let i = 0; i < 3; i++) {
       expect((await recordEvent(storage, event(), T0 + i)).blocked).toBe(false);
     }
     const fourth = await recordEvent(storage, event(), T0 + 3);
-    expect(fourth).toMatchObject({ blocked: true, newlyBlocked: true, alert: true, score: 120 });
+    expect(fourth).toMatchObject({ blocked: true, newlyBlocked: true, alert: false, score: 120 });
     expect(fourth.blockedUntil).toBe(T0 + 3 + BLOCK_MS);
 
     const fifth = await recordEvent(storage, event(), T0 + 4);
-    expect(fifth).toMatchObject({ blocked: true, newlyBlocked: false });
+    expect(fifth).toMatchObject({ blocked: true, newlyBlocked: false, alert: false });
     expect((await peekRecord(storage, T0 + 5)).blocked).toBe(true);
     expect((await peekRecord(storage, T0 + 3 + BLOCK_MS + 1)).blocked).toBe(false);
   });
