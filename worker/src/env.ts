@@ -30,6 +30,9 @@ export interface Env {
   HONEYPOT_POW_TARGETS?: string;
   HONEYPOT_POW_MAX_BITS?: string;
   HONEYPOT_POW_NATIVE_HPS?: string;
+  // [vars] mass-scan surge alert threshold (distinct IPs) and sliding window (seconds).
+  HONEYPOT_SURGE_UNIQUE_IPS?: string;
+  HONEYPOT_SURGE_WINDOW_SECONDS?: string;
 
   // KV namespaces
   DEAD_LETTER: KVNamespace;

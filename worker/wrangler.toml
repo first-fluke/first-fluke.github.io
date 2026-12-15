@@ -64,6 +64,11 @@ HONEYPOT_POW_WAITS = "5,15,30,60,120,180,300"
 HONEYPOT_POW_TARGETS = "60,300,1200,3600,10800"
 HONEYPOT_POW_MAX_BITS = "40"
 HONEYPOT_POW_NATIVE_HPS = "42000000"
+# Mass-scan surge alert: fire one immediate card when distinct IPs within
+# HONEYPOT_SURGE_WINDOW_SECONDS exceed HONEYPOT_SURGE_UNIQUE_IPS, and stay
+# quiet until the wave subsides (0 disables surge alerts).
+HONEYPOT_SURGE_UNIQUE_IPS = "50"
+HONEYPOT_SURGE_WINDOW_SECONDS = "600"
 # Set via `wrangler secret put` (PII / not committed):
 #   OPS_ALERT_TO           — operator inbox for 24h dead-letter alerts
 #   SUPPORT_INGEST_SECRET  — X-Internal-Secret for the ingest API (Phase 4)

@@ -140,24 +140,24 @@ export async function recordEvent(
       effort = applied.result;
     }
 
-    // Routine events from one IP share a single 5-minute slot so a scanner
-    // sweeping 200 paths becomes one card carrying the skipped count.
-    // First sight, blocks, PoW solves and canary reuse go out right away.
-    const immediate = firstSeen || newlyBlocked || ev.immediate;
-    const slot = newlyBlocked ? "block" : immediate ? ev.category : "routine";
-    const last = rec.alerts[slot] ?? 0;
-    const alert = now - last >= (immediate ? IMMEDIATE_COOLDOWN_MS : COOLDOWN_MS);
+    // Only immediate-tier events (fake key reuse, cross-IP canary, PoW solve,
+    // blocked sensitive action) fire real-time cards, with a short per-category
+    // cooldown to prevent webhook floods. Routine decoy hits, auto-blocks, and
+    // repeat hits from blocked IPs roll up into the daily digest without
+    // emitting individual or "직전 N건 생략" cards.
+    let alert = false;
     let suppressed = 0;
-    if (alert) {
-      // Any card carries the IP's latest state, so it also restarts the
-      // routine slot and absorbs routine events skipped so far.
-      suppressed = (rec.suppressed[slot] ?? 0) + (slot === "routine" ? 0 : (rec.suppressed.routine ?? 0));
-      rec.suppressed[slot] = 0;
-      rec.suppressed.routine = 0;
-      rec.alerts[slot] = now;
-      rec.alerts.routine = now;
-    } else {
-      rec.suppressed[slot] = (rec.suppressed[slot] ?? 0) + 1;
+    if (ev.immediate) {
+      const slot = ev.category;
+      const last = rec.alerts[slot] ?? 0;
+      if (now - last >= IMMEDIATE_COOLDOWN_MS) {
+        suppressed = rec.suppressed[slot] ?? 0;
+        rec.suppressed[slot] = 0;
+        rec.alerts[slot] = now;
+        alert = true;
+      } else {
+        rec.suppressed[slot] = (rec.suppressed[slot] ?? 0) + 1;
+      }
     }
 
     await txn.put("hp", rec);
