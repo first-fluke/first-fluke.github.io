@@ -226,10 +226,11 @@ export function buildDailyDigestCard(
       ? `자동 차단 ${Math.max(0, summary.totalEvents - summary.exemptEvents)}건/${summary.totalEvents}건`
       : "모두 자동 차단";
 
+  const ipCountLabel = `${summary.uniqueIps}${summary.uniqueIpsCapped ? "+" : ""}개`;
   const summaryLine =
     summary.totalEvents === 0
       ? `**${SERVICE_LABEL}** · 어제 스캐너 0건 · IP 0개 · 국가/대역 없음 · 모두 자동 차단 · 바로 알림 ${summary.immediateAlerts}건`
-      : `**${SERVICE_LABEL}** · 어제 스캐너 ${summary.totalEvents}건 · IP ${summary.uniqueIps}개 · 국가/대역 상위 3: ${
+      : `**${SERVICE_LABEL}** · 어제 스캐너 ${summary.totalEvents}건 · IP ${ipCountLabel} · 국가/대역 상위 3: ${
           summary.topGeo
             .slice(0, 3)
             .map((g) => `${escapeMd(g.key)}(${g.count})`)
