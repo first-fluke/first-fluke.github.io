@@ -46,11 +46,16 @@ export interface DailyBucket {
   sentAt?: number;
 }
 
+export interface SurgeEntry {
+  at: number;
+  ip: string;
+}
+
 export interface SurgeState {
   active: boolean;
   startedAt: number;
   peakIps: number;
-  ips: Record<string, number>;
+  ips: Record<string, SurgeEntry>;
 }
 
 export interface DigestEvent {
@@ -75,6 +80,7 @@ export interface DigestRecordResult {
   surgeWindowMs: number;
   surgeThreshold: number;
   topGeo: CountEntry[];
+  sampleIps: string[];
 }
 
 export interface DailyDigestSummary {
@@ -253,10 +259,12 @@ export async function recordDigestEvent(
     };
     let surgeStarted = false;
     let surgeUniqueIps = 0;
+    let sampleIps: string[] = [];
 
     if (ev.surgeThreshold > 0 && ev.surgeWindowMs > 0 && !ev.exempt) {
       const cutoff = now - ev.surgeWindowMs;
-      for (const [tag, seenAt] of Object.entries(surge.ips)) {
+      for (const [tag, entry] of Object.entries(surge.ips)) {
+        const seenAt = typeof entry === "number" ? entry : entry.at;
         if (seenAt <= cutoff) delete surge.ips[tag];
       }
       // Hysteresis: clear active state only after the wave genuinely subsides
@@ -273,8 +281,9 @@ export async function recordDigestEvent(
         const entries = Object.entries(surge.ips);
         if (entries.length >= cap) {
           let oldestTag = entries[0][0];
-          let oldestAt = entries[0][1];
-          for (const [t, at] of entries) {
+          let oldestAt = typeof entries[0][1] === "number" ? entries[0][1] : entries[0][1].at;
+          for (const [t, entry] of entries) {
+            const at = typeof entry === "number" ? entry : entry.at;
             if (at < oldestAt) {
               oldestAt = at;
               oldestTag = t;
@@ -283,7 +292,7 @@ export async function recordDigestEvent(
           delete surge.ips[oldestTag];
         }
       }
-      surge.ips[ev.ipTag] = now;
+      surge.ips[ev.ipTag] = { at: now, ip: ev.ip.slice(0, 64) };
       surgeUniqueIps = Object.keys(surge.ips).length;
 
       if (!surge.active && surgeUniqueIps > ev.surgeThreshold) {
@@ -291,6 +300,11 @@ export async function recordDigestEvent(
         surge.startedAt = now;
         surge.peakIps = surgeUniqueIps;
         surgeStarted = true;
+        sampleIps = Object.values(surge.ips)
+          .filter((e): e is SurgeEntry => typeof e === "object" && Boolean(e.ip))
+          .sort((a, b) => b.at - a.at)
+          .slice(0, 5)
+          .map((e) => e.ip);
         bucket.immediateAlerts += 1;
         bucket.immediateByReason.mass_scan_surge =
           (bucket.immediateByReason.mass_scan_surge ?? 0) + 1;
@@ -311,6 +325,7 @@ export async function recordDigestEvent(
       surgeWindowMs: ev.surgeWindowMs,
       surgeThreshold: ev.surgeThreshold,
       topGeo: topEntries(bucket.geoCounts, 3),
+      sampleIps,
     };
   });
 }
@@ -383,7 +398,8 @@ export async function pruneDigest(storage: LedgerStorage, now = Date.now()): Pro
     if (surge) {
       // Max configurable surge window is 1 hour (3600s).
       const cutoff = now - HOUR_MS;
-      for (const [tag, seenAt] of Object.entries(surge.ips)) {
+      for (const [tag, entry] of Object.entries(surge.ips)) {
+        const seenAt = typeof entry === "number" ? entry : entry.at;
         if (seenAt <= cutoff) delete surge.ips[tag];
       }
       if (Object.keys(surge.ips).length === 0) {

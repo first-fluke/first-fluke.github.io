@@ -44,7 +44,9 @@ const TONES: Record<AlertEvent["severity"], number> = {
   canary: 0x8b5cf6,
 };
 
-const QUIET_TONE = 0x10b981;
+const DIGEST_INFO_COLOR = 0x3498db;
+const DIGEST_WARN_COLOR = 0xf1c40f;
+const SERVICE_LABEL = "firstfluke 문의 폼";
 
 const REASON_LABELS: Record<string, string> = {
   fake_key_reuse: "가짜 키 재사용",
@@ -208,68 +210,78 @@ function capFields(
   return capped;
 }
 
-function rankedLines(entries: CountEntry[], limit: number): string {
-  const sliced = entries.slice(0, limit);
-  if (sliced.length === 0) return "없음";
-  return sliced.map((e, i) => `${i + 1}. ${code(e.key)} (${e.count}건)`).join("\n");
+function inlineEntries(entries: CountEntry[], limit: number): string {
+  return entries
+    .slice(0, limit)
+    .map((e) => `${code(e.key)}(${e.count})`)
+    .join(", ");
 }
 
 export function buildDailyDigestCard(
   summary: DailyDigestSummary,
   now = Date.now(),
 ): Record<string, unknown> {
-  const topGeoInline =
-    summary.topGeo.length > 0
-      ? summary.topGeo
-          .slice(0, 3)
-          .map((g) => `${escapeMd(g.key)}(${g.count})`)
-          .join(", ")
-      : "없음";
   const mitigation =
     summary.exemptEvents > 0
-      ? `자동 차단 ${Math.max(0, summary.totalEvents - summary.exemptEvents)}건 (허용 IP ${summary.exemptEvents}건 제외)`
+      ? `자동 차단 ${Math.max(0, summary.totalEvents - summary.exemptEvents)}건/${summary.totalEvents}건`
       : "모두 자동 차단";
-  const oneLine =
-    `어제 스캐너 ${summary.totalEvents}건 · IP ${summary.uniqueIps}개` +
-    ` · 국가/대역 상위 3: ${topGeoInline} · ${mitigation} · 바로 알림 ${summary.immediateAlerts}건`;
-  const content = `**보안 일일 요약 [firstfluke 문의 폼]** (${summary.day}) ${oneLine}`;
 
-  const categoryBreakdown = Object.entries(summary.categories)
-    .filter(([, count]) => count > 0)
-    .map(([k, count]) => `${CATEGORY_LABELS[k] ?? k} ${count}건`)
-    .join(" · ");
-  const immediateBreakdown = Object.entries(summary.immediateByReason)
-    .filter(([, count]) => count > 0)
-    .map(([k, count]) => `${REASON_LABELS[k] ?? k} ${count}건`)
-    .join(" · ");
+  const summaryLine =
+    summary.totalEvents === 0
+      ? `**${SERVICE_LABEL}** · 어제 스캐너 0건 · IP 0개 · 국가/대역 없음 · 모두 자동 차단 · 바로 알림 ${summary.immediateAlerts}건`
+      : `**${SERVICE_LABEL}** · 어제 스캐너 ${summary.totalEvents}건 · IP ${summary.uniqueIps}개 · 국가/대역 상위 3: ${
+          summary.topGeo
+            .slice(0, 3)
+            .map((g) => `${escapeMd(g.key)}(${g.count})`)
+            .join(", ") || "-"
+        } · ${mitigation} · 바로 알림 ${summary.immediateAlerts}건`;
+  const content = `**보안 일일 요약 (${summary.day} KST)**\n${summaryLine}`;
 
-  const fields: { name: string; value: string; inline: boolean }[] = [
-    {
-      name: "firstfluke 문의 폼 요약",
-      value: categoryBreakdown ? `${oneLine}\n유형: ${categoryBreakdown}` : oneLine,
+  const fields: { name: string; value: string; inline: boolean }[] = [];
+  if (summary.totalEvents === 0 && summary.immediateAlerts === 0) {
+    fields.push({
+      name: `${SERVICE_LABEL} 상세`,
+      value: "어제 탐지 0건 (스케줄러·수집 정상 가동)",
       inline: false,
-    },
-    { name: "국가/대역 상위 3", value: rankedLines(summary.topGeo, 3), inline: true },
-    { name: "상위 IP", value: rankedLines(summary.topIps, 5), inline: true },
-    { name: "상위 경로", value: rankedLines(summary.topPaths, 5), inline: false },
-  ];
-  if (immediateBreakdown) {
-    fields.push({ name: "바로 알림 내역", value: immediateBreakdown, inline: false });
+    });
+  } else {
+    const detailLines: string[] = [];
+    if (summary.topIps.length > 0) {
+      detailLines.push(`상위 IP: ${inlineEntries(summary.topIps, 5)}`);
+    }
+    if (summary.topPaths.length > 0) {
+      detailLines.push(`상위 경로: ${inlineEntries(summary.topPaths, 5)}`);
+    }
+    const categoryBreakdown = Object.entries(summary.categories)
+      .filter(([, count]) => count > 0)
+      .map(([k, count]) => `${CATEGORY_LABELS[k] ?? k} ${count}건`)
+      .join(", ");
+    if (categoryBreakdown) {
+      detailLines.push(`유형: ${categoryBreakdown}`);
+    }
+    const immediateBreakdown = Object.entries(summary.immediateByReason)
+      .filter(([, count]) => count > 0)
+      .map(([k, count]) => `${code(REASON_LABELS[k] ?? k)} ${count}건`)
+      .join(", ");
+    if (immediateBreakdown) {
+      detailLines.push(`바로 알림: ${immediateBreakdown}`);
+    }
+    fields.push({
+      name: `${SERVICE_LABEL} 상위 IP · 경로`,
+      value: detailLines.join("\n") || "-",
+      inline: false,
+    });
   }
+
   fields.push({
-    name: "상세 기록",
-    value: "상세 이벤트는 Workers Logs(`security.honeypot.pow`, `[honeypot]`)와 기존 신고 자료 수집 경로에 그대로 남습니다.",
+    name: "신고 자료 보관",
+    value: "상세 증거는 기존 신고 자료 경로(Workers Logs `security.honeypot.pow` · `[honeypot]`)에 유지",
     inline: false,
   });
 
-  const title = `일일 보안 요약 · firstfluke 문의 폼 (${summary.day} KST)`.slice(0, 256);
-  const footer = `firstfluke-contact · daily-digest · ${summary.day} KST · ${kst(now)}`;
-  const color =
-    summary.immediateAlerts > 0
-      ? TONES.warn
-      : summary.totalEvents === 0
-        ? QUIET_TONE
-        : TONES.info;
+  const title = `일일 보안 요약 (${summary.day})`.slice(0, 256);
+  const footer = `firstfluke-contact · ${kst(now)}`;
+  const color = summary.immediateAlerts > 0 ? DIGEST_WARN_COLOR : DIGEST_INFO_COLOR;
 
   return {
     content: content.slice(0, MAX_CONTENT),
@@ -286,38 +298,34 @@ export function buildSurgeCard(
 ): Record<string, unknown> {
   const windowMin = Math.max(1, Math.round(surge.surgeWindowMs / 60_000));
   const content =
-    `**보안 함정 [경보]** 대량 탐색 시작 · 최근 ${windowMin}분 서로 다른 IP ${surge.surgeUniqueIps}개` +
-    ` (임계 ${surge.surgeThreshold}개 초과) · 종료 시까지 추가 경보 생략`;
+    `**보안 경보 [대량 탐색 시작]** ${SERVICE_LABEL} · 최근 ${windowMin}분 서로 다른 IP ${code(String(surge.surgeUniqueIps))}개` +
+    ` (임계값 ${surge.surgeThreshold}개 초과)`;
 
-  const triggerInfo = [
-    `관측 창: 최근 ${windowMin}분`,
-    `서로 다른 IP: ${code(String(surge.surgeUniqueIps))} (임계 ${code(`>${surge.surgeThreshold}`)})`,
-    `촉발 요청: ${code(`${ctx.method} ${ctx.path}`)} · IP ${code(ctx.ip)}`,
-  ];
-  const place = [ctx.country, ctx.city].filter(Boolean).join(" ");
-  if (place || ctx.asn) {
-    triggerInfo.push(
-      `위치/ASN: ${escapeMd(place || "미확인")}${ctx.asn ? ` · ${code(`AS${ctx.asn}`)}` : ""}`,
-    );
-  }
+  const bandsText =
+    surge.topGeo.length > 0
+      ? surge.topGeo
+          .slice(0, 3)
+          .map((g) => `${code(g.key)} (${g.count}건)`)
+          .join(", ")
+      : "-";
+  const samples = surge.sampleIps.length > 0 ? surge.sampleIps : [ctx.ip];
+  const samplesText = samples.slice(0, 5).map(code).join(" · ");
 
   const fields: { name: string; value: string; inline: boolean }[] = [
-    { name: "대량 탐색 현황", value: triggerInfo.join("\n"), inline: false },
+    {
+      name: "탐지 창",
+      value: `최근 ${windowMin}분 고유 IP ${code(String(surge.surgeUniqueIps))}개 (기준 ${code(String(surge.surgeThreshold))}개 초과 · 종료까지 재알림 없음)`,
+      inline: false,
+    },
+    { name: "상위 대역/국가", value: bandsText, inline: false },
+    { name: "최근 유입 IP 샘플", value: samplesText, inline: false },
   ];
-  if (surge.topGeo.length > 0) {
-    fields.push({ name: "오늘 상위 국가/대역", value: rankedLines(surge.topGeo, 3), inline: true });
-  }
-  fields.push({
-    name: "알림 정책",
-    value: "자동 차단·지연·가짜 응답은 유지되며, 대량 탐색이 끝날 때까지 반복 경보를 보내지 않습니다. 전체 집계는 내일 09:00 KST 일일 요약에 포함됩니다.",
-    inline: false,
-  });
 
-  const title = "대량 탐색 시작 · firstfluke 문의 폼";
-  const footer = `firstfluke-contact · mass-scan-surge · request_id=${requestId} · ${kst(now)}`;
+  const title = `대량 탐색 시작 (${SERVICE_LABEL})`;
+  const footer = `firstfluke-contact · request_id=${requestId} · ${kst(now)}`;
   return {
     content: content.slice(0, MAX_CONTENT),
-    embeds: [{ title, color: TONES.block, fields: capFields(title, footer, fields), footer: { text: footer } }],
+    embeds: [{ title, color: DIGEST_WARN_COLOR, fields: capFields(title, footer, fields), footer: { text: footer } }],
     allowed_mentions: { parse: [] },
   };
 }
