@@ -31,6 +31,7 @@ import { postInquiry } from "./api-sink";
 import { PRODUCT_LABELS } from "../../lib/contact/products";
 import type { ProductId } from "../../lib/contact/products";
 import { matchDecoy } from "./honeypot/decoys";
+import { DAILY_DIGEST_CRON, sendDailyDigest } from "./honeypot/digest";
 import { handleDecoy } from "./honeypot/handler";
 import { fakeAccept, screenContact } from "./honeypot/contact";
 
@@ -529,17 +530,27 @@ export default {
     }
   },
 
-  // ─── Cron: 5분마다 dead-letter 폴링 + 재시도 + 24h 운영 알람 (T-13) ──────
+  // ─── Cron: 5분마다 dead-letter 폴링 + 09:00 KST 보안 일일 요약 ─────────
   async scheduled(
-    _controller: ScheduledController,
+    controller: ScheduledController,
     env: Env,
     _ctx: ExecutionContext,
   ): Promise<void> {
+    const now = controller.scheduledTime || Date.now();
+    if (controller.cron !== DAILY_DIGEST_CRON) {
+      try {
+        await processDeadLetters(env);
+      } catch (err) {
+        // scheduled 핸들러는 절대 상위로 throw 하지 않음
+        console.error("[cron] unhandled error in processDeadLetters", {
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
     try {
-      await processDeadLetters(env);
+      await sendDailyDigest(env, now, { cron: controller.cron });
     } catch (err) {
-      // scheduled 핸들러는 절대 상위로 throw 하지 않음
-      console.error("[cron] unhandled error in processDeadLetters", {
+      console.error("[cron] unhandled error in sendDailyDigest", {
         error: err instanceof Error ? err.message : String(err),
       });
     }

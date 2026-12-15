@@ -15,6 +15,8 @@
 | `ALLOWED_ORIGINS` | `string` (콤마 구분) | `https://firstfluke.com,https://www.firstfluke.com` | POST 허용 출처. 누락, null 또는 목록 밖의 Origin은 Worker가 403으로 거부 |
 | `RESEND_FROM` | `string` | `FIRST FLUKE <contact@mail.firstfluke.com>` | 운영자 알람 메일의 발신자 (Resend verified 도메인) |
 | `INGEST_API_URL` | `string` | `https://haejo-api.firstfluke.com/v1/support/inquiries` | dahaejo ingest API 엔드포인트. 미설정 시 요청이 502 `queue_unavailable`로 fail-fast |
+| `HONEYPOT_SURGE_UNIQUE_IPS` | `string` (정수) | `50` | 대량 탐색 즉시 경보 임계값(슬라이딩 창 내 서로 다른 IP 수 초과 시 1회 경보, `0`이면 비활성화) |
+| `HONEYPOT_SURGE_WINDOW_SECONDS` | `string` (정수) | `600` | 대량 탐색 판정 슬라이딩 창 길이(초, 기본 10분) |
 
 ---
 
@@ -70,7 +72,9 @@ id = "<DEAD_LETTER_KV_ID>"
   - IP·HFP·체인별 계산 시간·대기 시간·요청 수 합계
 - **점수·지연·차단**: IP별 기록은 `CONTACT_LIMITS` 클래스의 `hp:<키드 IP 태그>` 객체에 둔다(새 클래스·마이그레이션 없음, 7일 보관). 민감 미끼 30점, 정찰 10~20점, 카나리 재사용 100점이고 시간당 10점씩 줄어든다. 100점이면 2시간 차단(재차단마다 2배, 최대 24시간)되고 차단 중 미끼는 403, 문의는 가짜 접수가 된다. 미끼 응답은 점수에 비례해 최대 `HONEYPOT_TARPIT_MAX_MS`(기본 8초) 지연된다. 연결을 붙잡는 지연은 isolate당 동시 24개까지이고, 그보다 많으면 바로 응답한다. 기록 쓰기는 `RATE_LIMIT_BURST`의 `hp:ip:*` 키로 IP당 분당 5회로 제한한다.
 - **문의 폼 봇 판정**: 숨은 칸(`_hp`), 2.5초 미만 제출(`_t`), 사이트 폼이 막는 탐색용 주소, 공격자 표식(`qa-probe`, `qm12345`, 이메일 끝 유닉스 시각), 카나리, 차단·반복 IP, 다른 IP에서 걸린 같은 문구, Turnstile 실패. 하나라도 걸리면 정상과 같은 `200 {"ok":true}`를 주고 dahaejo로 넘기지 않는다. siteverify 장애는 봇으로 보지 않고 기존처럼 401이다.
-- **Discord 카드**: 처음 보는 IP, 미끼 적중, 가짜 접수, 차단, 카나리 재사용, PoW 풀이, 자격증명 시도. 같은 IP의 일반 카드는 5분에 1장으로 묶고 생략 건수를 적는다. 일반 카드는 엣지당 분당 5장(`hp:discord`)까지만 보낸다.
+- **Discord 알림 경로 (바로 알림 vs 하루 요약)**: 차단·지연·가짜 응답·신고 자료 수집(Workers Logs) 동작은 그대로 유지하고 알림 경로만 분리한다.
+  - **바로 알림**: ① 가짜 운영 키(`ffk_live_*`) 실제 재사용 포획, ② 카나리 토큰을 다른 IP에서 교차 재사용, ③ PoW 단계 풀이, ④ 차단된 IP·지문의 가입/결제 시도(문의 폼 워커에는 해당 경로 없음, 분류 정책 공통 적용), ⑤ 최근 `HONEYPOT_SURGE_WINDOW_SECONDS`(기본 10분) 내 서로 다른 IP가 `HONEYPOT_SURGE_UNIQUE_IPS`(기본 50개)를 초과할 때 `"대량 탐색 시작"` 1회(종료될 때까지 재발송 안 함).
+  - **하루 요약 (매일 09:00 KST)**: `/.env`·`/.git`·`wp-login` 단발 스캔, `[관찰]` 등급, 자동 차단 및 이미 차단된 IP의 재탐색, 일반 문의 폼 가짜 접수는 바로 알리지 않고 기존 `CONTACT_LIMITS` Durable Object의 `hp:digest` 객체에 일별(KST) 집계해 매일 09:00 KST(`0 0 * * *` UTC) `#security-alerts`로 카드 1장을 보낸다(0건이어도 발송). 카드에 건수·고유 IP·국가/대역 상위 3·상위 IP·상위 경로·바로 알림 건수를 담고 상세는 Workers Logs와 기존 신고 자료 수집 경로에 남긴다.
 
 ### 차단 해제
 
@@ -86,10 +90,11 @@ id = "<DEAD_LETTER_KV_ID>"
 
 ```toml
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["*/5 * * * *", "0 0 * * *"]
 ```
 
-5분마다 `scheduled` handler가 실행되어 `DEAD_LETTER` KV를 폴링·재시도하고, `firstFailedAt` 기준 24h 초과 항목에 운영자 알람을 발송한다. 재시도는 엔트리 `id`를 `source_ref`로 재사용하므로 API가 멱등 처리한다 — 중복 삽입이 발생하지 않는다.
+- `*/5 * * * *`: 5분마다 `scheduled` handler가 실행되어 `DEAD_LETTER` KV를 폴링·재시도하고, `firstFailedAt` 기준 24h 초과 항목에 운영자 알람을 발송한다. 또한 09:00~09:30 KST 사이에는 미발송 일일 보안 요약의 재시도 그물망 역할을 한다.
+- `0 0 * * *` (09:00 KST): 전날(KST) 허니팟 집계(`hp:digest`)를 읽어 `#security-alerts`에 일일 요약 카드 1장을 멱등 발송한다(0건이어도 1줄 발송).
 
 4xx(429 포함) 응답은 영구 오류로 간주하여 엔트리를 드롭한다. 5xx / 네트워크 오류만 계속 재큐잉된다.
 
