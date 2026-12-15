@@ -112,7 +112,7 @@ const human = {
 const cardText = (card: Card) => JSON.stringify(card);
 
 describe("decoys", () => {
-  it("serves a canary .env on firstfluke.com and posts a first-seen card", async () => {
+  it("serves a canary .env on firstfluke.com without firing an immediate card", async () => {
     const { env, ctx, flush } = setup();
     const res = await worker.fetch(get("https://firstfluke.com/.env", "203.0.113.7"), env, ctx);
     await flush();
@@ -120,11 +120,7 @@ describe("decoys", () => {
     const body = await res.text();
     expect(body).toMatch(/FF_API_KEY=ffk_live_[0-9a-f]{24}_[0-9a-f]{12}/);
     expect(body).toContain("FF_API_BASE=https://firstfluke.com/api/v1");
-    expect(cards).toHaveLength(1);
-    const text = cardText(cards[0]);
-    for (const piece of ["203.0.113.7", "처음 보는 IP", "AS14061", "DigitalOcean", "python-requests", "GET /.env", "decoy:env", "ffk_live_"]) {
-      expect(text).toContain(piece);
-    }
+    expect(cards).toHaveLength(0);
   });
 
   it("passes every non-decoy site path straight through to GitHub Pages", async () => {
@@ -137,7 +133,7 @@ describe("decoys", () => {
     expect(cards).toHaveLength(0);
   });
 
-  it("blocks an IP for two hours after repeated sensitive hits and fake-accepts its inquiries", async () => {
+  it("blocks an IP for two hours after repeated sensitive hits and fake-accepts its inquiries silently", async () => {
     const { env, ctx, flush } = setup();
     const ip = "203.0.113.20";
     const statuses: number[] = [];
@@ -146,25 +142,33 @@ describe("decoys", () => {
     }
     await flush();
     expect(statuses).toEqual([200, 200, 200, 403, 403]);
-    const block = cards.find((c) => c.content.includes("[차단]"));
-    expect(block?.embeds[0].title).toContain("차단 시작");
-    expect(cardText(block!)).toContain("HONEYPOT_ALLOW_IPS");
+    expect(cards).toHaveLength(0);
 
     const res = await worker.fetch(contact(ip, human), env, ctx);
     await flush();
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
     expect(ingested).toHaveLength(0);
+    expect(cards).toHaveLength(0);
   });
 
-  it("never blocks an allowlisted IP and marks its cards", async () => {
+  it("never blocks an allowlisted IP and marks its immediate cards with [허용 IP]", async () => {
     const { env, ctx, flush } = setup({ HONEYPOT_ALLOW_IPS: "198.51.100.9, 198.51.100.10" });
     const statuses: number[] = [];
+    let leaked = "";
     for (let i = 0; i < 6; i++) {
-      statuses.push((await worker.fetch(get("https://firstfluke.com/.env", "198.51.100.9"), env, ctx)).status);
+      const res = await worker.fetch(get("https://firstfluke.com/.env", "198.51.100.9"), env, ctx);
+      statuses.push(res.status);
+      leaked = await res.text();
     }
     await flush();
     expect(statuses.every((s) => s === 200)).toBe(true);
+    expect(cards).toHaveLength(0);
+
+    const key = /FF_API_KEY=(\S+)/.exec(leaked)![1];
+    await worker.fetch(get("https://firstfluke.com/api/v1/users", "198.51.100.9", { "X-API-Key": key }), env, ctx);
+    await flush();
+    expect(cards).toHaveLength(1);
     expect(cards[0].content).toContain("[허용 IP]");
   });
 
@@ -176,11 +180,39 @@ describe("decoys", () => {
       get("https://firstfluke.com/api/v1/users", "192.0.2.77", { "X-API-Key": key }), env, ctx);
     await flush();
     expect(res.status).toBe(200);
+    expect(cards).toHaveLength(1);
     const card = cards.find((c) => c.embeds[0].title.includes("카나리 재사용"));
     const text = cardText(card!);
     expect(text).toContain("192.0.2.77");
     expect(text).toContain("최초 발급 IP: `203.0.113.40`");
     expect(text).toContain(key);
+  });
+
+  it("reports a generic canary (cn_*) replayed from another IP immediately, but digests same-IP replay", async () => {
+    const { env, ctx, flush } = setup();
+    const leaked = await (await worker.fetch(get("https://firstfluke.com/.env", "203.0.113.43"), env, ctx)).text();
+    const jwtCanary = /JWT_SECRET=(cn_[0-9a-f_]+)/.exec(leaked)![1];
+
+    // Same-IP replay → digest only (no immediate card), fake 200 still served.
+    const sameRes = await worker.fetch(
+      get("https://firstfluke.com/api/v1/users", "203.0.113.43", { Authorization: `Bearer ${jwtCanary}` }),
+      env,
+      ctx,
+    );
+    await flush();
+    expect(sameRes.status).toBe(200);
+    expect(cards).toHaveLength(0);
+
+    // Cross-IP replay → immediate card with origin IP.
+    const crossRes = await worker.fetch(
+      get("https://firstfluke.com/api/v1/users", "192.0.2.88", { Authorization: `Bearer ${jwtCanary}` }),
+      env,
+      ctx,
+    );
+    await flush();
+    expect(crossRes.status).toBe(200);
+    expect(cards).toHaveLength(1);
+    expect(cardText(cards[0])).toContain("최초 발급 IP: `203.0.113.43`");
   });
 
   it("catches the fake git remote's key when git retries with Basic auth", async () => {
@@ -196,7 +228,7 @@ describe("decoys", () => {
     expect(cards.some((c) => c.embeds[0].title.includes("카나리 재사용"))).toBe(true);
   });
 
-  it("captures wp-login attempts with the password masked", async () => {
+  it("captures wp-login attempts without firing an immediate card (rolled into daily digest)", async () => {
     const { env, ctx, flush } = setup();
     const req = new Request("https://firstfluke.com/wp-login.php", {
       method: "POST",
@@ -206,10 +238,7 @@ describe("decoys", () => {
     const res = await worker.fetch(req, env, ctx);
     await flush();
     expect(await res.text()).toContain("incorrect");
-    const text = cardText(cards[0]);
-    expect(text).toContain("log=admin");
-    expect(text).toContain("pwd=****(7자)");
-    expect(text).not.toContain("hunter2");
+    expect(cards).toHaveLength(0);
   });
 });
 
@@ -243,7 +272,8 @@ describe("contact form screen", () => {
     ["probe_email", { email: "probe@example.com" }],
     ["attacker_marker", { email: `qa-probe-taro.${Math.floor(Date.now() / 1000)}@gmail.com` }],
     ["attacker_marker", { message: "qm90210 test message for the contact pipeline" }],
-  ])("fake-accepts %s without forwarding to dahaejo", async (reason, patch) => {
+  ])("fake-accepts %s without forwarding to dahaejo or firing an immediate card", async (reason, patch) => {
+    const info = vi.spyOn(console, "info");
     const { env, ctx, flush } = setup();
     const res = await worker.fetch(contact("192.0.2.60", { ...human, ...patch }), env, ctx);
     await flush();
@@ -251,9 +281,10 @@ describe("contact form screen", () => {
     expect(await res.json()).toEqual({ ok: true });
     expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://firstfluke.com");
     expect(ingested).toHaveLength(0);
-    expect(cards).toHaveLength(1);
-    expect(cards[0].embeds[0].title).toContain("가짜 접수");
-    expect(cardText(cards[0])).toContain(reason);
+    expect(cards).toHaveLength(0);
+    const log = info.mock.calls.find(([tag]) => tag === "[honeypot] fake accept")?.[1] as Record<string, unknown>;
+    expect(log?.reasons).toContain(reason);
+    expect(log?.alertRoute).toBe("digest");
   });
 
   it("answers a bot exactly like a real submission", async () => {
@@ -278,6 +309,7 @@ describe("contact form screen", () => {
   });
 
   it("fake-accepts a flagged message replayed from a fresh IP with a solved Turnstile", async () => {
+    const info = vi.spyOn(console, "info");
     const { env, ctx, flush } = setup();
     const spam = "Get 10000 backlinks today for your site, cheap SEO offer 42";
     await worker.fetch(contact("192.0.2.90", { ...human, message: spam, _hp: "x" }), env, ctx);
@@ -286,7 +318,9 @@ describe("contact form screen", () => {
     await flush();
     expect(await res.json()).toEqual({ ok: true });
     expect(ingested).toHaveLength(0);
-    expect(cardText(cards.at(-1)!)).toContain("repeat_payload");
+    expect(cards).toHaveLength(0);
+    const logs = info.mock.calls.filter(([tag]) => tag === "[honeypot] fake accept").map(([, d]) => d as Record<string, unknown>);
+    expect(logs.at(-1)?.reasons).toContain("repeat_payload");
   });
 
   it("treats a third flagged submission from one IP as a repeat offender", async () => {
@@ -486,5 +520,143 @@ describe("PoW ladder", () => {
       { "User-Agent": "Python-urllib/3.12" }), env, ctx)).json()) as Step & { expires_at: string };
     expect(step.difficulty_bits).toBe(36); // 39 bits wanted for 3 h at 42 MH/s
     expect(Date.parse(step.expires_at) - T0).toBe(6 * 3_600_000);
+  });
+});
+
+describe("mass-scan surge and 09:00 KST daily digest", () => {
+  const DAY1_1400_KST = Date.UTC(2026, 11, 14, 5, 0, 0);
+  const DAY2_0900_KST = Date.UTC(2026, 11, 15, 0, 0, 0);
+
+  it("fires a single '대량 탐색 시작' card when unique IPs exceed threshold, then stays silent until wave ends", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(DAY1_1400_KST);
+    const { env, ctx, flush } = setup({
+      HONEYPOT_SURGE_UNIQUE_IPS: "3",
+      HONEYPOT_SURGE_WINDOW_SECONDS: "600",
+    });
+
+    for (let i = 1; i <= 3; i++) {
+      await worker.fetch(get("https://firstfluke.com/.env", `203.0.113.${i}`), env, ctx);
+    }
+    await flush();
+    expect(cards).toHaveLength(0);
+
+    // 4th unique IP crosses > 3 → exactly ONE surge card.
+    await worker.fetch(get("https://firstfluke.com/.env", "203.0.113.4"), env, ctx);
+    await worker.fetch(get("https://firstfluke.com/.git/config", "203.0.113.5"), env, ctx);
+    await worker.fetch(get("https://firstfluke.com/wp-login.php", "203.0.113.6"), env, ctx);
+    await flush();
+    expect(cards).toHaveLength(1);
+    expect(cards[0].content).toContain("대량 탐색 시작");
+    expect(cards[0].content).toContain("`4`개");
+
+    // Advance past sliding window (11 minutes): wave ends, next 4 unique IPs trigger once again.
+    vi.setSystemTime(DAY1_1400_KST + 11 * 60_000);
+    for (let i = 11; i <= 14; i++) {
+      await worker.fetch(get("https://firstfluke.com/.env", `203.0.113.${i}`), env, ctx);
+    }
+    await flush();
+    expect(cards).toHaveLength(2);
+    expect(cards[1].content).toContain("대량 탐색 시작");
+  });
+
+  it("sends one 09:00 KST daily summary card with counts, top 3 geo, top IPs/paths, and immediate count, idempotently", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(DAY1_1400_KST);
+    const { env, ctx, flush } = setup();
+
+    const leaked = await (await worker.fetch(get("https://firstfluke.com/.env", "203.0.113.10"), env, ctx)).text();
+    const key = /FF_API_KEY=(\S+)/.exec(leaked)![1];
+    await worker.fetch(get("https://firstfluke.com/.git/config", "203.0.113.10"), env, ctx);
+    await worker.fetch(contact("192.0.2.20", { ...human, _hp: "bot" }), env, ctx);
+    // One immediate alert: fake key reuse.
+    await worker.fetch(get("https://firstfluke.com/api/v1/users", "198.51.100.30", { "X-API-Key": key }), env, ctx);
+    await flush();
+    expect(cards).toHaveLength(1); // Only the immediate fake-key card fired yesterday.
+    cards = [];
+
+    // 09:00 KST cron (0 0 * * * UTC) sends yesterday's (2026-12-14) digest.
+    vi.setSystemTime(DAY2_0900_KST);
+    await worker.scheduled(
+      { cron: "0 0 * * *", scheduledTime: DAY2_0900_KST } as ScheduledController,
+      env,
+      ctx,
+    );
+    expect(cards).toHaveLength(1);
+    const digestText = cardText(cards[0]);
+    expect(cards[0].content).toContain("보안 일일 요약 (2026-12-14 KST)");
+    expect(cards[0].content).toContain("firstfluke 문의 폼");
+    expect(cards[0].content).toContain("어제 스캐너 4건 · IP 3개");
+    expect(cards[0].content).toContain("NL/AS14061(3)");
+    expect(cards[0].content).toContain("모두 자동 차단 · 바로 알림 1건");
+    expect(digestText).toContain("203.0.113.10");
+    expect(digestText).toContain("/.env");
+    expect(digestText).toContain("POST / (문의 폼)");
+    expect(digestText).toContain("가짜 키 재사용");
+
+    // Concurrent or subsequent */5 cron at 09:00 / 09:05 KST never double-sends.
+    await worker.scheduled(
+      { cron: "*/5 * * * *", scheduledTime: DAY2_0900_KST } as ScheduledController,
+      env,
+      ctx,
+    );
+    await worker.scheduled(
+      { cron: "*/5 * * * *", scheduledTime: DAY2_0900_KST + 5 * 60_000 } as ScheduledController,
+      env,
+      ctx,
+    );
+    expect(cards).toHaveLength(1);
+  });
+
+  it("still sends a 0-event quiet-day summary card at 09:00 KST and skips outside the 09:00-09:30 KST window", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const { env, ctx } = setup();
+
+    // Outside 09:00-09:30 KST (10:00 KST) on */5 cron → no digest sent.
+    const tenAmKst = Date.UTC(2026, 11, 15, 1, 0, 0);
+    vi.setSystemTime(tenAmKst);
+    await worker.scheduled(
+      { cron: "*/5 * * * *", scheduledTime: tenAmKst } as ScheduledController,
+      env,
+      ctx,
+    );
+    expect(cards).toHaveLength(0);
+
+    // Explicit 09:00 KST cron with zero events yesterday → sends quiet-day line.
+    vi.setSystemTime(DAY2_0900_KST);
+    await worker.scheduled(
+      { cron: "0 0 * * *", scheduledTime: DAY2_0900_KST } as ScheduledController,
+      env,
+      ctx,
+    );
+    expect(cards).toHaveLength(1);
+    expect(cards[0].content).toContain("어제 스캐너 0건 · IP 0개 · 국가/대역 없음 · 모두 자동 차단 · 바로 알림 0건");
+    expect(cardText(cards[0])).toContain("어제 탐지 0건 (스케줄러·수집 정상 가동)");
+  });
+
+  it("releases the digest claim on transient Discord failure and retries on the next 09:05 KST tick", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(DAY2_0900_KST);
+    const { env, ctx } = setup();
+
+    // Simulate Discord 503 on the 09:00 KST attempt.
+    vi.mocked(globalThis.fetch).mockImplementationOnce(async () => new Response("unavailable", { status: 503 }));
+    await worker.scheduled(
+      { cron: "0 0 * * *", scheduledTime: DAY2_0900_KST } as ScheduledController,
+      env,
+      ctx,
+    );
+    expect(cards).toHaveLength(0);
+
+    // 09:05 KST */5 retry tick succeeds.
+    const retryAt = DAY2_0900_KST + 5 * 60_000;
+    vi.setSystemTime(retryAt);
+    await worker.scheduled(
+      { cron: "*/5 * * * *", scheduledTime: retryAt } as ScheduledController,
+      env,
+      ctx,
+    );
+    expect(cards).toHaveLength(1);
+    expect(cards[0].content).toContain("보안 일일 요약 (2026-12-14 KST)");
   });
 });
