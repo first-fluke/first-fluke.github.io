@@ -96,4 +96,6 @@ tag = "contact-limits-v1"
 new_sqlite_classes = ["ContactLimits"]
 
 [triggers]
-crons = ["*/5 * * * *"]
+# */5 * * * * — dead-letter polling + 09:00-09:30 KST daily digest retry window
+# 0 0 * * *   — 09:00 KST daily #security-alerts summary card
+crons = ["*/5 * * * *", "0 0 * * *"]

@@ -3,7 +3,7 @@
 // single name "hp:digest" — no new DO class, migration, or KV namespace.
 
 import type { Env } from "../env";
-import { buildSurgeCard, postCard, type ClientContext } from "./alerts";
+import { buildDailyDigestCard, buildSurgeCard, postCard, type ClientContext } from "./alerts";
 import type { HpCategory, LedgerStorage } from "./ledger";
 import { surgeConfig, type ImmediateReason } from "./policy";
 
@@ -12,6 +12,8 @@ const DAY_MS = 24 * 3_600_000;
 const HOUR_MS = 3_600_000;
 export const DIGEST_RETENTION_DAYS = 7;
 export const CLAIM_LEASE_MS = 60_000;
+export const DAILY_DIGEST_CRON = "0 0 * * *"; // 09:00 KST (UTC+9)
+const DIGEST_RETRY_WINDOW_MINUTES = 30; // 09:00–09:30 KST catch-up via */5 cron
 
 const MAX_IP_ENTRIES = 500;
 const MAX_SEEN_TAGS = 2_000;
@@ -443,6 +445,51 @@ export async function digestRelease(
   now = Date.now(),
 ): Promise<void> {
   await digestCall(env, "/hp/digest/release", { day, now });
+}
+
+export async function sendDailyDigest(
+  env: Env,
+  now = Date.now(),
+  opts?: { cron?: string },
+): Promise<{ sent: boolean; day: string; reason: string }> {
+  const day = previousKstDay(now);
+  const webhook = env.SECURITY_ALERTS_DISCORD_WEBHOOK_URL?.trim() ?? "";
+  if (!webhook.startsWith("https://")) {
+    return { sent: false, day, reason: "no_webhook" };
+  }
+
+  const explicit = opts?.cron === DAILY_DIGEST_CRON;
+  if (!explicit) {
+    const { hour, minute } = kstParts(now);
+    if (hour !== 9 || minute >= DIGEST_RETRY_WINDOW_MINUTES) {
+      return { sent: false, day, reason: "outside_window" };
+    }
+  }
+
+  const claim = await digestClaim(env, day, now);
+  if (!claim) {
+    return { sent: false, day, reason: "ledger_unavailable" };
+  }
+  if (!claim.send) {
+    return { sent: false, day, reason: claim.reason };
+  }
+
+  const card = buildDailyDigestCard(claim.summary, now);
+  const ok = await postCard(env, card);
+  if (!ok) {
+    await digestRelease(env, day, now);
+    console.warn("[cron] security daily digest delivery failed; lease released", { day });
+    return { sent: false, day, reason: "webhook_failed" };
+  }
+
+  await digestMarkSent(env, day, now);
+  console.info("[cron] security daily digest sent", {
+    day,
+    totalEvents: claim.summary.totalEvents,
+    uniqueIps: claim.summary.uniqueIps,
+    immediateAlerts: claim.summary.immediateAlerts,
+  });
+  return { sent: true, day, reason: "sent" };
 }
 
 export function scheduleDigestRecord(
