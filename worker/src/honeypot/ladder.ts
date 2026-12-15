@@ -15,7 +15,7 @@ import { scheduleDigestRecord } from "./digest";
 import { blendRate, type EffortDelta, type EffortResult } from "./effort";
 import { headerFingerprint } from "./fingerprint";
 import { ledgerAllowed, ledgerEffort, ledgerPeek, ledgerRecord, type HpCategory, type HpDecision } from "./ledger";
-import { classifyAlert } from "./policy";
+import { classifyAlert, shouldSendImmediateAlert } from "./policy";
 import {
   challengeBody, duration, effortLine, formatRate, jobOrigin, jobPath, jsonResponse, ladderPage, mintJob,
   mintToken, observedRate, parseJobPath, pickDifficulty, POW_PARAM, powConfig, processingBody, PROGRESS_LEAF,
@@ -356,7 +356,7 @@ async function report(
     powSolved: Boolean(f.critical),
   });
   let immediateSent = false;
-  if (route.immediate && (d ? d.alert : true)) {
+  if (shouldSendImmediateAlert(route, d, L.tag, category, L.now)) {
     const lines = [
       ...f.lines,
       ...(ip ? [effortLine("IP 누적", ip)] : []),
@@ -375,7 +375,7 @@ async function report(
     };
     immediateSent = await sendCard(L.env, L.ctx, buildSecurityCard(L.client, ev, d, L.now), true);
   }
-  if (L.allowed || route.immediate) {
+  if (L.allowed || immediateSent) {
     scheduleDigestRecord(L.env, L.ctx, L.client, {
       ipTag: L.tag,
       path: L.rule.prefix,
