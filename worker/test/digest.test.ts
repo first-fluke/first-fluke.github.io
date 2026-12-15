@@ -5,6 +5,7 @@ import {
   claimDailyDigest,
   DIGEST_RETENTION_DAYS,
   geoKey,
+  incrementBounded,
   kstDay,
   kstParts,
   MAX_SEEN_TAGS,
@@ -13,6 +14,7 @@ import {
   pruneDigest,
   recordDigestEvent,
   releaseDailyDigest,
+  topEntries,
   type DigestEvent,
 } from "../src/honeypot/digest";
 import { memoryStorage } from "./support";
@@ -167,6 +169,19 @@ describe("daily digest aggregation and claim lifecycle", () => {
     const card = buildDailyDigestCard(claim.summary, DAY2_0900_KST);
     expect(card.content).toContain(`IP ${MAX_SEEN_TAGS}+개`);
   });
+
+  it("tracks new heavy hitters even after a counter map reaches capacity with counts >= 2", () => {
+    const counts: Record<string, number> = {};
+    for (let i = 0; i < 10; i++) {
+      incrementBounded(counts, `203.0.113.${i}`, 10);
+      incrementBounded(counts, `203.0.113.${i}`, 10);
+    }
+    for (let i = 0; i < 50; i++) {
+      incrementBounded(counts, "198.51.100.99", 10);
+    }
+    expect(Object.keys(counts).length).toBeLessThanOrEqual(10);
+    expect(topEntries(counts, 1)[0].key).toBe("198.51.100.99");
+  });
 });
 
 describe("mass-scan surge detector", () => {
@@ -233,6 +248,30 @@ describe("mass-scan surge detector", () => {
       );
       expect(res.surgeStarted).toBe(false);
     }
+  });
+
+  it("computes surge topGeo from the active sliding window rather than stale earlier-day traffic", async () => {
+    const { storage } = memoryStorage();
+    // 1 hour earlier: heavy NL traffic (in daily bucket, outside 10-min surge window).
+    const earlier = T0 - 3_600_000;
+    for (let i = 0; i < 20; i++) {
+      await recordDigestEvent(
+        storage,
+        ev({ ip: "203.0.113.1", ipTag: "nl_old_tag_1", country: "NL", asn: "14061", surgeThreshold: 3, surgeWindowMs: WINDOW }),
+        earlier + i * 1_000,
+      );
+    }
+    // Now: 4 distinct US IPs trigger the surge.
+    let res = null;
+    for (let i = 1; i <= 4; i++) {
+      res = await recordDigestEvent(
+        storage,
+        ev({ ip: `198.51.100.${i}`, ipTag: `us_tag_${i}`, country: "US", asn: "16509", surgeThreshold: 3, surgeWindowMs: WINDOW }),
+        T0 + i * 1_000,
+      );
+    }
+    expect(res?.surgeStarted).toBe(true);
+    expect(res?.topGeo).toEqual([{ key: "US/AS16509", count: 4 }]);
   });
 });
 

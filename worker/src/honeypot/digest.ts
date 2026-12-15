@@ -49,6 +49,7 @@ export interface DailyBucket {
 export interface SurgeEntry {
   at: number;
   ip: string;
+  geo?: string;
 }
 
 export interface SurgeState {
@@ -159,8 +160,10 @@ function emptyBucket(day: string): DailyBucket {
   };
 }
 
-function incrementBounded(map: Record<string, number>, key: string, cap: number): void {
-  if (!key) return;
+// Misra-Gries bounded heavy-hitter counter: never inflates one-off entries,
+// keeps map size <= cap, and guarantees sustained heavy hitters surface to top.
+export function incrementBounded(map: Record<string, number>, key: string, cap: number): void {
+  if (!key || cap <= 0) return;
   if (Object.prototype.hasOwnProperty.call(map, key)) {
     map[key] += 1;
     return;
@@ -170,17 +173,9 @@ function incrementBounded(map: Record<string, number>, key: string, cap: number)
     map[key] = 1;
     return;
   }
-  let minKey: string | null = null;
-  let minVal = Infinity;
   for (const k of keys) {
-    if (map[k] < minVal) {
-      minVal = map[k];
-      minKey = k;
-    }
-  }
-  if (minKey !== null && minVal <= 1) {
-    delete map[minKey];
-    map[key] = 1;
+    if (map[k] <= 1) delete map[k];
+    else map[k] -= 1;
   }
 }
 
@@ -241,8 +236,9 @@ export async function recordDigestEvent(
       else bucket.uniqueIpsCapped = true;
     }
 
+    const geo = geoKey(ev.country, ev.asn, ev.ip);
     incrementBounded(bucket.ipCounts, ev.ip.slice(0, 64), MAX_IP_ENTRIES);
-    incrementBounded(bucket.geoCounts, geoKey(ev.country, ev.asn, ev.ip), MAX_GEO_ENTRIES);
+    incrementBounded(bucket.geoCounts, geo, MAX_GEO_ENTRIES);
     incrementBounded(bucket.pathCounts, ev.path.slice(0, 120), MAX_PATH_ENTRIES);
 
     if (ev.immediateSent) {
@@ -262,6 +258,7 @@ export async function recordDigestEvent(
     let surgeStarted = false;
     let surgeUniqueIps = 0;
     let sampleIps: string[] = [];
+    let surgeTopGeo: CountEntry[] = [];
 
     if (ev.surgeThreshold > 0 && ev.surgeWindowMs > 0 && !ev.exempt) {
       const cutoff = now - ev.surgeWindowMs;
@@ -294,7 +291,7 @@ export async function recordDigestEvent(
           delete surge.ips[oldestTag];
         }
       }
-      surge.ips[ev.ipTag] = { at: now, ip: ev.ip.slice(0, 64) };
+      surge.ips[ev.ipTag] = { at: now, ip: ev.ip.slice(0, 64), geo };
       surgeUniqueIps = Object.keys(surge.ips).length;
 
       if (!surge.active && surgeUniqueIps > ev.surgeThreshold) {
@@ -302,11 +299,18 @@ export async function recordDigestEvent(
         surge.startedAt = now;
         surge.peakIps = surgeUniqueIps;
         surgeStarted = true;
-        sampleIps = Object.values(surge.ips)
-          .filter((e): e is SurgeEntry => typeof e === "object" && Boolean(e.ip))
+        const activeEntries = Object.values(surge.ips).filter(
+          (e): e is SurgeEntry => typeof e === "object" && Boolean(e.ip),
+        );
+        sampleIps = activeEntries
           .sort((a, b) => b.at - a.at)
           .slice(0, 5)
           .map((e) => e.ip);
+        const windowGeo: Record<string, number> = {};
+        for (const entry of activeEntries) {
+          if (entry.geo) windowGeo[entry.geo] = (windowGeo[entry.geo] ?? 0) + 1;
+        }
+        surgeTopGeo = topEntries(windowGeo, 3);
         bucket.immediateAlerts += 1;
         bucket.immediateByReason.mass_scan_surge =
           (bucket.immediateByReason.mass_scan_surge ?? 0) + 1;
@@ -326,7 +330,7 @@ export async function recordDigestEvent(
       surgeUniqueIps,
       surgeWindowMs: ev.surgeWindowMs,
       surgeThreshold: ev.surgeThreshold,
-      topGeo: topEntries(bucket.geoCounts, 3),
+      topGeo: surgeTopGeo,
       sampleIps,
     };
   });
