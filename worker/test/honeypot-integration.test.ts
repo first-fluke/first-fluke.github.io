@@ -685,4 +685,41 @@ describe("mass-scan surge and 09:00 KST daily digest", () => {
     await flush();
     expect(cards).toHaveLength(1);
   });
+
+  it("retries mass-scan surge delivery after backoff when Discord returns 503", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(DAY1_1400_KST);
+    const { env, ctx, flush } = setup({
+      HONEYPOT_SURGE_UNIQUE_IPS: "1",
+      HONEYPOT_SURGE_WINDOW_SECONDS: "600",
+    });
+
+    await worker.fetch(get("https://firstfluke.com/.env", "203.0.113.201"), env, ctx);
+    await flush();
+
+    // Surge starts on 2nd unique IP, but Discord returns 503.
+    vi.mocked(globalThis.fetch).mockImplementationOnce(async () => new Response("unavailable", { status: 503 }));
+    await worker.fetch(get("https://firstfluke.com/.env", "203.0.113.202"), env, ctx);
+    await flush();
+    expect(cards).toHaveLength(0);
+
+    // Within 30s backoff: does not hammer webhook.
+    vi.setSystemTime(DAY1_1400_KST + 5_000);
+    await worker.fetch(get("https://firstfluke.com/.env", "203.0.113.203"), env, ctx);
+    await flush();
+    expect(cards).toHaveLength(0);
+
+    // Past 30s backoff with webhook recovered: surge card succeeds once.
+    vi.setSystemTime(DAY1_1400_KST + 35_000);
+    await worker.fetch(get("https://firstfluke.com/.env", "203.0.113.204"), env, ctx);
+    await flush();
+    expect(cards).toHaveLength(1);
+    expect(cards[0].content).toContain("대량 탐색 시작");
+
+    // Subsequent IPs during the same wave stay silent.
+    vi.setSystemTime(DAY1_1400_KST + 70_000);
+    await worker.fetch(get("https://firstfluke.com/.env", "203.0.113.205"), env, ctx);
+    await flush();
+    expect(cards).toHaveLength(1);
+  });
 });

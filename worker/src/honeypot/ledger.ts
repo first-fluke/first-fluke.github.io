@@ -8,6 +8,8 @@
 import {
   claimDailyDigest,
   markDailyDigestSent,
+  markSurgeAlertFailed,
+  markSurgeAlertSent,
   pruneDigest,
   recordDigestEvent,
   releaseDailyDigest,
@@ -295,6 +297,16 @@ export async function handleLedgerRequest(
   if (pathname === "/hp/digest/release" && typeof body.day === "string") {
     const now = typeof body.now === "number" ? body.now : Date.now();
     await releaseDailyDigest(storage, body.day, now);
+    return Response.json({ ok: true });
+  }
+  if (pathname === "/hp/digest/surge-sent" && typeof body.day === "string") {
+    const now = typeof body.now === "number" ? body.now : Date.now();
+    await markSurgeAlertSent(storage, body.day, now);
+    return Response.json({ ok: true });
+  }
+  if (pathname === "/hp/digest/surge-failed") {
+    const now = typeof body.now === "number" ? body.now : Date.now();
+    await markSurgeAlertFailed(storage, now);
     return Response.json({ ok: true });
   }
   return new Response(null, { status: 404 });
