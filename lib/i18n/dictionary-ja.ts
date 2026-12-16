@@ -210,7 +210,7 @@ export const DICTIONARY_JA: Dictionary = {
   buildService: {
     heading: "サービス構築",
     lead: "自社サービスを運営するやり方そのままで、お客様のAIサービスをつくります。",
-    body: "Medi24、Legalize Haejo、Contents Haejo、Shopzy、Fortunebomを開発・運営しているチームが直接担当します。プランナー・フロントエンド・バックエンド・QAなど専門特化したAIエージェントとともに、アイデアを使えるサービスに仕上げます。",
+    body: "Medi24、LegalReview24、Contents Haejo、Shopzy、Fortunebomを開発・運営しているチームが直接担当します。プランナー・フロントエンド・バックエンド・QAなど専門特化したAIエージェントとともに、アイデアを使えるサービスに仕上げます。",
     proofs: {
       products: "自社で運営するAIソリューション5つ",
       harness: "自社開発のマルチエージェントハーネスoh-my-agent",
@@ -253,7 +253,7 @@ export const DICTIONARY_JA: Dictionary = {
         ],
       },
       "legalize-kr": {
-        name: "Legalize Haejo",
+        name: "LegalReview24",
         tagline: "法令データを分析・比較するAIリサーチツール",
         category: "規制・法令",
         features: [
@@ -319,7 +319,7 @@ export const DICTIONARY_JA: Dictionary = {
         "question": "どんなソリューションがあり、どこから始めればよいですか？",
         "points": [
           "SNSコンテンツの分析と自動投稿はContents Haejo",
-          "法令リサーチとレビュー、法律に基づく文書作成はLegalize Haejo",
+          "法令リサーチとレビュー、法律に基づく文書作成はLegalReview24",
           "予備知識がなくてもCafe24ショップのデザイン修正と運営ができるShopzy",
           "無料の病院ホームページと診療相談・予約管理はMedi24",
           "起業・金運・共同事業運を占いで確かめたいときはFortunebom"
@@ -367,7 +367,7 @@ export const DICTIONARY_JA: Dictionary = {
     productOptions: {
       build: "構築のご相談",
       "contents-haejo": "Contents Haejo",
-      "legalize-kr": "Legalize Haejo",
+      "legalize-kr": "LegalReview24",
       shopzy: "Shopzy",
       medi24: "Medi24",
       fortunebom: "Fortunebom",
