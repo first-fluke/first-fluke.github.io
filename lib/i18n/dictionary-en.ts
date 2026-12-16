@@ -210,7 +210,7 @@ export const DICTIONARY_EN: Dictionary = {
   buildService: {
     heading: "AI Service Development",
     lead: "We build your AI service the way we run our own.",
-    body: "The team that builds and runs Medi24, Legalize Haejo, Contents Haejo, Shopzy, and Fortunebom takes it on directly. With specialized AI agents for planning, frontend, backend, QA and more, we turn your idea into a service you can use.",
+    body: "The team that builds and runs Medi24, LegalReview24, Contents Haejo, Shopzy, and Fortunebom takes it on directly. With specialized AI agents for planning, frontend, backend, QA and more, we turn your idea into a service you can use.",
     proofs: {
       products: "5 AI solutions we run ourselves",
       harness: "oh-my-agent, our multi-agent harness",
@@ -253,7 +253,7 @@ export const DICTIONARY_EN: Dictionary = {
         ],
       },
       "legalize-kr": {
-        name: "Legalize Haejo",
+        name: "LegalReview24",
         tagline: "An AI research tool that analyzes and compares legislation",
         category: "Regulation · Legal",
         features: [
@@ -319,7 +319,7 @@ export const DICTIONARY_EN: Dictionary = {
         "question": "What solutions do you offer, and where do I start?",
         "points": [
           "Contents Haejo for social content analysis and automatic publishing",
-          "Legalize Haejo for legal research and review, and drafting documents grounded in the law",
+          "LegalReview24 for legal research and review, and drafting documents grounded in the law",
           "Shopzy, for editing your Cafe24 store's design and running it with no background knowledge",
           "Medi24 for a free clinic website, patient consultations and booking management",
           "Fortunebom when you want to read your fortune for a new business, wealth or a partnership"
@@ -367,7 +367,7 @@ export const DICTIONARY_EN: Dictionary = {
     productOptions: {
       build: "Service or website build",
       "contents-haejo": "Contents Haejo",
-      "legalize-kr": "Legalize Haejo",
+      "legalize-kr": "LegalReview24",
       shopzy: "Shopzy",
       medi24: "Medi24",
       fortunebom: "Fortunebom",

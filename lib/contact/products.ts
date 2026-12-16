@@ -32,7 +32,7 @@ export const PRODUCT_LABELS: Record<ProductId, string> = {
   build: "구축 문의",
   medi24: "메디24",
   "deploy-haejo": "배포해줘",
-  "legalize-kr": "법률검토해줘",
+  "legalize-kr": "법률검토24",
   shopzy: "샵지",
   fortunebom: "운세봄",
   "contents-haejo": "콘텐츠해줘",

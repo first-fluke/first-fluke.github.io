@@ -21,7 +21,7 @@ export const SOLUTIONS: Solution[] = [
   },
   {
     id: "legalize-kr",
-    name: "법률검토해줘",
+    name: "법률검토24",
     tagline: "법령 데이터를 분석·비교하는 AI 리서치 도구",
     category: "규제 · 법령",
     href: "https://www.legalreview24.com",

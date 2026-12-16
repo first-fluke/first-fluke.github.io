@@ -210,7 +210,7 @@ export const DICTIONARY_KO: Dictionary = {
   buildService: {
     heading: "서비스 구축",
     lead: "직접 운영하는 방식 그대로, 고객의 AI 서비스를 만듭니다.",
-    body: "메디24, 법률검토해줘, 콘텐츠해줘, Shopzy, 운세봄을 만들고 운영하는 팀이 직접 맡습니다. 기획자·프론트엔드·백엔드·QA 등 전문화된 AI 에이전트와 함께 아이디어를 사용 가능한 서비스로 만들어 드립니다.",
+    body: "메디24, 법률검토24, 콘텐츠해줘, Shopzy, 운세봄을 만들고 운영하는 팀이 직접 맡습니다. 기획자·프론트엔드·백엔드·QA 등 전문화된 AI 에이전트와 함께 아이디어를 사용 가능한 서비스로 만들어 드립니다.",
     proofs: {
       products: "직접 운영 중인 AI 솔루션 5개",
       harness: "자체 멀티에이전트 하네스 oh-my-agent",
@@ -253,7 +253,7 @@ export const DICTIONARY_KO: Dictionary = {
         ],
       },
       "legalize-kr": {
-        name: "법률검토해줘",
+        name: "법률검토24",
         tagline: "법령 데이터를 분석·비교하는 AI 리서치 도구",
         category: "규제 · 법령",
         features: [
@@ -319,7 +319,7 @@ export const DICTIONARY_KO: Dictionary = {
         "question": "어떤 솔루션이 있고, 어디서 시작하나요?",
         "points": [
           "SNS 콘텐츠 분석과 자동 발행은 콘텐츠해줘",
-          "법령 리서치와 검토, 법률 기반 문서 작성은 법률검토해줘",
+          "법령 리서치와 검토, 법률 기반 문서 작성은 법률검토24",
           "배경지식이 없어도 카페24 쇼핑몰 디자인 수정과 운영이 가능한 샵지",
           "무료 병원 홈페이지와 진료 상담·예약 관리는 메디24",
           "운세로 창업·재물·동업운을 확인하고 싶을 땐 운세봄"
@@ -367,7 +367,7 @@ export const DICTIONARY_KO: Dictionary = {
     productOptions: {
       build: "구축 문의",
       "contents-haejo": "콘텐츠해줘",
-      "legalize-kr": "법률검토해줘",
+      "legalize-kr": "법률검토24",
       shopzy: "샵지",
       medi24: "메디24",
       fortunebom: "운세봄",
