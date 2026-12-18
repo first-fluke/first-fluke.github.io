@@ -1,3 +1,37 @@
+.signalMap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  container-type: inline-size;
+  aspect-ratio: 1380 / 1060;
+}
+
+/* Crop the plot title and outer border, keeping the full signal scale. */
+.signalMap img {
+  position: absolute;
+  width: 101.45%;
+  max-width: none;
+  left: -0.725%;
+  top: -9.43%;
+}
+
+.signalMap span {
+  position: absolute;
+  right: 2%;
+  font-size: clamp(12px, 2.6cqw, 16px);
+  font-weight: 600;
+}
+
+.strong {
+  bottom: 77%;
+  color: var(--color-glow);
+}
+
+.weak {
+  top: 75%;
+  color: #ffac68;
+}
+
 .photo {
   position: relative;
   container-type: inline-size;

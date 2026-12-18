@@ -7,6 +7,16 @@ import styles from "./ai-section.module.css";
 
 type ResultProps = { copy: Dictionary["ai"] };
 
+function SignalMap({ copy }: ResultProps) {
+  return (
+    <div className={styles.signalMap}>
+      <Image src="/images/ai/signal-3d.jpg" width={1400} height={1205} alt={copy.signal} />
+      <span className={styles.strong}>{copy.strongSignal}</span>
+      <span className={styles.weak}>{copy.deadZone}</span>
+    </div>
+  );
+}
+
 const views = ["abdomen", "4ch", "lvot", "rvot", "3vt"];
 
 function HeartViews({ copy }: ResultProps) {
@@ -80,18 +90,22 @@ export function AiSection({ locale }: { locale: Locale }) {
   const { ai } = DICTIONARIES[locale];
   const models = [
     {
-      title: ai.heart, detail: ai.heartDetail, Result: HeartViews,
-      metrics: [[ai.recall, "90%"], ["AUC", "0.917"]],
+      tab: ai.signalTab, title: ai.signal, detail: ai.signalDetail, Result: SignalMap,
+      metrics: [[ai.predictionGain, "64.9%", "RSRP R² 0.770"], [ai.mappedFloors, ai.floorCount]],
     },
     {
-      title: ai.pipe, detail: ai.pipeDetail, Result: PipeDefect,
+      tab: ai.pipeTab, title: ai.pipe, detail: ai.pipeDetail, Result: PipeDefect,
       metrics: [[ai.accuracy, "93.1%", "Box mAP50"], [ai.speed, ai.duration]],
       caption: ai.grade,
     },
     {
-      title: ai.safety, detail: ai.safetyDetail, Result: SafetyGear,
+      tab: ai.safetyTab, title: ai.safety, detail: ai.safetyDetail, Result: SafetyGear,
       metrics: [[ai.alerts, "100%", "AP 1.000"], [ai.detection, "88.1%", "mAP@0.5 0.881"]],
       caption: ai.throughput,
+    },
+    {
+      tab: ai.heartTab, title: ai.heart, detail: ai.heartDetail, Result: HeartViews,
+      metrics: [[ai.recall, "90%"], ["AUC", "0.917"]],
     },
   ];
 
@@ -100,7 +114,7 @@ export function AiSection({ locale }: { locale: Locale }) {
       <div className="wrap">
         <h2 id="ai-heading" className="display-2">{ai.heading}</h2>
         <p className="mt-5 mb-12 text-lg leading-relaxed md:text-2xl">{ai.intro}</p>
-        <AiCarousel labels={[ai.heartTab, ai.pipeTab, ai.safetyTab]} previous={ai.previous} next={ai.next}>
+        <AiCarousel labels={models.map(({ tab }) => tab)} previous={ai.previous} next={ai.next}>
           {models.map(({ title, detail, Result, metrics, caption }) => (
             <article key={title} className="grid items-center gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:min-h-[32rem]">
               <div>
