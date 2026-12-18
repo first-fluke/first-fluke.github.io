@@ -1,13 +1,80 @@
-@keyframes trace {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
+.photo {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 24px;
+  --mark: var(--color-glow);
 }
 
-@supports (animation-timeline: view()) {
-  .trace {
-    stroke-dasharray: 1;
-    animation: trace linear both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 32%;
-  }
+.photo svg,
+.box {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke-width: 3;
+}
+
+.box {
+  outline: 2px solid var(--mark);
+  outline-offset: -1px;
+  --mark: #ffac68;
+}
+
+.box[data-kind="worker"] {
+  --mark: var(--color-on-dark);
+  outline-width: 1px;
+}
+
+.box[data-kind="helmet"] {
+  --mark: var(--color-glow);
+}
+
+.photo span {
+  position: absolute;
+  background: var(--mark);
+  color: var(--color-abyss);
+  white-space: nowrap;
+  padding: 0.45cqw 0.9cqw;
+  font-size: 3.05cqw;
+  line-height: 1.25;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.photo .joint {
+  left: 18.28125%;
+  top: 63.33333%;
+  font-size: clamp(13px, 3.5cqw, 18px);
+}
+
+.aboveLeft {
+  bottom: 100%;
+  right: 100%;
+  transform: translateX(15%);
+}
+
+.aboveRight {
+  bottom: 100%;
+  left: 0;
+}
+
+.belowLeft {
+  top: 100%;
+  right: 0;
+}
+
+.belowRight {
+  top: 100%;
+  left: 0;
+}
+
+.left {
+  text-align: right;
+  right: 100%;
+  top: 0;
+}
+
+.right {
+  left: 100%;
+  top: 0;
 }
