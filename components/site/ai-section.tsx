@@ -11,8 +11,7 @@ type ResultProps = { copy: Dictionary["ai"] };
 function SignalMap({ copy }: ResultProps) {
   return (
     <AiSlideVisual className={styles.signalMap}>
-      {/* The default slide, so it loads with the page instead of when the section scrolls into view. */}
-      <Image src="/images/ai/signal-building.webp" width={1600} height={1200} alt={copy.signalAlt} loading="eager" />
+      <Image src="/images/ai/signal-building.webp" width={1600} height={1200} alt={copy.signalAlt} />
       <div className={`${styles.pin} ${styles.strong}`}><span>{copy.strongSignal}</span></div>
       <div className={`${styles.pin} ${styles.weak}`}><span>{copy.deadZone}</span></div>
       <div className={`${styles.pin} ${styles.drone}`}><span>{copy.dronePath}</span></div>
