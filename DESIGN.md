@@ -40,18 +40,20 @@ Japanese `/ja/`, privacy pages). Written with the oma-design skill during the
      `홈페이지 구축` are two entries in their own group (`함께 구축` in the
      phone menu), each with its own section. The owner's draft labels are
      used as written.
-  3. Ordering: hero, brand ticker, about, numbers, engineering story,
-     architecture (the fullstack-starter pavilion, the multi-cloud campus and
-     the pinned security walkthrough, three 3D maquettes), products, product
-     guide, service build, website build (with the search charts), team,
-     contact.
+  3. Ordering: hero, brand ticker, about, products, service build, website
+     build (with the search charts), numbers, engineering story, architecture
+     (the fullstack-starter pavilion, the multi-cloud campus and the pinned
+     security walkthrough, three 3D maquettes), AI models, team, product
+     guide, contact.
 
 ## 1. Visual Theme & Atmosphere
 
 A night sea in the brand's greens. Deep-water sections (hero, numbers, the
-oh-my-agent panel, architecture, contact, footer) alternate with paper-light
-reading sections (about, products, guide, builds, team) so the page has a rhythm
-of dark moments and calm reading. Motion explains things: the clover turns and sinks,
+oh-my-agent panel, architecture, AI models, contact, footer) alternate with
+paper-light reading sections (about, products, guide, builds, team) so the page
+has a rhythm of dark moments and calm reading. Neighbouring sections never share
+a ground: about sits on Mist under the Paper products, and the AI models sit on
+Deep under the Abyss architecture. Motion explains things: the clover turns and sinks,
 a request travels through the agents, one product at a time comes into focus,
 numbers count up, bars rise. Everything readable is HTML; the canvas only
 draws the scene.
@@ -69,12 +71,12 @@ with search-visibility charts.
 | Forest (brand) | `#0f4c3a` | `--color-primary` | Headings and primary buttons on light; "after" bars |
 | Clover (brand) | `#7ab94c` | `--color-accent` | Check marks, decoration on light (not text: 2.3:1) |
 | Paper | `#fafaf7` | `--color-bg` | Light reading ground |
-| Mist | `#e8f0e4` | `--color-bg-soft` | Second light ground, screenshot stages |
+| Mist | `#e8f0e4` | `--color-bg-soft` | Second light ground (about, engineering story, team), screenshot stages |
 | Ink | `#1f2a26` | `--color-fg` | Body text on light (13.9:1 on Paper) |
 | Ink muted | `#5c6660` | `--color-fg-muted` | Secondary text on light (5.9:1 on Paper) |
 | Line | `#e5e7e2` | `--color-border` | Rules inside content |
 | Abyss | `#04140f` | `--color-abyss` | Dark ground: hero, numbers, contact, footer, header |
-| Deep | `#0a2a20` | `--color-deep` | Filled cards on Abyss |
+| Deep | `#0a2a20` | `--color-deep` | Filled cards on Abyss; AI models ground (Foam muted about 7.3:1) |
 | Deep raised | `#0f3528` | `--color-deep-raised` | Active card on Deep, hover |
 | Deep line | `#1d4a3a` | `--color-deep-line` | Solid rules and rails on dark |
 | Foam | `#eef4ec` | `--color-on-dark` | Text on dark (about 17:1 on Abyss) |
@@ -119,9 +121,9 @@ Operating-system fonts only; no web fonts are loaded.
 
 - **Header** (`site-header.tsx`): fixed, 64px (72px from md). Transparent over
   the hero, Abyss at 92% with blur after 24px of scroll. From 1280px: inline
-  menu in four groups separated by 1px rules: 소개 · 엔지니어링 · 아키텍처 |
-  솔루션 | 서비스 구축 · 홈페이지 구축 | 팀, then language and `문의하기`
-  (inverse button). Below 1280px: a 44px menu button opens a full-screen dialog
+  menu in page order, five groups separated by 1px rules: 소개 | 솔루션 |
+  서비스 구축 · 홈페이지 구축 | 엔지니어링 · 아키텍처 | 팀, then language and
+  `문의하기` (inverse button). Below 1280px: a 44px menu button opens a full-screen dialog
   (`role="dialog"`, `aria-modal`, focus moves to close, Tab trapped, Escape
   closes and returns focus, Lenis paused) with group headings 직접 운영 and
   함께 구축. The current section gets `aria-current="location"`. A skip link
