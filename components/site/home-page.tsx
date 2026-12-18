@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { AiSection } from "@/components/site/ai-section";
 import { ArchitectureSection } from "@/components/site/architecture-section";
 import { BackToTop } from "@/components/site/back-to-top";
 import { BrandMarquee } from "@/components/site/brand-marquee";
@@ -37,6 +38,7 @@ export function HomePage({ locale = "ko" }: { locale?: Locale }) {
         <OmaSection />
         <ArchitectureSection />
         <SolutionsShowcase />
+        <AiSection locale={locale} />
         <BuildServiceSection />
         <WebsiteProjectsSection />
         <TeamSection />
