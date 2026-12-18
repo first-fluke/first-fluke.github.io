@@ -7,6 +7,17 @@ import styles from "./ai-section.module.css";
 
 type ResultProps = { copy: Dictionary["ai"] };
 
+function SignalMap({ copy }: ResultProps) {
+  return (
+    <div className={styles.signalMap}>
+      <Image src="/images/ai/signal-building.webp" width={1600} height={1200} alt={copy.signalAlt} />
+      <div className={`${styles.pin} ${styles.strong}`}><span>{copy.strongSignal}</span></div>
+      <div className={`${styles.pin} ${styles.weak}`}><span>{copy.deadZone}</span></div>
+      <div className={`${styles.pin} ${styles.drone}`}><span>{copy.dronePath}</span></div>
+    </div>
+  );
+}
+
 const views = ["abdomen", "4ch", "lvot", "rvot", "3vt"];
 
 function HeartViews({ copy }: ResultProps) {
@@ -30,7 +41,7 @@ function HeartViews({ copy }: ResultProps) {
 
 function PipeDefect({ copy }: ResultProps) {
   return (
-    <div className={styles.photo}>
+    <div className={`${styles.photo} ${styles.pipe}`}>
       <Image src="/images/ai/sewer.jpg" width={640} height={480} alt={copy.pipe} />
       <svg viewBox="0 0 640 480" aria-hidden="true">
         <defs>
@@ -64,7 +75,7 @@ const detections = [
 
 function SafetyGear({ copy }: ResultProps) {
   return (
-    <div className={`${styles.photo} mx-auto max-w-[480px]`}>
+    <div className={`${styles.photo} ${styles.gear} mx-auto max-w-[480px]`}>
       <Image src="/images/ai/ppe.jpg" width={640} height={640} alt={copy.safety} />
       {detections.map(([key, score, x, y, width, height, position]) => (
         <div key={key + score} className={styles.box} data-kind={key}
@@ -80,18 +91,22 @@ export function AiSection({ locale }: { locale: Locale }) {
   const { ai } = DICTIONARIES[locale];
   const models = [
     {
-      title: ai.heart, detail: ai.heartDetail, Result: HeartViews,
-      metrics: [[ai.recall, "90%"], ["AUC", "0.917"]],
+      task: ai.predictionTab, tab: ai.signalTab, title: ai.signal, detail: ai.signalDetail, Result: SignalMap,
+      metrics: [[ai.predictionGain, "64.9%", "RSRP R² 0.770"], [ai.mappedFloors, ai.floorCount]],
     },
     {
-      title: ai.pipe, detail: ai.pipeDetail, Result: PipeDefect,
+      task: ai.detectionTab, tab: ai.pipeTab, title: ai.pipe, detail: ai.pipeDetail, Result: PipeDefect,
       metrics: [[ai.accuracy, "93.1%", "Box mAP50"], [ai.speed, ai.duration]],
       caption: ai.grade,
     },
     {
-      title: ai.safety, detail: ai.safetyDetail, Result: SafetyGear,
+      task: ai.detectionTab, tab: ai.safetyTab, title: ai.safety, detail: ai.safetyDetail, Result: SafetyGear,
       metrics: [[ai.alerts, "100%", "AP 1.000"], [ai.detection, "88.1%", "mAP@0.5 0.881"]],
       caption: ai.throughput,
+    },
+    {
+      task: ai.classificationTab, tab: ai.heartTab, title: ai.heart, detail: ai.heartDetail, Result: HeartViews,
+      metrics: [[ai.recall, "90%"], ["AUC", "0.917"]],
     },
   ];
 
@@ -100,13 +115,13 @@ export function AiSection({ locale }: { locale: Locale }) {
       <div className="wrap">
         <h2 id="ai-heading" className="display-2">{ai.heading}</h2>
         <p className="mt-5 mb-12 text-lg leading-relaxed md:text-2xl">{ai.intro}</p>
-        <AiCarousel labels={[ai.heartTab, ai.pipeTab, ai.safetyTab]} previous={ai.previous} next={ai.next}>
+        <AiCarousel cases={models.map(({ task, tab }) => ({ task, tab }))} previous={ai.previous} next={ai.next}>
           {models.map(({ title, detail, Result, metrics, caption }) => (
-            <article key={title} className="grid items-center gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:min-h-[32rem]">
+            <article key={title} className="grid items-center gap-10 lg:grid-cols-[5fr_7fr] lg:items-start lg:gap-16 lg:h-[33rem]">
               <div>
                 <h3 className="text-[1.5rem] leading-snug font-bold tracking-tight text-balance md:text-[2rem]">{title}</h3>
                 <p className="mt-5 text-[var(--color-on-dark-muted)] leading-[1.8] md:text-[17px]">{detail}</p>
-                <dl className="mt-8 flex gap-8 md:gap-14">
+                <dl data-form-actions className="mt-8 flex gap-8 md:gap-14">
                   {metrics.map(([label, value, metric]) => (
                     <div key={label}>
                       <dt className="text-sm md:text-base">{label}</dt>
@@ -118,8 +133,10 @@ export function AiSection({ locale }: { locale: Locale }) {
                   ))}
                 </dl>
               </div>
-              <figure data-form-actions className="mx-auto w-full max-w-[632px]">
-                <Result copy={ai} />
+              <figure data-form-actions className={`mx-auto w-full max-w-[632px] ${styles.media}`}>
+                <div className={styles.stage}>
+                  <Result copy={ai} />
+                </div>
                 {caption && <figcaption className="mt-4 text-center text-sm leading-relaxed text-[var(--color-on-dark-muted)] md:text-base">{caption}</figcaption>}
               </figure>
             </article>

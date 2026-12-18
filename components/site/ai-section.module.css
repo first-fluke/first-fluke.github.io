@@ -1,3 +1,128 @@
+.signalMap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  container-type: inline-size;
+  aspect-ratio: 4 / 3;
+}
+
+.signalMap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Callouts: a dot on the thing it names, a leader line, and the label in the
+   dark margin around the building, so the text never sits on the bright
+   floors. The frame is 4:3, so 1% of its height is 0.75cqw. */
+.pin {
+  position: absolute;
+  width: 0;
+  height: 0;
+  --mark: var(--color-on-dark);
+}
+
+.pin::before,
+.pin::after {
+  content: "";
+  position: absolute;
+  background: var(--mark);
+}
+
+.pin::before {
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgb(4 20 15 / 0.6);
+}
+
+.pin::after {
+  box-shadow: 0 0 0 1px rgb(4 20 15 / 0.4);
+}
+
+.pin span {
+  position: absolute;
+  font-size: clamp(11px, 2.6cqw, 16px);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgb(4 20 15 / 0.7);
+}
+
+/* Green patch of the roof; the label sits above the building. */
+.strong {
+  left: 74%;
+  top: 15%;
+  --mark: var(--color-glow);
+}
+
+.strong::after {
+  left: -1px;
+  bottom: 5px;
+  width: 2px;
+  height: calc(5.625cqw - 9px);
+}
+
+.strong span {
+  left: 0.8cqw;
+  bottom: 5.625cqw;
+  color: var(--color-glow);
+}
+
+/* Red lower floors; the label sits under the building. */
+.weak {
+  left: 73%;
+  top: 66%;
+  --mark: #ffac68;
+}
+
+.weak::after {
+  left: -1px;
+  top: 5px;
+  width: 2px;
+  height: calc(18.75cqw - 9px);
+}
+
+.weak span {
+  left: 0.8cqw;
+  top: 18.75cqw;
+  color: #ffac68;
+}
+
+/* The flight path on the left; the line stops at the path itself. */
+.drone {
+  left: 22.8%;
+  top: 50%;
+}
+
+.drone::before {
+  content: none;
+}
+
+.drone::after {
+  right: 5px;
+  top: -1px;
+  width: calc(3cqw - 8px);
+  height: 2px;
+}
+
+.drone span {
+  right: 3cqw;
+  top: 0;
+  transform: translateY(-50%);
+  font-size: clamp(11px, 2.2cqw, 14px);
+  color: var(--color-on-dark);
+}
+
+/* Phones: this label would crowd the flight path, so it is left out. */
+@container (max-width: 480px) {
+  .drone {
+    display: none;
+  }
+}
+
 .photo {
   position: relative;
   container-type: inline-size;
@@ -84,4 +209,44 @@
 
 .right::before {
   right: 100%;
+}
+
+/* Desktop: every slide gets the same media box, so switching slides moves
+   nothing outside the slide (contact button, section edge, next section).
+   The stage is as tall as the tallest visual at this width; each visual keeps
+   its own shape and is fitted inside it, never stretched or cropped. */
+@media (min-width: 1024px) {
+  .media {
+    /* 30rem stage + 2.75rem caption row (1rem margin + one 1.625rem line). */
+    height: 33rem;
+  }
+
+  .stage {
+    display: grid;
+    place-items: center;
+    height: 30rem;
+  }
+
+  /* 30rem × 4 / 3 */
+  .signalMap {
+    width: min(100%, 40rem);
+  }
+
+  /* 30rem × 4 / 3 */
+  .pipe {
+    width: min(100%, 40rem);
+    aspect-ratio: 4 / 3;
+  }
+
+  .gear {
+    width: min(100%, 30rem);
+    aspect-ratio: 1 / 1;
+  }
+
+  /* Fill the fitted frame exactly, so the overlay and the boxes stay aligned
+     with the photo even before it loads. */
+  .photo img {
+    width: 100%;
+    height: 100%;
+  }
 }

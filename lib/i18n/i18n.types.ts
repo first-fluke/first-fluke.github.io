@@ -209,9 +209,22 @@ export interface Dictionary {
   ai: {
     heading: string;
     intro: string;
-    heartTab: string;
+    predictionTab: string;
+    detectionTab: string;
+    classificationTab: string;
+    signalTab: string;
     pipeTab: string;
     safetyTab: string;
+    heartTab: string;
+    signal: string;
+    signalDetail: string;
+    signalAlt: string;
+    predictionGain: string;
+    mappedFloors: string;
+    floorCount: string;
+    strongSignal: string;
+    deadZone: string;
+    dronePath: string;
     previous: string;
     next: string;
     standard: string;
