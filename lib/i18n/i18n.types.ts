@@ -206,6 +206,29 @@ export interface Dictionary {
     doneLabel: string;
   };
   architecture: ArchitectureCopy;
+  ai: {
+    heading: string;
+    intro: string;
+    heart: string;
+    heartDetail: string;
+    auc: string;
+    recall: string;
+    encoder: string;
+    pipe: string;
+    pipeDetail: string;
+    speed: string;
+    box: string;
+    mask: string;
+    safety: string;
+    safetyDetail: string;
+    comparison: string;
+    precision: string;
+    f1: string;
+    helmet: string;
+    face: string;
+    vest: string;
+    throughput: string;
+  };
   numbers: {
     heading: string;
     intro: string;

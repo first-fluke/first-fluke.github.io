@@ -1,0 +1,13 @@
+@keyframes trace {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@supports (animation-timeline: view()) {
+  .trace {
+    stroke-dasharray: 1;
+    animation: trace linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 32%;
+  }
+}
