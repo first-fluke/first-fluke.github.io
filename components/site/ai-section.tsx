@@ -3,18 +3,20 @@ import { LinkButton } from "@/components/ui/button";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import type { Dictionary, Locale } from "@/lib/i18n/i18n.types";
 import { AiCarousel } from "./ai-carousel";
+import { AiSlideVisual } from "./ai-slide-visual";
 import styles from "./ai-section.module.css";
 
 type ResultProps = { copy: Dictionary["ai"] };
 
 function SignalMap({ copy }: ResultProps) {
   return (
-    <div className={styles.signalMap}>
-      <Image src="/images/ai/signal-building.webp" width={1600} height={1200} alt={copy.signalAlt} />
+    <AiSlideVisual className={styles.signalMap}>
+      {/* The default slide, so it loads with the page instead of when the section scrolls into view. */}
+      <Image src="/images/ai/signal-building.webp" width={1600} height={1200} alt={copy.signalAlt} loading="eager" />
       <div className={`${styles.pin} ${styles.strong}`}><span>{copy.strongSignal}</span></div>
       <div className={`${styles.pin} ${styles.weak}`}><span>{copy.deadZone}</span></div>
       <div className={`${styles.pin} ${styles.drone}`}><span>{copy.dronePath}</span></div>
-    </div>
+    </AiSlideVisual>
   );
 }
 
@@ -41,7 +43,7 @@ function HeartViews({ copy }: ResultProps) {
 
 function PipeDefect({ copy }: ResultProps) {
   return (
-    <div className={`${styles.photo} ${styles.pipe}`}>
+    <AiSlideVisual className={`${styles.photo} ${styles.pipe}`}>
       <Image src="/images/ai/sewer.jpg" width={640} height={480} alt={copy.pipe} />
       <svg viewBox="0 0 640 480" aria-hidden="true">
         <defs>
@@ -59,7 +61,7 @@ function PipeDefect({ copy }: ResultProps) {
         <rect x="117" y="17" width="289" height="287" stroke="var(--color-glow)" />
       </svg>
       <span className={styles.joint}>{copy.joint} 97.4%</span>
-    </div>
+    </AiSlideVisual>
   );
 }
 
@@ -75,7 +77,7 @@ const detections = [
 
 function SafetyGear({ copy }: ResultProps) {
   return (
-    <div className={`${styles.photo} ${styles.gear} mx-auto max-w-[480px]`}>
+    <AiSlideVisual className={`${styles.photo} ${styles.gear} mx-auto max-w-[480px]`}>
       <Image src="/images/ai/ppe.jpg" width={640} height={640} alt={copy.safety} />
       {detections.map(([key, score, x, y, width, height, position]) => (
         <div key={key + score} className={styles.box} data-kind={key}
@@ -83,7 +85,7 @@ function SafetyGear({ copy }: ResultProps) {
           <span className={styles[position]}>{copy[key]} {key === "noMask" && <br />}{score}</span>
         </div>
       ))}
-    </div>
+    </AiSlideVisual>
   );
 }
 

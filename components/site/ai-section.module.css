@@ -211,6 +211,27 @@
   right: 100%;
 }
 
+/* The overlay belongs to the picture under it: labels, leader lines, boxes
+   and masks stay out of sight until that picture has loaded, then fade in.
+   AiSlideVisual flips data-loaded once the image is ready. Opacity only, so
+   no size changes. */
+.signalMap > :not(img),
+.photo > :not(img) {
+  transition: opacity 200ms ease;
+}
+
+.signalMap[data-loaded="false"] > :not(img),
+.photo[data-loaded="false"] > :not(img) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signalMap > :not(img),
+  .photo > :not(img) {
+    transition: none;
+  }
+}
+
 /* Desktop: every slide gets the same media box, so switching slides moves
    nothing outside the slide (contact button, section edge, next section).
    The stage is as tall as the tallest visual at this width; each visual keeps
