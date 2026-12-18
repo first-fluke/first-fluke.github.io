@@ -1,3 +1,4 @@
+import { LinkButton } from "@/components/ui/button";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import type { Dictionary, Locale } from "@/lib/i18n/i18n.types";
 import styles from "./ai-section.module.css";
@@ -14,7 +15,7 @@ const views = [
 
 function HeartViews({ copy }: DiagramProps) {
   return (
-    <svg viewBox="0 0 560 290" role="img" aria-label={views.map(([name]) => name).join(", ") + " → ConvNeXt-Tiny"}>
+    <svg viewBox="0 0 560 290" role="img" aria-label={views.map(([name]) => name).join(", ") + " → " + copy.encoder}>
       <defs>
         <radialGradient id="scan" cx=".5" cy="0" r="1">
           <stop stopColor="var(--color-on-dark-muted)" />
@@ -112,17 +113,16 @@ export function AiSection({ locale }: { locale: Locale }) {
   const models = [
     {
       title: ai.heart, detail: ai.heartDetail, Diagram: HeartViews,
-      metrics: [[ai.auc, "0.917"], [ai.recall, "0.90"]],
-      caption: "ConvNeXt-Tiny",
+      metrics: [[ai.recall, "0.90"], ["AUC", "0.917"]],
     },
     {
       title: ai.pipe, detail: ai.pipeDetail, Diagram: PipeDefect,
-      metrics: [["Box mAP50", "0.931"], ["Mask mAP50", "0.788"]],
-      caption: ai.speed,
+      metrics: [[ai.accuracy, "93.1%", "Box mAP50 0.931"], [ai.speed, ai.duration]],
+      caption: ai.grade,
     },
     {
-      title: ai.safety, detail: ai.safetyDetail, comparison: ai.comparison, Diagram: SafetyGear,
-      metrics: [[ai.precision, "0.881"], [ai.f1, "0.867"]],
+      title: ai.safety, detail: ai.safetyDetail, Diagram: SafetyGear,
+      metrics: [[ai.alerts + " AP", "1.000", "AUROC 0.999"], [ai.detection, "0.881", "mAP@0.5"]],
       caption: ai.throughput,
     },
   ];
@@ -132,27 +132,34 @@ export function AiSection({ locale }: { locale: Locale }) {
       <div className="wrap">
         <h2 id="ai-heading" className="display-2">{ai.heading}</h2>
         <p className="mt-5 mb-12 text-lg leading-relaxed md:text-2xl">{ai.intro}</p>
-        {models.map(({ title, detail, comparison, Diagram, metrics, caption }) => (
-          <article key={title} className="grid items-center gap-10 border-t border-[var(--color-deep-line)] py-14 last:pb-0 lg:grid-cols-[5fr_7fr] lg:gap-20 lg:py-20">
+        {models.map(({ title, detail, Diagram, metrics, caption }) => (
+          <article key={title} className="grid items-center gap-10 border-t border-[var(--color-deep-line)] py-14 last-of-type:pb-0 lg:grid-cols-[5fr_7fr] lg:gap-20 lg:py-20">
             <div>
               <h3 className="text-[1.5rem] leading-snug font-bold tracking-tight text-balance md:text-[2rem]">{title}</h3>
               <p className="mt-5 text-[var(--color-on-dark-muted)] leading-[1.8] md:text-[17px]">{detail}</p>
-              {comparison && <p className="mt-3 text-[var(--color-on-dark-muted)] leading-[1.8] md:text-[17px]">{comparison}</p>}
               <dl className="mt-8 flex gap-8 md:gap-14">
-                {metrics.map(([label, value]) => (
+                {metrics.map(([label, value, metric]) => (
                   <div key={label}>
                     <dt className="text-sm md:text-base">{label}</dt>
-                    <dd className="mt-2 text-[2.1rem] leading-none font-extrabold tracking-[-0.04em] text-[var(--color-glow)] tabular-nums md:text-5xl">{value}</dd>
+                    <dd className="mt-2">
+                      <span className="block text-[2.1rem] leading-none font-extrabold tracking-[-0.04em] text-[var(--color-glow)] tabular-nums md:text-5xl">{value}</span>
+                      {metric && <span className="mt-2 block text-sm text-[var(--color-on-dark-muted)]">{metric}</span>}
+                    </dd>
                   </div>
                 ))}
               </dl>
             </div>
             <figure className="mx-auto w-full max-w-[560px] text-[var(--color-glow)]">
               <Diagram copy={ai} />
-              <figcaption className="mt-4 text-center text-sm leading-relaxed text-[var(--color-on-dark-muted)] md:text-base">{caption}</figcaption>
+              {caption && <figcaption className="mt-4 text-center text-sm leading-relaxed text-[var(--color-on-dark-muted)] md:text-base">{caption}</figcaption>}
             </figure>
           </article>
         ))}
+        <div className="mt-9 flex justify-end" data-form-actions>
+          <LinkButton href="#contact" variant="inverse" size="lg">
+            {ai.cta}
+          </LinkButton>
+        </div>
       </div>
     </section>
   );
