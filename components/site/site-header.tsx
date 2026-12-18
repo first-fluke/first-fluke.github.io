@@ -15,29 +15,30 @@ type NavKey = keyof NavItemsCopy;
 
 interface NavGroup {
   /** `run`: what FIRST FLUKE runs itself; `build`: what it builds for customers. */
-  id: "company" | "run" | "build" | "people";
+  id: "company" | "run" | "build" | "engineering" | "people";
   items: { key: NavKey; href: string }[];
 }
 
 /**
- * The menu keeps what FIRST FLUKE runs (Solutions) apart from what it builds
- * for customers (service and website builds): DESIGN.md section 4, Navigation.
+ * The menu follows the page's section order and keeps what FIRST FLUKE runs
+ * (Solutions) apart from what it builds for customers (service and website
+ * builds): DESIGN.md section 4, Header.
  */
 const NAV_GROUPS: NavGroup[] = [
-  {
-    id: "company",
-    items: [
-      { key: "about", href: "#about" },
-      { key: "engineering", href: "#oma" },
-      { key: "architecture", href: "#architecture" },
-    ],
-  },
+  { id: "company", items: [{ key: "about", href: "#about" }] },
   { id: "run", items: [{ key: "solutions", href: "#solutions" }] },
   {
     id: "build",
     items: [
       { key: "buildService", href: "#build-service" },
       { key: "buildWebsite", href: "#websites" },
+    ],
+  },
+  {
+    id: "engineering",
+    items: [
+      { key: "engineering", href: "#oma" },
+      { key: "architecture", href: "#architecture" },
     ],
   },
   { id: "people", items: [{ key: "team", href: "#team" }] },
@@ -156,7 +157,7 @@ export function SiteHeader() {
               {NAV_GROUPS.map((group, index) => (
                 <Fragment key={group.id}>
                   {index > 0 && (
-                    <li aria-hidden className="mx-2 h-4 w-px bg-white/20" />
+                    <li aria-hidden className="mx-1 h-4 w-px bg-white/20" />
                   )}
                   {group.items.map((item) => (
                     <li key={item.href}>
