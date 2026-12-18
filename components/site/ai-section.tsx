@@ -40,7 +40,7 @@ function HeartViews({ copy }: ResultProps) {
 
 function PipeDefect({ copy }: ResultProps) {
   return (
-    <div className={styles.photo}>
+    <div className={`${styles.photo} ${styles.pipe}`}>
       <Image src="/images/ai/sewer.jpg" width={640} height={480} alt={copy.pipe} />
       <svg viewBox="0 0 640 480" aria-hidden="true">
         <defs>
@@ -74,7 +74,7 @@ const detections = [
 
 function SafetyGear({ copy }: ResultProps) {
   return (
-    <div className={`${styles.photo} mx-auto max-w-[480px]`}>
+    <div className={`${styles.photo} ${styles.gear} mx-auto max-w-[480px]`}>
       <Image src="/images/ai/ppe.jpg" width={640} height={640} alt={copy.safety} />
       {detections.map(([key, score, x, y, width, height, position]) => (
         <div key={key + score} className={styles.box} data-kind={key}
@@ -116,7 +116,7 @@ export function AiSection({ locale }: { locale: Locale }) {
         <p className="mt-5 mb-12 text-lg leading-relaxed md:text-2xl">{ai.intro}</p>
         <AiCarousel cases={models.map(({ task, tab }) => ({ task, tab }))} previous={ai.previous} next={ai.next}>
           {models.map(({ title, detail, Result, metrics, caption }) => (
-            <article key={title} className="grid items-center gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:min-h-[32rem]">
+            <article key={title} className="grid items-center gap-10 lg:grid-cols-[5fr_7fr] lg:items-start lg:gap-16 lg:h-[33rem]">
               <div>
                 <h3 className="text-[1.5rem] leading-snug font-bold tracking-tight text-balance md:text-[2rem]">{title}</h3>
                 <p className="mt-5 text-[var(--color-on-dark-muted)] leading-[1.8] md:text-[17px]">{detail}</p>
@@ -132,8 +132,10 @@ export function AiSection({ locale }: { locale: Locale }) {
                   ))}
                 </dl>
               </div>
-              <figure data-form-actions className="mx-auto w-full max-w-[632px]">
-                <Result copy={ai} />
+              <figure data-form-actions className={`mx-auto w-full max-w-[632px] ${styles.media}`}>
+                <div className={styles.stage}>
+                  <Result copy={ai} />
+                </div>
                 {caption && <figcaption className="mt-4 text-center text-sm leading-relaxed text-[var(--color-on-dark-muted)] md:text-base">{caption}</figcaption>}
               </figure>
             </article>

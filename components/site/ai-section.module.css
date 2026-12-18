@@ -119,3 +119,43 @@
 .right::before {
   right: 100%;
 }
+
+/* Desktop: every slide gets the same media box, so switching slides moves
+   nothing outside the slide (contact button, section edge, next section).
+   The stage is as tall as the tallest visual at this width; each visual keeps
+   its own shape and is fitted inside it, never stretched or cropped. */
+@media (min-width: 1024px) {
+  .media {
+    /* 30rem stage + 2.75rem caption row (1rem margin + one 1.625rem line). */
+    height: 33rem;
+  }
+
+  .stage {
+    display: grid;
+    place-items: center;
+    height: 30rem;
+  }
+
+  /* 30rem × 1380 / 1060 */
+  .signalMap {
+    width: min(100%, 39.0566rem);
+  }
+
+  /* 30rem × 4 / 3 */
+  .pipe {
+    width: min(100%, 40rem);
+    aspect-ratio: 4 / 3;
+  }
+
+  .gear {
+    width: min(100%, 30rem);
+    aspect-ratio: 1 / 1;
+  }
+
+  /* Fill the fitted frame exactly, so the overlay and the boxes stay aligned
+     with the photo even before it loads. */
+  .photo img {
+    width: 100%;
+    height: 100%;
+  }
+}
