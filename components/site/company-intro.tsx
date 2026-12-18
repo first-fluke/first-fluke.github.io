@@ -28,7 +28,7 @@ export function CompanyIntro() {
     <section
       ref={sectionRef}
       id="about"
-      className="relative overflow-clip bg-[var(--color-bg)] py-28 md:py-40 lg:py-48"
+      className="relative overflow-clip bg-[var(--color-bg-soft)] py-28 md:py-40 lg:py-48"
     >
       <motion.div
         aria-hidden

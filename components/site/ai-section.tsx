@@ -112,7 +112,7 @@ export function AiSection({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <section id="ai" aria-labelledby="ai-heading" className="on-dark bg-[var(--color-abyss)] py-28 text-[var(--color-on-dark)] md:py-40">
+    <section id="ai" aria-labelledby="ai-heading" className="on-dark bg-[var(--color-deep)] py-28 text-[var(--color-on-dark)] md:py-40">
       <div className="wrap">
         <h2 id="ai-heading" className="display-2">{ai.heading}</h2>
         <p className="mt-5 mb-12 text-lg leading-relaxed md:text-2xl">{ai.intro}</p>
