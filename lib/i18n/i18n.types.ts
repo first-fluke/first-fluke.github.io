@@ -218,11 +218,13 @@ export interface Dictionary {
     heartTab: string;
     signal: string;
     signalDetail: string;
+    signalAlt: string;
     predictionGain: string;
     mappedFloors: string;
     floorCount: string;
     strongSignal: string;
     deadZone: string;
+    dronePath: string;
     previous: string;
     next: string;
     standard: string;

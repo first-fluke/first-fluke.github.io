@@ -10,9 +10,10 @@ type ResultProps = { copy: Dictionary["ai"] };
 function SignalMap({ copy }: ResultProps) {
   return (
     <div className={styles.signalMap}>
-      <Image src="/images/ai/signal-3d.jpg" width={1400} height={1205} alt={copy.signal} />
-      <span className={styles.strong}>{copy.strongSignal}</span>
-      <span className={styles.weak}>{copy.deadZone}</span>
+      <Image src="/images/ai/signal-building.webp" width={1600} height={1200} alt={copy.signalAlt} />
+      <div className={`${styles.pin} ${styles.strong}`}><span>{copy.strongSignal}</span></div>
+      <div className={`${styles.pin} ${styles.weak}`}><span>{copy.deadZone}</span></div>
+      <div className={`${styles.pin} ${styles.drone}`}><span>{copy.dronePath}</span></div>
     </div>
   );
 }

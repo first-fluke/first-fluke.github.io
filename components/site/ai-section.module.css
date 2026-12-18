@@ -3,33 +3,124 @@
   overflow: hidden;
   border-radius: 24px;
   container-type: inline-size;
-  aspect-ratio: 1380 / 1060;
+  aspect-ratio: 4 / 3;
 }
 
-/* Crop the plot title and outer border, keeping the full signal scale. */
 .signalMap img {
-  position: absolute;
-  width: 101.45%;
-  max-width: none;
-  left: -0.725%;
-  top: -9.43%;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.signalMap span {
+/* Callouts: a dot on the thing it names, a leader line, and the label in the
+   dark margin around the building, so the text never sits on the bright
+   floors. The frame is 4:3, so 1% of its height is 0.75cqw. */
+.pin {
   position: absolute;
-  right: 2%;
-  font-size: clamp(12px, 2.6cqw, 16px);
+  width: 0;
+  height: 0;
+  --mark: var(--color-on-dark);
+}
+
+.pin::before,
+.pin::after {
+  content: "";
+  position: absolute;
+  background: var(--mark);
+}
+
+.pin::before {
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgb(4 20 15 / 0.6);
+}
+
+.pin::after {
+  box-shadow: 0 0 0 1px rgb(4 20 15 / 0.4);
+}
+
+.pin span {
+  position: absolute;
+  font-size: clamp(11px, 2.6cqw, 16px);
   font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgb(4 20 15 / 0.7);
 }
 
+/* Green patch of the roof; the label sits above the building. */
 .strong {
-  bottom: 77%;
+  left: 74%;
+  top: 15%;
+  --mark: var(--color-glow);
+}
+
+.strong::after {
+  left: -1px;
+  bottom: 5px;
+  width: 2px;
+  height: calc(5.625cqw - 9px);
+}
+
+.strong span {
+  left: 0.8cqw;
+  bottom: 5.625cqw;
   color: var(--color-glow);
 }
 
+/* Red lower floors; the label sits under the building. */
 .weak {
-  top: 75%;
+  left: 73%;
+  top: 66%;
+  --mark: #ffac68;
+}
+
+.weak::after {
+  left: -1px;
+  top: 5px;
+  width: 2px;
+  height: calc(18.75cqw - 9px);
+}
+
+.weak span {
+  left: 0.8cqw;
+  top: 18.75cqw;
   color: #ffac68;
+}
+
+/* The flight path on the left; the line stops at the path itself. */
+.drone {
+  left: 22.8%;
+  top: 50%;
+}
+
+.drone::before {
+  content: none;
+}
+
+.drone::after {
+  right: 5px;
+  top: -1px;
+  width: calc(3cqw - 8px);
+  height: 2px;
+}
+
+.drone span {
+  right: 3cqw;
+  top: 0;
+  transform: translateY(-50%);
+  font-size: clamp(11px, 2.2cqw, 14px);
+  color: var(--color-on-dark);
+}
+
+/* Phones: this label would crowd the flight path, so it is left out. */
+@container (max-width: 480px) {
+  .drone {
+    display: none;
+  }
 }
 
 .photo {
@@ -136,9 +227,9 @@
     height: 30rem;
   }
 
-  /* 30rem × 1380 / 1060 */
+  /* 30rem × 4 / 3 */
   .signalMap {
-    width: min(100%, 39.0566rem);
+    width: min(100%, 40rem);
   }
 
   /* 30rem × 4 / 3 */
