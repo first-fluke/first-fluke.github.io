@@ -11,13 +11,13 @@ const views = ["abdomen", "4ch", "lvot", "rvot", "3vt"];
 
 function HeartViews({ copy }: ResultProps) {
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-[612px] space-y-6">
       {[copy.standard, copy.attention].map((label, row) => (
         <div key={label}>
           <p className="mb-3 font-medium">{label}</p>
           <div className="grid grid-cols-5 gap-1 sm:gap-2">
             {views.map((view) => (
-              <Image key={view} width={120} height={120} className="w-full rounded-md"
+              <Image key={view} width={row ? 116 : 118} height={row ? 116 : 118} className="aspect-square w-full rounded-md"
                 src={`/images/ai/fetal-${view}${row ? "-focus" : ""}.jpg`}
                 alt={`${label} · ${view.toUpperCase()}`} />
             ))}
@@ -33,7 +33,18 @@ function PipeDefect({ copy }: ResultProps) {
     <div className={styles.photo}>
       <Image src="/images/ai/sewer.jpg" width={640} height={480} alt={copy.pipe} />
       <svg viewBox="0 0 640 480" aria-hidden="true">
-        <image href="/images/ai/sewer-mask-0.png" x="117" y="17" width="289" height="287" opacity=".38" />
+        <defs>
+          <filter id="sewer-defect" colorInterpolationFilters="sRGB">
+            <feFlood floodColor="var(--color-accent)" floodOpacity=".42" />
+            <feComposite in2="SourceAlpha" operator="in" result="tint" />
+            <feMorphology in="SourceAlpha" operator="erode" radius="4" result="interior" />
+            <feComposite in="SourceAlpha" in2="interior" operator="out" result="edge" />
+            <feFlood floodColor="var(--color-glow)" />
+            <feComposite in2="edge" operator="in" />
+            <feComposite in2="tint" operator="over" />
+          </filter>
+        </defs>
+        <image href="/images/ai/sewer-mask-0.png" x="117" y="17" width="289" height="287" filter="url(#sewer-defect)" />
         <rect x="117" y="17" width="289" height="287" stroke="var(--color-glow)" />
       </svg>
       <span className={styles.joint}>{copy.joint} 97.4%</span>
@@ -43,8 +54,6 @@ function PipeDefect({ copy }: ResultProps) {
 
 // Each label attaches to a corner or side of its box in the original 640px frame.
 const detections = [
-  ["worker", "96.2%", 125.3, 168.1, 205.8, 471.9, "aboveLeft"],
-  ["worker", "95.1%", 280.4, 77.9, 186, 559.4, "aboveLeft"],
   ["helmet", "95.4%", 151.7, 167.4, 90.4, 90.6, "aboveRight"],
   ["helmet", "94.7%", 361.6, 80.8, 94.3, 80.3, "aboveRight"],
   ["noVest", "95.1%", 141.4, 285.9, 128.8, 251.7, "belowLeft"],
@@ -81,7 +90,7 @@ export function AiSection({ locale }: { locale: Locale }) {
     },
     {
       title: ai.safety, detail: ai.safetyDetail, Result: SafetyGear,
-      metrics: [[ai.alerts + " AP", "1.000"], [ai.detection, "0.881", "mAP@0.5"]],
+      metrics: [[ai.alerts, "100%", "AP 1.000"], [ai.detection, "88.1%", "mAP@0.5 0.881"]],
       caption: ai.throughput,
     },
   ];

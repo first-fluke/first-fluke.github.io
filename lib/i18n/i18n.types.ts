@@ -218,7 +218,6 @@ export interface Dictionary {
     attention: string;
     pipe: string;
     joint: string;
-    worker: string;
     noMask: string;
     noVest: string;
     heart: string;

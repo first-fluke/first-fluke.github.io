@@ -20,11 +20,6 @@
   --mark: #ffac68;
 }
 
-.box[data-kind="worker"] {
-  --mark: var(--color-on-dark);
-  outline-width: 1px;
-}
-
 .box[data-kind="helmet"] {
   --mark: var(--color-glow);
 }
@@ -47,12 +42,6 @@
   font-size: clamp(13px, 3.5cqw, 18px);
 }
 
-.aboveLeft {
-  bottom: 100%;
-  right: 100%;
-  transform: translateX(15%);
-}
-
 .aboveRight {
   bottom: 100%;
   left: 0;
@@ -70,11 +59,29 @@
 
 .left {
   text-align: right;
-  right: 100%;
+  right: calc(100% + 5cqw);
   top: 0;
 }
 
 .right {
-  left: 100%;
+  left: calc(100% + 5cqw);
   top: 0;
+}
+
+.left::after,
+.right::before {
+  content: "";
+  position: absolute;
+  top: 2cqw;
+  width: 5cqw;
+  height: 2px;
+  background: var(--mark);
+}
+
+.left::after {
+  left: 100%;
+}
+
+.right::before {
+  right: 100%;
 }
