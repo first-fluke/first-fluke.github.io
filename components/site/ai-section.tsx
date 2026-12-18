@@ -90,21 +90,21 @@ export function AiSection({ locale }: { locale: Locale }) {
   const { ai } = DICTIONARIES[locale];
   const models = [
     {
-      tab: ai.signalTab, title: ai.signal, detail: ai.signalDetail, Result: SignalMap,
+      task: ai.predictionTab, tab: ai.signalTab, title: ai.signal, detail: ai.signalDetail, Result: SignalMap,
       metrics: [[ai.predictionGain, "64.9%", "RSRP R² 0.770"], [ai.mappedFloors, ai.floorCount]],
     },
     {
-      tab: ai.pipeTab, title: ai.pipe, detail: ai.pipeDetail, Result: PipeDefect,
+      task: ai.detectionTab, tab: ai.pipeTab, title: ai.pipe, detail: ai.pipeDetail, Result: PipeDefect,
       metrics: [[ai.accuracy, "93.1%", "Box mAP50"], [ai.speed, ai.duration]],
       caption: ai.grade,
     },
     {
-      tab: ai.safetyTab, title: ai.safety, detail: ai.safetyDetail, Result: SafetyGear,
+      task: ai.detectionTab, tab: ai.safetyTab, title: ai.safety, detail: ai.safetyDetail, Result: SafetyGear,
       metrics: [[ai.alerts, "100%", "AP 1.000"], [ai.detection, "88.1%", "mAP@0.5 0.881"]],
       caption: ai.throughput,
     },
     {
-      tab: ai.heartTab, title: ai.heart, detail: ai.heartDetail, Result: HeartViews,
+      task: ai.classificationTab, tab: ai.heartTab, title: ai.heart, detail: ai.heartDetail, Result: HeartViews,
       metrics: [[ai.recall, "90%"], ["AUC", "0.917"]],
     },
   ];
@@ -114,13 +114,13 @@ export function AiSection({ locale }: { locale: Locale }) {
       <div className="wrap">
         <h2 id="ai-heading" className="display-2">{ai.heading}</h2>
         <p className="mt-5 mb-12 text-lg leading-relaxed md:text-2xl">{ai.intro}</p>
-        <AiCarousel labels={models.map(({ tab }) => tab)} previous={ai.previous} next={ai.next}>
+        <AiCarousel cases={models.map(({ task, tab }) => ({ task, tab }))} previous={ai.previous} next={ai.next}>
           {models.map(({ title, detail, Result, metrics, caption }) => (
             <article key={title} className="grid items-center gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:min-h-[32rem]">
               <div>
                 <h3 className="text-[1.5rem] leading-snug font-bold tracking-tight text-balance md:text-[2rem]">{title}</h3>
                 <p className="mt-5 text-[var(--color-on-dark-muted)] leading-[1.8] md:text-[17px]">{detail}</p>
-                <dl className="mt-8 flex gap-8 md:gap-14">
+                <dl data-form-actions className="mt-8 flex gap-8 md:gap-14">
                   {metrics.map(([label, value, metric]) => (
                     <div key={label}>
                       <dt className="text-sm md:text-base">{label}</dt>

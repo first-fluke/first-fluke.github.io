@@ -209,6 +209,9 @@ export interface Dictionary {
   ai: {
     heading: string;
     intro: string;
+    predictionTab: string;
+    detectionTab: string;
+    classificationTab: string;
     signalTab: string;
     pipeTab: string;
     safetyTab: string;
