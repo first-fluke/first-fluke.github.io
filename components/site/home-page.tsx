@@ -34,13 +34,13 @@ export function HomePage({ locale = "ko" }: { locale?: Locale }) {
         <Hero poster={HERO_POSTER} />
         <BrandMarquee />
         <CompanyIntro />
+        <SolutionsShowcase />
+        <BuildServiceSection />
+        <WebsiteProjectsSection />
         <NumbersSection locale={locale} />
         <OmaSection />
         <ArchitectureSection />
-        <SolutionsShowcase />
         <AiSection locale={locale} />
-        <BuildServiceSection />
-        <WebsiteProjectsSection />
         <TeamSection />
         <ProductFaq locale={locale} />
         <ContactSection mascotCover={MASCOT_COVER} />
