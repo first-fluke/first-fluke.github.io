@@ -393,12 +393,12 @@ export const DICTIONARY_KO: Dictionary = {
     members: {
       gahyun: {
         name: "김가현",
-        role: "공동창업자 · CEO",
+        role: "공동창업자",
         bio: "퍼스트플루크를 이끌며 솔루션의 시스템 아키텍처와 인프라를 책임집니다. 여러 AI SaaS가 안정적으로 돌아가는 기반을 직접 설계하고 운영합니다.",
       },
       eunkwang: {
         name: "신은광",
-        role: "공동창업자 · CTO",
+        role: "공동창업자",
         bio: "솔루션 전반의 기술을 총괄합니다. AI에 대한 깊은 전문성을 바탕으로 프론트엔드부터 AI 모델링까지 기술 방향을 설계하고 구현을 이끕니다.",
       },
     },

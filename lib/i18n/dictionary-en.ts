@@ -393,12 +393,12 @@ export const DICTIONARY_EN: Dictionary = {
     members: {
       gahyun: {
         name: "Kim Gahyun",
-        role: "Co-Founder · CEO",
+        role: "Co-Founder",
         bio: "Leads FIRST FLUKE while owning the system architecture and infrastructure — the foundation that keeps our AI SaaS solutions running reliably at scale.",
       },
       eunkwang: {
         name: "Shin Eunkwang",
-        role: "Co-Founder · CTO",
+        role: "Co-Founder",
         bio: "Heads technology across the company — setting the technical direction and driving engineering from the frontend to AI modeling, grounded in deep AI expertise.",
       },
     },
