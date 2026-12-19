@@ -40,10 +40,10 @@ Japanese `/ja/`, privacy pages). Written with the oma-design skill during the
      `홈페이지 구축` are two entries in their own group (`함께 구축` in the
      phone menu), each with its own section. The owner's draft labels are
      used as written.
-  3. Ordering: hero, brand ticker, about, products, service build, website
-     build (with the search charts), numbers, engineering story, architecture
-     (the fullstack-starter pavilion, the multi-cloud campus and the pinned
-     security walkthrough, three 3D maquettes), AI models, team, product
+  3. Ordering: hero, brand ticker, about, numbers, products, service build,
+     website build (with the search charts), AI models, engineering story,
+     architecture (the fullstack-starter pavilion, the multi-cloud campus and
+     the pinned security walkthrough, three 3D maquettes), team, product
      guide, contact.
 
 ## 1. Visual Theme & Atmosphere
@@ -52,8 +52,9 @@ A night sea in the brand's greens. Deep-water sections (hero, numbers, the
 oh-my-agent panel, architecture, AI models, contact, footer) alternate with
 paper-light reading sections (about, products, guide, builds, team) so the page
 has a rhythm of dark moments and calm reading. Neighbouring sections never share
-a ground: about sits on Mist under the Paper products, and the AI models sit on
-Deep under the Abyss architecture. Motion explains things: the clover turns and sinks,
+a ground: the Abyss numbers sit between the Mist about and the Paper products,
+and the AI models sit on Deep between the Paper website build and the Mist
+engineering story. Motion explains things: the clover turns and sinks,
 a request travels through the agents, one product at a time comes into focus,
 numbers count up, bars rise. Everything readable is HTML; the canvas only
 draws the scene.
