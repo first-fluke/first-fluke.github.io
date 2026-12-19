@@ -387,6 +387,7 @@ export const DICTIONARY_JA: Dictionary = {
   },
   team: {
     heading: "チーム",
+    portraitAlt: "{name}のプロフィールイラスト",
     linkedinAria: "{name}のLinkedInプロフィールを開く",
     githubAria: "{name}のGitHubプロフィールを開く",
     members: {

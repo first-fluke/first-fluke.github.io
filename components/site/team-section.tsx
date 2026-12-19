@@ -46,7 +46,7 @@ export function TeamSection() {
                   className="flex flex-1 flex-col gap-6 rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)] sm:flex-row sm:items-start md:p-8"
                 >
                   <span className="relative h-28 w-28 shrink-0 overflow-hidden rounded-[22px] ring-1 ring-black/5 md:h-32 md:w-32">
-                    <Image src={member.imageSrc} alt={copy.name} fill unoptimized sizes="128px" className="object-cover" />
+                    <Image src={member.imageSrc} alt={t.team.portraitAlt.replace("{name}", copy.name)} fill unoptimized sizes="128px" className="object-cover" />
                   </span>
                   <div className="flex min-w-0 flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

@@ -306,6 +306,8 @@ export interface Dictionary {
   };
   team: {
     heading: string;
+    /** Portrait alt template; `{name}` is replaced with the member name. */
+    portraitAlt: string;
     /** aria-label template; `{name}` is replaced with the member name. */
     linkedinAria: string;
     /** aria-label template; `{name}` is replaced with the member name. */

@@ -11,12 +11,12 @@ export interface TeamMember {
 export const TEAM: TeamMember[] = [
   {
     id: "gahyun",
-    imageSrc: "/team/gahyun.jpg",
+    imageSrc: "/team/gahyun.webp",
     linkedin: "https://www.linkedin.com/in/otti-nuna/",
   },
   {
     id: "eunkwang",
-    imageSrc: "/team/eunkwang.jpg",
+    imageSrc: "/team/eunkwang.webp",
     linkedin: "https://www.linkedin.com/in/gracefullight/",
     github: "https://github.com/gracefullight",
   },
