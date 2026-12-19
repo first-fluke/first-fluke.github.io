@@ -6,6 +6,8 @@ import { createPageMetadata } from "../lib/site-seo.ts";
 import { DICTIONARIES } from "../lib/i18n/dictionaries.ts";
 
 const origin = "https://firstfluke.com";
+/** Naver Search Advisor asks for a site description of 80 characters or fewer, spaces included. */
+const descriptionLimit = 80;
 const homePaths = { ko: "/", en: "/en/", ja: "/ja/" };
 const headings = {
   ko: ["당신의 첫 번째", "행운을 함께 만듭니다"],
@@ -67,6 +69,9 @@ describe("exported SEO", () => {
         expect(new URL(canonical[0].href).href).toBe(`${origin}${pathname}`);
         expect(head).toContain(metadata.title.absolute);
         expect(meta(head, "description")).toBe(metadata.description);
+        expect(meta(head, "og:description")).toBe(metadata.description);
+        expect([...meta(head, "description")].length).toBeLessThanOrEqual(descriptionLimit);
+        expect([...meta(head, "og:description")].length).toBeLessThanOrEqual(descriptionLimit);
         expect(new URL(meta(head, "og:url")).href).toBe(`${origin}${pathname}`);
         expect(meta(head, "og:title")).toBe(metadata.title.absolute);
         expect(meta(head, "twitter:title")).toBe(metadata.title.absolute);

@@ -6,21 +6,21 @@ import { localizedPath } from "@/lib/i18n/locale-routing";
 const SEO_COPY = {
   ko: {
     title: "퍼스트플루크(FIRST FLUKE) | AI 솔루션 파트너",
-    description: "퍼스트플루크는 마케팅·SNS 콘텐츠·법령 리서치·쇼핑몰 운영·앱 배포·병원 상담·운세 분야의 AI 솔루션을 직접 개발하고 운영합니다. 솔루션별 기능과 실제 화면, 이용 안내와 팀을 만나보세요.",
+    description: "AI 솔루션 파트너 퍼스트플루크. 직접 만든 AI 솔루션을 운영하고, 귀사에 맞춘 AI 모델·서비스·홈페이지를 구축합니다.",
     privacyTitle: "개인정보처리방침 · FIRST FLUKE",
     privacyDescription: "FIRST FLUKE 홈페이지 문의 폼에서 수집하는 개인정보의 처리에 관한 사항을 안내합니다.",
     openGraphLocale: "ko_KR",
   },
   en: {
     title: "FIRST FLUKE | AI Solution Partner",
-    description: "FIRST FLUKE builds AI solutions for marketing, content, legal research, online stores, deployment, clinic inquiries, and fortune readings. Explore features and meet the team.",
+    description: "FIRST FLUKE, an AI solution partner for custom AI models, services and websites.",
     privacyTitle: "Privacy Policy · FIRST FLUKE",
-    privacyDescription: "Learn how FIRST FLUKE handles personal information collected through the website contact form.",
+    privacyDescription: "How FIRST FLUKE handles personal information from the website contact form.",
     openGraphLocale: "en_US",
   },
   ja: {
     title: "FIRST FLUKE | AIソリューションパートナー",
-    description: "FIRST FLUKEは、マーケティング、SNSコンテンツ、法令リサーチ、ショップ運営、アプリのデプロイ、病院の問い合わせ対応、占い分野のAIソリューションを開発・運営しています。ソリューションの機能とチームをご紹介します。",
+    description: "AIソリューションパートナーのFIRST FLUKE。自社AIソリューションを運営し、AIモデル・サービス・サイトを構築します。",
     privacyTitle: "プライバシーポリシー · FIRST FLUKE",
     privacyDescription: "FIRST FLUKEのお問い合わせフォームで収集する個人情報の取り扱いについてご案内します。",
     openGraphLocale: "ja_JP",
