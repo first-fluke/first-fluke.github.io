@@ -13,7 +13,7 @@ const SEO_COPY = {
   },
   en: {
     title: "FIRST FLUKE | AI Solution Partner",
-    description: "FIRST FLUKE, AI solution partner. We run our own AI and build AI for your firm.",
+    description: "FIRST FLUKE, an AI solution partner for custom AI models, services and websites.",
     privacyTitle: "Privacy Policy · FIRST FLUKE",
     privacyDescription: "How FIRST FLUKE handles personal information from the website contact form.",
     openGraphLocale: "en_US",
