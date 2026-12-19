@@ -387,6 +387,7 @@ export const DICTIONARY_EN: Dictionary = {
   },
   team: {
     heading: "Team",
+    portraitAlt: "Illustrated portrait of {name}",
     linkedinAria: "Open {name}'s LinkedIn profile",
     githubAria: "Open {name}'s GitHub profile",
     members: {
