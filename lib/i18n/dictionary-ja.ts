@@ -393,12 +393,12 @@ export const DICTIONARY_JA: Dictionary = {
     members: {
       gahyun: {
         name: "キム・ガヒョン",
-        role: "共同創業者 · CEO",
+        role: "共同創業者",
         bio: "FIRST FLUKEを率い、ソリューションのシステムアーキテクチャとインフラを担います。複数のAI SaaSが安定して稼働する基盤を自ら設計・運用します。",
       },
       eunkwang: {
         name: "シン・ウングァン",
-        role: "共同創業者 · CTO",
+        role: "共同創業者",
         bio: "ソリューション全体の技術を統括。AIへの深い専門性をもとに、フロントエンドからAIモデリングまで技術の方向性を描き、エンジニアリングをリードします。",
       },
     },
