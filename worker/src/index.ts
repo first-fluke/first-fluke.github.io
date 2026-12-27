@@ -4,9 +4,9 @@
  * Pipeline (in order):
  *   0. Decoy paths (/.env, /.git/…, /wp-login.php, /admin …) → honeypot
  *      (src/honeypot): canary-laden fakes, PoW wall, tarpit, temporary block,
- *      Discord #security-alerts. On firstfluke.com only /api* is routed here;
- *      the zone's WAF Custom Rule blocks the other decoy paths, and every other
- *      site request stays on GitHub Pages.
+ *      Discord #security-alerts. Only workers.dev reaches this Worker: on
+ *      firstfluke.com the zone's WAF Custom Rule blocks every decoy path
+ *      (including /api*) and other site requests stay on GitHub Pages.
  *   1. CORS preflight
  *   2. Method guard (POST only)
  *   3. JSON parse
@@ -333,8 +333,8 @@ export default {
     if (decoy) {
       return handleDecoy(request, env, ctx, decoy, url);
     }
-    // The zone route only covers /api*; anything else on the site host goes
-    // straight back to the origin (GitHub Pages) untouched.
+    // No zone route points here today (wrangler.toml). If one is added, any
+    // non-decoy site request goes back to the origin (GitHub Pages) untouched.
     if (SITE_HOSTS.has(url.hostname)) {
       return fetch(request);
     }

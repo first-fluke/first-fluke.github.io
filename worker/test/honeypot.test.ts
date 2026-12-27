@@ -32,10 +32,13 @@ describe("decoy matching", () => {
 
 describe("firstfluke.com routes", () => {
   const toml = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
-  const patterns = [...toml.matchAll(/pattern = "([^"]+)"/g)].map((m) => m[1]);
 
-  it("routes only /api*, so scanner paths never spend Workers quota", () => {
-    expect(patterns).toEqual(["firstfluke.com/api*"]);
+  it("has no zone route, so scanner paths never spend Workers quota", () => {
+    expect(toml).not.toMatch(/^\s*(routes?\s*=|\[\[?routes?\]|pattern\s*=)/m);
+  });
+
+  it("keeps workers.dev on, where the contact form posts", () => {
+    expect(toml).toMatch(/^workers_dev = true$/m);
   });
 });
 
