@@ -61,8 +61,8 @@ id = "<DEAD_LETTER_KV_ID>"
 
 ## 4.5 허니팟 (`src/honeypot/`)
 
-- **미끼 경로**: `/.env*`, `/.git/*`, `/wp-login.php`, `/wp-admin`, `/xmlrpc.php`, `/backup.zip`, `/db.sql`, `/config.json`, `/openapi.json`, `/docs`, `/api`, `/admin`, `/phpmyadmin`. workers.dev에서는 모든 경로가 Worker로 온다. firstfluke.com에서는 `wrangler.toml`의 `routes`에 적힌 `/api*`만 Worker로 오고, 나머지 미끼 경로는 firstfluke.com 존의 Cloudflare WAF Custom Rule이 Worker 실행 전에 막는다. 스캐너가 계정 공용 Workers 한도(하루 100,000건)를 쓰지 않게 하기 위해서다. `www`는 존 리디렉션 규칙이 firstfluke.com으로 301을 보내므로 경로가 필요 없다. 그 밖의 사이트 요청은 GitHub Pages로 바로 간다.
-- **경로 삭제 반영**: `routes`에서 뺀 경로는 OAuth 로그인이나 All Zones 권한 토큰으로 `wrangler deploy`할 때만 Cloudflare에서도 지워진다. 권한이 좁은 토큰이면 `have not been deleted` 경고만 나오고 남으므로, 대시보드 Workers → firstfluke-contact → Settings → Domains & Routes에서 직접 지운다.
+- **미끼 경로**: `/.env*`, `/.git/*`, `/wp-login.php`, `/wp-admin`, `/xmlrpc.php`, `/backup.zip`, `/db.sql`, `/config.json`, `/openapi.json`, `/docs`, `/api`, `/admin`, `/phpmyadmin`. firstfluke.com에서는 `/api*`를 포함한 미끼 경로 13개를 모두 존의 Cloudflare WAF Custom Rule이 Worker 실행 전에 막는다. 스캐너가 계정 공용 Workers 한도(하루 100,000건)를 쓰지 않게 하기 위해서다. 그래서 `wrangler.toml`에는 `routes`가 없고, 이 Worker는 문의 폼이 POST하는 workers.dev 주소로만 요청을 받는다. 허니팟은 workers.dev를 직접 탐색하는 요청에만 응답한다. `www`는 존 리디렉션 규칙이 firstfluke.com으로 301을 보낸다. 그 밖의 사이트 요청은 GitHub Pages로 바로 간다. 미끼 경로를 추가하면 WAF 규칙에도 같은 경로를 넣는다.
+- **경로 삭제 반영**: `wrangler.toml`에 `routes`가 없으면 `wrangler deploy`는 Cloudflare에 남은 경로를 건드리지 않는다. 남은 경로는 대시보드 Workers → firstfluke-contact → Settings → Domains & Routes에서 직접 지운다.
 - **가짜 응답과 카나리**: `.env`·`.git/config`·`db.sql`·`config.json`·`/docs`·`backup.zip`에 요청 IP 전용 카나리(`ffk_live_…`, `cn_…`)를 심는다. 카나리가 헤더(Basic 포함)·URL·본문·문의 폼에 다시 나타나면 발급 IP와 함께 즉시 카드를 보낸다.
 - **PoW 사다리**: `/admin`·`/docs`·`/backup.zip`·`/phpmyadmin`은 단계마다 어려워지는 SHA-256 퍼즐을 낸다. 한 단계를 풀면 `202` + `Retry-After` + 폴링 URL을 주고, 기다린 뒤 폴링하면 다음 단계 퍼즐이 나온다(대기 `HONEYPOT_POW_WAITS` = 5·15·30·60·120·180·300초). 마지막 단계 뒤에는 99%에서 "무결성 검증"을 끝없이 요구한다. 진행률, 남은 단계, 부분 결과는 시드 기반 가짜 값이고, 3단계부터 카나리 임시 키를 준다.
 - **측정 속도 기반 난이도**: 풀이마다 해시율(2^난이도 ÷ 실제 풀이 시간)을 재고 체인(토큰)·IP·헤더 지문(HFP)에 기록한다. 다음 단계 난이도는 `round(log2(해시율 × 목표 시간))`이다. 목표 시간은 `HONEYPOT_POW_TARGETS` = 1분·5분·20분·1시간·3시간이고, 최대는 `HONEYPOT_POW_MAX_BITS` = 40비트다. 42 MH/s 기준으로 31·34·36·37·39비트가 된다. 측정이 없으면 `HONEYPOT_POW_LADDER`(20·22·24·26·28)가 하한이다. 체인의 이전 단계보다 낮아지지 않는다. 비브라우저 UA(Python-urllib 등)나 2 MH/s를 넘게 측정된 HFP는 `fast_native`로 분류하고, 측정 전이라도 `HONEYPOT_POW_NATIVE_HPS`(기본 42 MH/s)로 첫 단계부터 계산한다. 퍼즐 유효시간은 목표 시간의 2배이고 10분에서 24시간 사이다.
@@ -172,7 +172,7 @@ product 목록의 SSOT는 두 곳이며 **site가 API의 부분집합이어야 �
 
 ## 10. 롤백
 
-허니팟은 Durable Object 마이그레이션을 추가하지 않으므로 `wrangler rollback`으로 이전 버전에 돌아갈 수 있다. 다만 `routes`는 버전에 묶이지 않아 롤백 뒤에도 남는다. 이전 코드는 미끼 경로 GET에 405를 주므로, 완전히 되돌리려면 대시보드 Workers → firstfluke-contact → Settings → Domains & Routes에서 `firstfluke.com/api*` 경로를 지운다.
+허니팟은 Durable Object 마이그레이션을 추가하지 않으므로 `wrangler rollback`으로 이전 버전에 돌아갈 수 있다. `routes`는 버전에 묶이지 않으므로 롤백해도 `firstfluke.com/api*` 경로는 다시 생기지 않는다. 다만 `routes`가 있던 이전 커밋에서 `wrangler deploy`를 실행하면 경로가 다시 생긴다.
 
 ```bash
 env -u CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID=55871c9e7f56e9d62be4bf4186c55a14 \

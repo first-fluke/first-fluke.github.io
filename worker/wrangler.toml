@@ -7,15 +7,12 @@ compatibility_date = "2025-05-01"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
-# Scanner paths (/.env, /.git, /wp-login.php, /admin, /docs, ...) are blocked by
-# a WAF Custom Rule on the firstfluke.com Cloudflare zone, not by routes here:
-# the WAF runs before Workers, so scanners do not consume the shared
+# No routes on purpose. All 13 scanner decoy paths (/.env, /.git, /admin, /docs,
+# /api, ...) are blocked by a WAF Custom Rule on the firstfluke.com Cloudflare
+# zone: the WAF runs before Workers, so scanners there do not consume the shared
 # 100,000/day Workers request quota. Do not add scanner paths back as routes.
-# www.firstfluke.com needs no route: the zone 301s it to firstfluke.com first.
-# workers_dev stays true: the contact form posts to workers.dev, not to /api*.
-routes = [
-  { pattern = "firstfluke.com/api*", zone_name = "firstfluke.com" },
-]
+# workers_dev must stay true: the contact form posts to workers.dev, which is
+# now the only way to reach this Worker.
 
 [observability.logs]
 enabled = true
