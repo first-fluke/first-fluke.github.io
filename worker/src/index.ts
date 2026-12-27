@@ -4,8 +4,9 @@
  * Pipeline (in order):
  *   0. Decoy paths (/.env, /.git/…, /wp-login.php, /admin …) → honeypot
  *      (src/honeypot): canary-laden fakes, PoW wall, tarpit, temporary block,
- *      Discord #security-alerts. On firstfluke.com only these paths are routed
- *      here; every other site request stays on GitHub Pages.
+ *      Discord #security-alerts. On firstfluke.com only /api* is routed here;
+ *      the zone's WAF Custom Rule blocks the other decoy paths, and every other
+ *      site request stays on GitHub Pages.
  *   1. CORS preflight
  *   2. Method guard (POST only)
  *   3. JSON parse
@@ -35,7 +36,7 @@ import { DAILY_DIGEST_CRON, sendDailyDigest } from "./honeypot/digest";
 import { handleDecoy } from "./honeypot/handler";
 import { fakeAccept, screenContact } from "./honeypot/contact";
 
-// Hosts whose zone routes send only decoy paths to this Worker.
+// Site hosts: anything but a decoy path is passed through to the origin.
 const SITE_HOSTS = new Set(["firstfluke.com", "www.firstfluke.com"]);
 
 // ─── CORS ─────────────────────────────────────────────────────────────────────
@@ -332,7 +333,7 @@ export default {
     if (decoy) {
       return handleDecoy(request, env, ctx, decoy, url);
     }
-    // Zone routes only cover decoy paths; anything else on the site host goes
+    // The zone route only covers /api*; anything else on the site host goes
     // straight back to the origin (GitHub Pages) untouched.
     if (SITE_HOSTS.has(url.hostname)) {
       return fetch(request);

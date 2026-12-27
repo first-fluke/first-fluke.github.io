@@ -7,38 +7,14 @@ compatibility_date = "2025-05-01"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
-# Honeypot decoys on the public site (keep in step with DECOYS in
-# src/honeypot/decoys.ts). Only these scanner paths reach this Worker; every
-# other firstfluke.com request still goes straight to GitHub Pages, and the
-# Worker passes through anything else that arrives on these hosts.
-# workers_dev stays true: the contact form posts to workers.dev.
+# Scanner paths (/.env, /.git, /wp-login.php, /admin, /docs, ...) are blocked by
+# a WAF Custom Rule on the firstfluke.com Cloudflare zone, not by routes here:
+# the WAF runs before Workers, so scanners do not consume the shared
+# 100,000/day Workers request quota. Do not add scanner paths back as routes.
+# www.firstfluke.com needs no route: the zone 301s it to firstfluke.com first.
+# workers_dev stays true: the contact form posts to workers.dev, not to /api*.
 routes = [
-  { pattern = "firstfluke.com/.env*", zone_name = "firstfluke.com" },
-  { pattern = "firstfluke.com/.git/*", zone_name = "firstfluke.com" },
-  { pattern = "firstfluke.com/wp-login.php*", zone_name = "firstfluke.com" },
-  { pattern = "firstfluke.com/wp-admin*", zone_name = "firstfluke.com" },
-  { pattern = "firstfluke.com/xmlrpc.php*", zone_name = "firstfluke.com" },
-  { pattern = "firstfluke.com/backup.zip*", zone_name = "firstfluke.com" },
-  { pattern = "firstfluke.com/db.sql*", zone_name = "firstfluke.com" },
-  { pattern = "firstfluke.com/config.json*", zone_name = "firstfluke.com" },
-  { pattern = "firstfluke.com/openapi.json*", zone_name = "firstfluke.com" },
-  { pattern = "firstfluke.com/docs*", zone_name = "firstfluke.com" },
   { pattern = "firstfluke.com/api*", zone_name = "firstfluke.com" },
-  { pattern = "firstfluke.com/admin*", zone_name = "firstfluke.com" },
-  { pattern = "firstfluke.com/phpmyadmin*", zone_name = "firstfluke.com" },
-  { pattern = "www.firstfluke.com/.env*", zone_name = "firstfluke.com" },
-  { pattern = "www.firstfluke.com/.git/*", zone_name = "firstfluke.com" },
-  { pattern = "www.firstfluke.com/wp-login.php*", zone_name = "firstfluke.com" },
-  { pattern = "www.firstfluke.com/wp-admin*", zone_name = "firstfluke.com" },
-  { pattern = "www.firstfluke.com/xmlrpc.php*", zone_name = "firstfluke.com" },
-  { pattern = "www.firstfluke.com/backup.zip*", zone_name = "firstfluke.com" },
-  { pattern = "www.firstfluke.com/db.sql*", zone_name = "firstfluke.com" },
-  { pattern = "www.firstfluke.com/config.json*", zone_name = "firstfluke.com" },
-  { pattern = "www.firstfluke.com/openapi.json*", zone_name = "firstfluke.com" },
-  { pattern = "www.firstfluke.com/docs*", zone_name = "firstfluke.com" },
-  { pattern = "www.firstfluke.com/api*", zone_name = "firstfluke.com" },
-  { pattern = "www.firstfluke.com/admin*", zone_name = "firstfluke.com" },
-  { pattern = "www.firstfluke.com/phpmyadmin*", zone_name = "firstfluke.com" },
 ]
 
 [observability.logs]

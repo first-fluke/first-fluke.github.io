@@ -14,8 +14,9 @@ export interface DecoyRule {
   pow: boolean;
 }
 
-// Order matters only for overlapping prefixes (none today). Keep this list in
-// step with the firstfluke.com routes in wrangler.toml.
+// Order matters only for overlapping prefixes (none today). All of these answer
+// on workers.dev; on firstfluke.com only /api is routed here (wrangler.toml) and
+// the zone's WAF Custom Rule blocks the rest before they reach a Worker.
 export const DECOYS: readonly DecoyRule[] = [
   { kind: "env", prefix: "/.env", points: 30, pow: false },
   { kind: "git", prefix: "/.git", points: 30, pow: false },
