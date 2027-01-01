@@ -13,6 +13,7 @@ export const TEAM: TeamMember[] = [
     id: "gahyun",
     imageSrc: "/team/gahyun.webp",
     linkedin: "https://www.linkedin.com/in/otti-nuna/",
+    github: "https://github.com/gahyun-git",
   },
   {
     id: "eunkwang",
